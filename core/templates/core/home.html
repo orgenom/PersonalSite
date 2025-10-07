@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load time_extras %}
+
+{% block title %}Home | {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h2>Welcome</h2>
+    <p>{{ greeting }} Current time: <strong id="current-time">{{ current_time|friendly_time }}</strong>.</p>
+    <p>We hope you're having a wonderful {{ time_of_day }}.</p>
+</section>
+
+<section class="card">
+    <h2>Need the raw time?</h2>
+    <p>Click below to fetch the latest server time via JSON. This demonstrates Django's ability to serve both HTML and API responses from the same project.</p>
+    <button id="refresh-button" type="button">Refresh server time</button>
+    <pre id="time-json" class="json-output">{}</pre>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const target = document.getElementById("time-json");
+    const button = document.getElementById("refresh-button");
+
+    async function fetchTime() {
+        target.textContent = "Loading…";
+
+        try {
+            const response = await fetch("{% url 'core:current-time' %}");
+            if (!response.ok) {
+                throw new Error(`Request failed with status ${response.status}`);
+            }
+            const payload = await response.json();
+            target.textContent = JSON.stringify(payload, null, 2);
+        } catch (error) {
+            target.textContent = error.message;
+        }
+    }
+
+    button.addEventListener("click", fetchTime);
+    fetchTime();
+});
+</script>
+{% endblock %}

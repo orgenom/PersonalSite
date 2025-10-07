@@ -1,0 +1,75 @@
+:root {
+    color-scheme: light dark;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: #f5f5f5;
+}
+
+body {
+    margin: 0;
+    color: #1a1a1a;
+    background: var(--page-background, #fdfdfd);
+}
+
+.hero {
+    background: linear-gradient(120deg, #212c48, #3a7bd5);
+    color: #fff;
+    padding: 2.5rem 0;
+}
+
+.container {
+    width: min(960px, 92vw);
+    margin: 0 auto;
+}
+
+.tagline {
+    margin: 0;
+    opacity: 0.8;
+}
+
+main {
+    padding: 2rem 0;
+}
+
+.card {
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 12px;
+    box-shadow: 0 15px 35px rgba(30, 30, 60, 0.12);
+    padding: 1.5rem 2rem;
+    margin-bottom: 1.5rem;
+}
+
+button {
+    background: #3a7bd5;
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    cursor: pointer;
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+button:hover {
+    box-shadow: 0 8px 12px rgba(58, 123, 213, 0.25);
+    transform: translateY(-1px);
+}
+
+.json-output {
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 8px;
+    padding: 1rem;
+    overflow-x: auto;
+    min-height: 3.5rem;
+}
+
+footer {
+    background: #101827;
+    color: #bac7e3;
+    padding: 1.5rem 0;
+}
+
+footer a {
+    color: inherit;
+}
+
