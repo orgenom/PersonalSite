@@ -32,17 +32,17 @@ Build the container image:
 docker build -t personal-site .
 ```
 
-Run the app (serves on port 8000):
+Run the app (serves on port 9000):
 ```bash
-docker run --rm -p 8000:8000 personal-site
+docker run --rm -p 9000:9000 personal-site
 ```
 
-The container runs `gunicorn personal_site.wsgi:application` and collects static files during the build. Override environment variables such as `DJANGO_SECRET_KEY` or `DJANGO_DEBUG` using `-e` flags when starting the container.
+The container runs `gunicorn personal_site.wsgi:application` bound to `0.0.0.0:9000` and collects static files during the build. Override environment variables such as `DJANGO_SECRET_KEY` or `DJANGO_DEBUG` using `-e` flags when starting the container.
 
 ## Showcased Django features
 
 - **Class-based views** – `core.views.HomePageView` renders the landing page and prepares context.
-- **Template inheritance and static assets** – `templates/base.html` defines the overall layout, while `core/templates/core/home.html` extends it and loads a dedicated stylesheet at `core/static/core/css/base.css`.
+- **Template inheritance and static assets** – `templates/base.html` defines the overall layout, while `core/templates/core/home.html` extends it and loads dedicated CSS/JS from `core/static/core/css/base.css` and `core/static/core/js/home.js`.
 - **Custom context processor** – `core.context_processors.site_identity` injects shared site metadata into every template.
 - **Custom template filter** – `core.templatetags.time_extras.friendly_time` formats aware datetimes in a user-friendly way.
 - **JSON endpoint** – `core.views.current_time_api` demonstrates serving API responses alongside HTML, and the home page fetches it dynamically.
