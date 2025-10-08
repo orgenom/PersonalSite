@@ -19,3 +19,8 @@ class HomePageTests(TestCase):
         self.assertIn("current_time", payload)
         self.assertIn("timezone", payload)
 
+    def test_resume_pdf(self):
+        response = self.client.get(reverse("core:resume-pdf"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/pdf")
+        self.assertTrue(response.content.startswith(b"%PDF"))

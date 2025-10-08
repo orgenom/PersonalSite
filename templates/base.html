@@ -9,9 +9,23 @@
 </head>
 <body>
     <header class="hero">
-        <div class="container">
-            <h1>{{ site_name }}</h1>
-            <p class="tagline">{{ site_tagline }}</p>
+        <div class="container hero-content">
+            <nav class="hero-links" aria-label="Profile links">
+                <a class="hero-link" href="https://github.com/orgenom" target="_blank" rel="noopener">
+                <img alt="" class="github-icon" src="{% static 'core/svg/github.svg' %}">
+                </a>
+                <a class="hero-link" href="https://www.linkedin.com/in/christianmonegro/" target="_blank" rel="noopener">
+                <img alt="" class="linkedin-icon"  src="{% static 'core/svg/linkedin.svg' %}" >
+                </a>
+                <a class="hero-link" href="mailto:christianmonegro1129@gmail.com" target="_blank" rel="noopener">
+                <img alt="" class="email-icon"  src="{% static 'core/svg/email.svg' %}" >
+                </a>
+                <a class="hero-link" href="{% url 'core:resume-pdf' %}">
+                <img alt="" class="pdf-icon" src="{% static 'core/svg/document.svg' %}">
+                <span class="visually-hidden">Download resume PDF</span>
+                </a>
+
+            </nav>
         </div>
     </header>
     <main class="container">

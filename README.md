@@ -42,10 +42,11 @@ The container runs `gunicorn personal_site.wsgi:application` bound to `0.0.0.0:9
 ## Showcased Django features
 
 - **Class-based views** – `core.views.HomePageView` renders the landing page and prepares context.
-- **Template inheritance and static assets** – `templates/base.html` defines the overall layout, while `core/templates/core/home.html` extends it and loads dedicated CSS/JS from `core/static/core/css/base.css` and `core/static/core/js/home.js`.
+- **Template inheritance and static assets** – `templates/base.html` defines the overall layout, now including GitHub, LinkedIn, and Email icons in the hero sourced from `core/static/core/svg/` and displayed as standalone links, while `core/templates/core/home.html` extends it and loads dedicated CSS/JS from `core/static/core/css/base.css` and `core/static/core/js/home.js`.
 - **Custom context processor** – `core.context_processors.site_identity` injects shared site metadata into every template.
 - **Custom template filter** – `core.templatetags.time_extras.friendly_time` formats aware datetimes in a user-friendly way.
 - **JSON endpoint** – `core.views.current_time_api` demonstrates serving API responses alongside HTML, and the home page fetches it dynamically.
+- **Binary responses** – `core.views.resume_pdf` streams a generated PDF so the navigation can offer a downloadable resume without storing a static file.
 - **Automated tests** – `core/tests/test_home_page.py` exercises both the HTML view and JSON endpoint.
 
 Feel free to extend the project by adding models, more pages, or integrating additional Django apps.

@@ -11,9 +11,91 @@ body {
 }
 
 .hero {
-    background: linear-gradient(120deg, #212c48, #3a7bd5);
+    background: linear-gradient(130deg, #9d3d3d, #660d0d);
     color: #fff;
-    padding: 2.5rem 0;
+    padding: 0.5rem 0;
+}
+
+.hero-content {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    justify-content: center;
+}
+
+
+.hero-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.3rem;
+    align-items: center;
+}
+
+.hero-link {
+    display: inline-flex;
+    padding: 0.7rem;
+    text-decoration: none;
+}
+
+.hero-link:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.8);
+    outline-offset: 4px;
+}
+
+
+.github-icon{
+    display: block;
+    flex-shrink: 0;
+    height: 2rem;
+    transition: transform 0.2s ease;
+    width: 2rem;
+}
+.linkedin-icon{
+    display: block;
+    flex-shrink: 0;
+    height: 2.15rem;
+    transition: transform 0.2s ease;
+    width: 2.15rem;
+}
+.email-icon{
+    display: block;
+    flex-shrink: 0;
+    height: 2.1rem;
+    transition: transform 0.2s ease;
+    width: 2.1rem;
+}
+.pdf-icon{
+    display: block;
+    flex-shrink: 0;
+    height: 2.1rem;
+    transition: transform 0.2s ease;
+    width: 2.1rem;
+}
+
+.hero-link:hover .hero-icon,
+.hero-link:focus-visible .hero-icon,
+.hero-link:hover .github-icon,
+.hero-link:focus-visible .github-icon,
+.hero-link:hover .linkedin-icon,
+.hero-link:focus-visible .linkedin-icon,
+.hero-link:hover .email-icon,
+.hero-link:focus-visible .email-icon,
+.hero-link:hover .pdf-icon,
+.hero-link:focus-visible .pdf-icon {
+    transform: scale(1.1);
+}
+
+.visually-hidden {
+    border: 0;
+    clip: rect(0 0 0 0);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    white-space: nowrap;
+   width: 1px;
 }
 
 .container {
@@ -21,10 +103,6 @@ body {
     margin: 0 auto;
 }
 
-.tagline {
-    margin: 0;
-    opacity: 0.8;
-}
 
 main {
     padding: 2rem 0;
@@ -72,4 +150,3 @@ footer {
 footer a {
     color: inherit;
 }
-
