@@ -91,7 +91,6 @@ STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-SITE_NAME = "Personal Django Site"
-SITE_TAGLINE = "A minimal demonstration of Django features."
+SITE_NAME = "Christian Monegro's Portfolio"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

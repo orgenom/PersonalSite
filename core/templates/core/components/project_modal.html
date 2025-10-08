@@ -1,0 +1,22 @@
+<div
+    class="modal"
+    id="project-{{ project.slug }}"
+    data-modal
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="project-{{ project.slug }}-title"
+    hidden
+>
+    <div class="modal__backdrop" data-modal-dismiss aria-hidden="true"></div>
+    <div class="modal__dialog" data-modal-dialog tabindex="-1">
+        <button
+            type="button"
+            class="modal__close"
+            data-modal-dismiss
+            aria-label="Close project details"
+        >
+            ×
+        </button>
+        {% include project.modal_template_candidates with project=project %}
+    </div>
+</div>

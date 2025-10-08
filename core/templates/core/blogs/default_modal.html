@@ -1,0 +1,19 @@
+<header class="modal__header">
+    <h3 id="blog-{{ blog.slug }}-title">{{ blog.title }}</h3>
+    {% if blog.summary %}
+        <p class="modal__summary">{{ blog.summary }}</p>
+    {% endif %}
+</header>
+<div class="modal__body">
+    <p class="modal__meta">
+        Published {{ blog.published_at|date:"F j, Y" }}
+        {% if blog.external_url %}
+            · <a href="{{ blog.external_url }}" target="_blank" rel="noopener">View externally</a>
+        {% endif %}
+    </p>
+    {% if blog.content %}
+        <div class="modal__text">
+            {{ blog.content|linebreaks }}
+        </div>
+    {% endif %}
+</div>

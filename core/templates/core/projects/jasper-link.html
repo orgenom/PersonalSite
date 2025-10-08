@@ -1,0 +1,37 @@
+<header class="modal__header">
+    <h3 id="project-{{ project.slug }}-title">{{ project.title }}</h3>
+    {% if project.summary %}
+        <p class="modal__summary">{{ project.summary }}</p>
+    {% endif %}
+</header>
+
+<div class="modal__body">
+    {% if project.description %}
+        <div class="modal__text">
+            NIGGA PLEASE
+        </div>
+    {% endif %}
+    {% with tech=project.tech_stack_items %}
+        {% if tech %}
+            <ul class="modal__tags">
+                {% for item in tech %}
+                    <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    {% endwith %}
+</div>
+{% if project.repo_url or project.live_url %}
+    <footer class="modal__footer">
+        {% if project.repo_url %}
+            <a class="modal__link" href="{{ project.repo_url }}" target="_blank" rel="noopener">
+                View repository
+            </a>
+        {% endif %}
+        {% if project.live_url %}
+            <a class="modal__link" href="{{ project.live_url }}" target="_blank" rel="noopener">
+                Visit project
+            </a>
+        {% endif %}
+    </footer>
+{% endif %}
