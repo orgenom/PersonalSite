@@ -22,7 +22,6 @@ COPY . .
 # Collect static files (if DEBUG=0 the command will still succeed)
 RUN python manage.py collectstatic --noinput
 
-EXPOSE 8000
+EXPOSE 9000
 
-CMD ["gunicorn", "personal_site.wsgi:application", "--bind", "0.0.0.0:8000"]
-
+CMD ["gunicorn", "personal_site.wsgi:application", "--bind", "0.0.0.0:9000"]
