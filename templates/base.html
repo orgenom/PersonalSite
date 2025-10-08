@@ -28,12 +28,18 @@
             </nav>
         </div>
     </header>
+
+
     <main class="container">
-        {% block content %}{% endblock %}
+        {% block content %}
+        {% endblock %}
     </main>
+
+
     <footer>
         <div class="container">
-            <p>Powered by Django. <a href="{% url 'core:current-time' %}">View time as JSON</a></p>
+            <p>&copy; {{ site_name }}.</p>
+            <p>Powered by Django.</p>
         </div>
     </footer>
     {% block extra_scripts %}{% endblock %}

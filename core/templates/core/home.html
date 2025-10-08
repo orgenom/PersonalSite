@@ -1,21 +1,59 @@
 {% extends "base.html" %}
-{% load time_extras static %}
+{% load static %}
 
 {% block title %}Home | {{ site_name }}{% endblock %}
 
 {% block content %}
+
 <section class="card">
-    <h2>Welcome</h2>
-    <p>{{ greeting }} Current time: <strong id="current-time">{{ current_time|friendly_time }}</strong>.</p>
-    <p>We hope you're having a wonderful {{ time_of_day }}.</p>
+    <h1>Welcome to {{ site_name }}</h1>
+    <p>{{ site_tagline }}</p>
+    <p>{{ greeting }}</p>
 </section>
 
 <section class="card">
-    <h2>Need the raw time?</h2>
-    <p>Click below to fetch the latest server time via JSON. This demonstrates Django's ability to serve both HTML and API responses from the same project.</p>
-    <button id="refresh-button" type="button">Refresh server time</button>
-    <pre id="time-json" class="json-output" data-endpoint="{% url 'core:current-time' %}">{}</pre>
+    <h2>Explore the components</h2>
+    <p>
+        Browse the projects and blog posts below. Each item opens a modal with richer details pulled directly from the database-backed component models.
+    </p>
 </section>
+
+<section class="projects">
+    <h2>Projects</h2>
+    {% if project_list_items %}
+        <ul class="scroll-strip" role="list">
+            {% for item in project_list_items %}
+                {% include "core/components/project_list_item.html" %}
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Stay tuned for upcoming project highlights.</p>
+    {% endif %}
+</section>
+
+<section class="blogs">
+    <h2>Blog posts</h2>
+    {% if blog_list_items %}
+        <ul class="scroll-strip" role="list">
+            {% for item in blog_list_items %}
+                {% include "core/components/blog_list_item.html" %}
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No blog posts published yet.</p>
+    {% endif %}
+
+</section>
+
+{% for item in project_list_items %}
+    {% include "core/components/project_modal.html" with project=item.project %}
+{% endfor %}
+
+{% for item in blog_list_items %}
+    {% include "core/components/blog_modal.html" with blog=item.blog %}
+{% endfor %}
+
+
 {% endblock %}
 
 {% block extra_scripts %}
