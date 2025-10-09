@@ -10,7 +10,7 @@ class ProjectAdmin(admin.ModelAdmin):
     """Configure the admin listing for projects."""
 
     list_display = ("title", "slug", "repo_url", "live_url", "updated_at")
-    search_fields = ("title", "summary", "tech_stack")
+    search_fields = ("title", "summary", "tech_stack", "description")
     prepopulated_fields = {"slug": ("title",)}
 
 
@@ -29,7 +29,7 @@ class BlogAdmin(admin.ModelAdmin):
     """Manage blog content with modal details."""
 
     list_display = ("title", "slug", "published_at", "external_url", "updated_at")
-    search_fields = ("title", "summary", "content")
+    search_fields = ("title", "summary", "description")
     list_filter = ("published_at",)
     prepopulated_fields = {"slug": ("title",)}
 
@@ -42,4 +42,3 @@ class BlogListItemAdmin(admin.ModelAdmin):
     search_fields = ("heading", "teaser", "blog__title")
     raw_id_fields = ("blog",)
     ordering = ("display_order", "-blog__published_at")
-

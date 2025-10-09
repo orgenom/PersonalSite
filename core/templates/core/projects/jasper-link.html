@@ -6,11 +6,22 @@
 </header>
 
 <div class="modal__body">
-    {% if project.description %}
-        <div class="modal__text">
-            NIGGA PLEASE
-        </div>
-    {% endif %}
+    {% with sections=project.description_sections %}
+        {% if sections %}
+            <div class="modal__text">
+                {% for title, body in sections %}
+                    <section class="modal__section">
+                        {% if title %}
+                            <h4 class="modal__section-title">{{ title }}</h4>
+                        {% endif %}
+                        {% if body %}
+                            <p>{{ body|linebreaksbr }}</p>
+                        {% endif %}
+                    </section>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
     {% with tech=project.tech_stack_items %}
         {% if tech %}
             <ul class="modal__tags">
@@ -21,6 +32,7 @@
         {% endif %}
     {% endwith %}
 </div>
+
 {% if project.repo_url or project.live_url %}
     <footer class="modal__footer">
         {% if project.repo_url %}

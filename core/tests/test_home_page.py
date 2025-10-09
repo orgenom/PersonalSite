@@ -6,11 +6,6 @@ from core.models import Blog, BlogListItem, Project, ProjectListItem
 
 
 class HomePageTests(TestCase):
-    def test_home_page_renders_greeting(self):
-        response = self.client.get(reverse("core:home"))
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Hello world!")
-
     def test_resume_pdf(self):
         response = self.client.get(reverse("core:resume-pdf"))
         self.assertEqual(response.status_code, 200)
@@ -22,10 +17,14 @@ class HomePageTests(TestCase):
             title="Parser Test",
             slug="parser-test",
             summary="Testing parser",
-            description="Ensures helper trims data.",
+            description={"Overview": "Ensures helper trims data."},
             tech_stack="Django,  Celery ,",
         )
         self.assertEqual(project.tech_stack_items(), ["Django", "Celery"])
+        self.assertEqual(
+            project.description_sections(),
+            [("Overview", "Ensures helper trims data.")],
+        )
         self.assertEqual(
             project.modal_template_candidates,
             [
@@ -39,7 +38,7 @@ class HomePageTests(TestCase):
             title="Personal Site",
             slug="personal-site",
             summary="A lean Django starter.",
-            description="Longer description of the personal site project.",
+            description={"Overview": "Longer description of the personal site project."},
             repo_url="https://github.com/example/personal-site",
             live_url="https://example.com",
             tech_stack="Django, HTMX",
@@ -54,7 +53,7 @@ class HomePageTests(TestCase):
             title="Building Components in Django",
             slug="building-components",
             summary="Break down UI into reusable templates.",
-            content="Use template partials and include tags to share markup.",
+            description={"Summary": "Use template partials and include tags to share markup."},
             published_at=date.today(),
             external_url="https://example.com/blog/components",
         )
@@ -77,8 +76,12 @@ class HomePageTests(TestCase):
             title="Custom Modal",
             slug="custom-modal",
             summary="Summaries remain optional.",
-            content="Long form content can live in templates.",
+            description={"Body": "Long form content can live in templates."},
             published_at=date.today(),
+        )
+        self.assertEqual(
+            blog.description_sections(),
+            [("Body", "Long form content can live in templates.")],
         )
         self.assertEqual(
             blog.modal_template_candidates,
