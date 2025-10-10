@@ -14,17 +14,52 @@ body {
 body {
     margin: 0;
     color: #1a1a1a;
-    background: var(--page-background, #3d2323);
+    background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
     display: flex;
     flex-direction: column;
     overflow: hidden;
     align-items: center;
+    position: relative;
 }
+
+/* #region Night Sky Stars */
+.stars {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle var(--duration) infinite;
+}
+
+@keyframes twinkle {
+    0%, 100% {
+        opacity: 0.3;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.2);
+    }
+}
+/* #endregion */
 
 header,
 footer {
     flex-shrink: 0;
     width: 100%;
+    position: relative;
+    z-index: 1;
 }
 
 .container {
@@ -44,6 +79,8 @@ footer {
     padding: 2rem 0;
     width: 100%;
     justify-content: center;
+    position: relative;
+    z-index: 1;
 }
 /* #endregion */
 
