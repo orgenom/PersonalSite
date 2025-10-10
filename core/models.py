@@ -78,11 +78,11 @@ class Project(models.Model):
 
     @property
     def modal_template_candidates(self) -> list[str]:
-        """Return preferred template names for rendering the project modal."""
+        """Return preferred template names for rendering the project view."""
 
         return [
             f"core/projects/{self.slug}.html",
-            "core/projects/default_modal.html",
+            "core/project_detail.html",
         ]
 
 
@@ -136,11 +136,11 @@ class Blog(models.Model):
 
     @property
     def modal_template_candidates(self) -> list[str]:
-        """Return preferred template names for rendering the blog modal."""
+        """Return preferred template names for rendering the blog detail."""
 
         return [
             f"core/blogs/{self.slug}.html",
-            "core/blogs/default_modal.html",
+            "core/blogs/blog_detail.html",
         ]
 
 

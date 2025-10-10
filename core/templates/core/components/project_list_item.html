@@ -2,14 +2,16 @@
     <article class="entity-card">
         <h3 class="entity-card__title">{{ item.heading }}</h3>
         <p class="entity-card__blurb">{{ item.blurb }}</p>
-        <button
-            type="button"
-            class="entity-card__action"
-            data-modal-id="project-{{ item.project.slug }}"
-            aria-controls="project-{{ item.project.slug }}"
-            aria-expanded="false"
-        >
-            View details
-        </button>
+        <a href="{% url 'core:project-detail' item.project.slug %}">
+            <button
+                type="button"
+                class="entity-card__action"
+                data-modal-id="project-{{ item.project.slug }}"
+                aria-controls="project-{{ item.project.slug }}"
+                aria-expanded="false"
+            >
+                View details
+            </button>
+        </a>
     </article>
 </li>

@@ -1,0 +1,60 @@
+{% extends "detail_base.html" %}
+{% load static %}
+
+{% block title %}{{ project.title }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <article class="project-detail">
+        <header class="project-detail__header">
+            <h1 class="project-detail__title">{{ project.title }}</h1>
+            <p class="project-detail__summary">{{ project.summary }}</p>
+            
+            {% if project.tech_stack_items %}
+            <div class="project-detail__tech-stack">
+                <h2>Tech Stack</h2>
+                <ul class="tech-stack-list">
+                    {% for tech in project.tech_stack_items %}
+                    <li class="tech-stack-list__item">{{ tech }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+            
+            <div class="project-detail__links">
+                {% if project.live_url %}
+                <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer" class="btn btn--primary">
+                    View Live Site
+                </a>
+                {% endif %}
+                {% if project.repo_url %}
+                <a href="{{ project.repo_url }}" target="_blank" rel="noopener noreferrer" class="btn btn--secondary">
+                    View Code
+                </a>
+                {% endif %}
+            </div>
+        </header>
+        
+        {% if project.description_sections %}
+        <div class="project-detail__content">
+            {% for title, body in project.description_sections %}
+            <section class="project-detail__section">
+                {% if title %}
+                <h2 class="project-detail__section-title">{{ title }}</h2>
+                {% endif %}
+                <div class="project-detail__section-body">
+                    {{ body|linebreaks }}
+                </div>
+            </section>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </article>
+    
+    <nav class="project-detail__nav">
+        <a href="{% url 'core:home' %}" class="btn btn--back">
+            ← Back to Home
+        </a>
+    </nav>
+</div>
+{% endblock %}

@@ -29,7 +29,7 @@ class HomePageTests(TestCase):
             project.modal_template_candidates,
             [
                 "core/projects/parser-test.html",
-                "core/projects/default_modal.html",
+                "core/project_detail.html",
             ],
         )
 
@@ -87,6 +87,6 @@ class HomePageTests(TestCase):
             blog.modal_template_candidates,
             [
                 "core/blogs/custom-modal.html",
-                "core/blogs/default_modal.html",
+                "core/blogs/blog_detail.html",
             ],
         )

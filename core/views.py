@@ -3,9 +3,11 @@ from __future__ import annotations
 from typing import Any, Final
 
 from django.http import HttpRequest, HttpResponse
+from django.shortcuts import get_object_or_404
+from django.template.loader import select_template
 from django.views.generic import TemplateView
 
-from .models import BlogListItem, ProjectListItem
+from .models import BlogListItem, Project, ProjectListItem
 
 
 class HomePageView(TemplateView):
@@ -20,6 +22,28 @@ class HomePageView(TemplateView):
             "project"
         )
         context["blog_list_items"] = BlogListItem.objects.select_related("blog")
+        return context
+
+
+class ProjectDetailView(TemplateView):
+    """Render a detailed project page, using custom templates when available."""
+
+    def get_template_names(self) -> list[str]:
+        """Return template names, prioritizing custom project templates."""
+        project = get_object_or_404(Project, slug=self.kwargs['slug'])
+        # Try custom template first, then fall back to default detail page
+        return project.modal_template_candidates
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        project = get_object_or_404(Project, slug=kwargs['slug'])
+        context["project"] = project
+        
+        print(self.get_template_names())
+        # Check if we're using a custom modal template
+        template = select_template(self.get_template_names())
+        context["is_custom_template"] = template.origin.name in project.modal_template_candidates
+        
         return context
 
 
