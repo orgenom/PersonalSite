@@ -20,7 +20,7 @@
         <h2 class="tomorrow-extrabold red-palette-card">Projects</h2>
     </div>
 
-    <div class="project__list__container red-palette-card">
+    <nav class="project__list__container red-palette-card">
         {% if project_list_items %}
             <ul class="project__list" role="list">
                 {% for item in project_list_items %}
@@ -30,7 +30,7 @@
         {% else %}
             <p>Stay tuned for upcoming project highlights.</p>
         {% endif %}
-    </div>
+    </nav>
 </section>
 
 <section class="blogs">

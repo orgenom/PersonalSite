@@ -38,18 +38,56 @@ def _normalize_sections(section_map: Any) -> list[tuple[str, str]]:
 #endregion Helpers
 
 
-#region Project models
-class Project(models.Model):
-    """Store detailed information for a portfolio project modal."""
+#region Base classes
+class ContentDetailBase(models.Model):
+    """Abstract base for detailed content with rich descriptions."""
 
-    title = models.CharField(max_length=120)
+    title = models.CharField(max_length=140)
     slug = models.SlugField(unique=True)
-    summary = models.CharField(max_length=240)
     description = models.JSONField(
         default=dict,
         blank=True,
         help_text="Section dictionary rendered as modal paragraphs.",
     )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        abstract = True
+
+    def __str__(self) -> str:
+        return self.title
+
+    def description_sections(self) -> list[tuple[str, str]]:
+        """Return description sections as ordered (title, body) pairs."""
+
+        return _normalize_sections(self.description)
+
+
+class ListItemBase(models.Model):
+    """Abstract base for list item display components."""
+
+    heading = models.CharField(max_length=140)
+    blurb = models.CharField(max_length=200)
+    thumbnail = models.CharField(
+        max_length=255,
+        blank=True,
+        help_text="Path to thumbnail image in static directory (e.g., 'core/images/project-name.png')",
+    )
+    display_order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        abstract = True
+
+    def __str__(self) -> str:
+        return self.heading
+#endregion Base classes
+
+
+#region Project models
+class Project(ContentDetailBase):
+    """Store detailed information for a portfolio project modal."""
+
     repo_url = models.URLField(blank=True)
     live_url = models.URLField(blank=True)
     tech_stack = models.CharField(
@@ -57,27 +95,17 @@ class Project(models.Model):
         blank=True,
         help_text="Comma-separated technologies displayed in the modal.",
     )
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("title",)
-
-    def __str__(self) -> str:
-        return self.title
 
     def tech_stack_items(self) -> list[str]:
         """Return the tech stack as a list ready for template iteration."""
 
         return [chunk.strip() for chunk in self.tech_stack.split(",") if chunk.strip()]
 
-    def description_sections(self) -> list[tuple[str, str]]:
-        """Return description sections as ordered (title, body) pairs."""
-
-        return _normalize_sections(self.description)
-
     @property
-    def modal_template_candidates(self) -> list[str]:
+    def template_candidates(self) -> list[str]:
         """Return preferred template names for rendering the project view."""
 
         return [
@@ -86,7 +114,7 @@ class Project(models.Model):
         ]
 
 
-class ProjectListItem(models.Model):
+class ProjectListItem(ListItemBase):
     """Provide compact display information for project list components."""
 
     project = models.OneToOneField(
@@ -94,45 +122,21 @@ class ProjectListItem(models.Model):
         on_delete=models.CASCADE,
         related_name="list_item",
     )
-    heading = models.CharField(max_length=120)
-    blurb = models.CharField(max_length=200)
-    display_order = models.PositiveIntegerField(default=0)
 
     class Meta:
         ordering = ("display_order", "heading")
-
-    def __str__(self) -> str:
-        return self.heading
 #endregion Project models
 
 
 #region Blog models
-class Blog(models.Model):
+class Blog(ContentDetailBase):
     """Represent a blog article with rich modal-friendly content."""
 
-    title = models.CharField(max_length=140)
-    slug = models.SlugField(unique=True)
-    summary = models.CharField(max_length=240)
-    description = models.JSONField(
-        default=dict,
-        blank=True,
-        help_text="Section dictionary rendered as modal paragraphs.",
-    )
     published_at = models.DateField()
     external_url = models.URLField(blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("-published_at", "title")
-
-    def __str__(self) -> str:
-        return self.title
-
-    def description_sections(self) -> list[tuple[str, str]]:
-        """Return description sections as ordered (title, body) pairs."""
-
-        return _normalize_sections(self.description)
 
     @property
     def modal_template_candidates(self) -> list[str]:
@@ -144,7 +148,7 @@ class Blog(models.Model):
         ]
 
 
-class BlogListItem(models.Model):
+class BlogListItem(ListItemBase):
     """Provide list-focused metadata for blog cards on the landing page."""
 
     blog = models.OneToOneField(
@@ -152,13 +156,7 @@ class BlogListItem(models.Model):
         on_delete=models.CASCADE,
         related_name="list_item",
     )
-    heading = models.CharField(max_length=140)
-    teaser = models.CharField(max_length=200)
-    display_order = models.PositiveIntegerField(default=0)
 
     class Meta:
         ordering = ("display_order", "-blog__published_at", "heading")
-
-    def __str__(self) -> str:
-        return self.heading
 #endregion Blog models

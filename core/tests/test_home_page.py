@@ -16,7 +16,6 @@ class HomePageTests(TestCase):
         project = Project(
             title="Parser Test",
             slug="parser-test",
-            summary="Testing parser",
             description={"Overview": "Ensures helper trims data."},
             tech_stack="Django,  Celery ,",
         )
@@ -26,7 +25,7 @@ class HomePageTests(TestCase):
             [("Overview", "Ensures helper trims data.")],
         )
         self.assertEqual(
-            project.modal_template_candidates,
+            project.template_candidates,
             [
                 "core/projects/parser-test.html",
                 "core/project_detail.html",
@@ -37,7 +36,6 @@ class HomePageTests(TestCase):
         project = Project.objects.create(
             title="Personal Site",
             slug="personal-site",
-            summary="A lean Django starter.",
             description={"Overview": "Longer description of the personal site project."},
             repo_url="https://github.com/example/personal-site",
             live_url="https://example.com",
@@ -52,7 +50,6 @@ class HomePageTests(TestCase):
         blog = Blog.objects.create(
             title="Building Components in Django",
             slug="building-components",
-            summary="Break down UI into reusable templates.",
             description={"Summary": "Use template partials and include tags to share markup."},
             published_at=date.today(),
             external_url="https://example.com/blog/components",
@@ -60,7 +57,7 @@ class HomePageTests(TestCase):
         BlogListItem.objects.create(
             blog=blog,
             heading="Component Patterns",
-            teaser="Understand how to build component-driven pages.",
+            blurb="Understand how to build component-driven pages.",
             display_order=1,
         )
 
@@ -75,7 +72,6 @@ class HomePageTests(TestCase):
         blog = Blog(
             title="Custom Modal",
             slug="custom-modal",
-            summary="Summaries remain optional.",
             description={"Body": "Long form content can live in templates."},
             published_at=date.today(),
         )

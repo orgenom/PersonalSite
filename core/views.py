@@ -31,18 +31,16 @@ class ProjectDetailView(TemplateView):
     def get_template_names(self) -> list[str]:
         """Return template names, prioritizing custom project templates."""
         project = get_object_or_404(Project, slug=self.kwargs['slug'])
-        # Try custom template first, then fall back to default detail page
-        return project.modal_template_candidates
+        return project.template_candidates
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
         project = get_object_or_404(Project, slug=kwargs['slug'])
         context["project"] = project
         
-        print(self.get_template_names())
-        # Check if we're using a custom modal template
+        
         template = select_template(self.get_template_names())
-        context["is_custom_template"] = template.origin.name in project.modal_template_candidates
+        context["is_custom_template"] = template.origin.name in project.template_candidates
         
         return context
 

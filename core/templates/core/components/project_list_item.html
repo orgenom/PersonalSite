@@ -1,17 +1,16 @@
-<li class="scroll-strip__item">
-    <article class="entity-card">
-        <h3 class="entity-card__title">{{ item.heading }}</h3>
-        <p class="entity-card__blurb">{{ item.blurb }}</p>
-        <a href="{% url 'core:project-detail' item.project.slug %}">
-            <button
-                type="button"
-                class="entity-card__action"
-                data-modal-id="project-{{ item.project.slug }}"
-                aria-controls="project-{{ item.project.slug }}"
-                aria-expanded="false"
-            >
+{% load static %}
+<li class="project__list__item">
+    <article class="project__card">
+        {% if item.thumbnail %}
+            <img class="project__card__image" src="{% static item.thumbnail %}" alt="Thumbnail image for {{ item.heading }}">
+        {% endif %}
+
+        <div class="project__card__content">
+            <h3>{{ item.heading }}</h3>
+            <p>{{ item.blurb }}</p>
+            <a href="{% url 'core:project-detail' item.project.slug %}" role="button">
                 View details
-            </button>
-        </a>
+            </a>
+        </div>
     </article>
 </li>
