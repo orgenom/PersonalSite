@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Weather Map - {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="weather-container">
+    <h1>Weather Map</h1>
+    <div id="location-status" class="status-message">Requesting location access...</div>
+    <div id="map-container">
+        <iframe id="weather-map" frameborder="0" style="border:0" allowfullscreen></iframe>
+    </div>
+    <div id="weather-info" class="weather-info"></div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<link rel="stylesheet" href="{% static 'core/css/weather.css' %}">
+<script src="{% static 'core/js/weather.js' %}"></script>
+{% endblock %}

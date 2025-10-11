@@ -51,6 +51,12 @@ class TechIconsDemoView(TemplateView):
     template_name = "core/tech_icons_demo.html"
 
 
+class WeatherView(TemplateView):
+    """Render the weather map page with user geolocation."""
+
+    template_name = "core/weather.html"
+
+
 def _build_resume_pdf() -> bytes:
     """Generate a minimal single-page PDF for download."""
 
