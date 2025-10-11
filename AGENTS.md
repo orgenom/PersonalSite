@@ -13,3 +13,4 @@ Make sure to separate different sections of code with #region comments.
 Do not create or update README.
 If your changes change what a function does, make sure to change comments to reflect the difference.
 Before making any changes, if there is any doubt about whether the wrong code is intentional or not, ask before proceeding.
+Do not create any documentation without asking

@@ -18,9 +18,10 @@ class ProjectAdmin(admin.ModelAdmin):
 class ProjectListItemAdmin(admin.ModelAdmin):
     """Configure admin for compact project representations."""
 
-    list_display = ("heading", "project", "display_order")
+    list_display = ("heading", "project", "published_at", "display_order")
     search_fields = ("heading", "blurb", "project__title")
     raw_id_fields = ("project",)
+    list_filter = ("published_at",)
     ordering = ("display_order", "heading")
 
 
@@ -28,9 +29,8 @@ class ProjectListItemAdmin(admin.ModelAdmin):
 class BlogAdmin(admin.ModelAdmin):
     """Manage blog content with modal details."""
 
-    list_display = ("title", "slug", "published_at", "external_url", "updated_at")
-    search_fields = ("title", "summary", "description")
-    list_filter = ("published_at",)
+    list_display = ("title", "slug", "external_url", "updated_at")
+    search_fields = ("title", "description")
     prepopulated_fields = {"slug": ("title",)}
 
 
@@ -38,7 +38,8 @@ class BlogAdmin(admin.ModelAdmin):
 class BlogListItemAdmin(admin.ModelAdmin):
     """Configure compact blog list cards."""
 
-    list_display = ("heading", "blog", "display_order")
+    list_display = ("heading", "blog", "published_at", "display_order")
     search_fields = ("heading", "teaser", "blog__title")
     raw_id_fields = ("blog",)
-    ordering = ("display_order", "-blog__published_at")
+    list_filter = ("published_at",)
+    ordering = ("display_order", "-published_at")

@@ -74,6 +74,7 @@ class ListItemBase(models.Model):
         blank=True,
         help_text="Path to thumbnail image in static directory (e.g., 'core/images/project-name.png')",
     )
+    published_at = models.DateField()
     display_order = models.PositiveIntegerField(default=0)
 
     class Meta:
@@ -132,11 +133,10 @@ class ProjectListItem(ListItemBase):
 class Blog(ContentDetailBase):
     """Represent a blog article with rich modal-friendly content."""
 
-    published_at = models.DateField()
     external_url = models.URLField(blank=True)
 
     class Meta:
-        ordering = ("-published_at", "title")
+        ordering = ("-created_at", "title")
 
     @property
     def modal_template_candidates(self) -> list[str]:
@@ -158,5 +158,5 @@ class BlogListItem(ListItemBase):
     )
 
     class Meta:
-        ordering = ("display_order", "-blog__published_at", "heading")
+        ordering = ("display_order", "-published_at", "heading")
 #endregion Blog models
