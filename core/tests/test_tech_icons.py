@@ -129,19 +129,4 @@ class TechIconTemplateTagsTests(TestCase):
         self.assertIn("nonexistenttech", result)
 
 
-class TechIconsDemoViewTests(TestCase):
-    """Test the tech icons demo view."""
-
-    def test_tech_icons_demo_page_loads(self):
-        """Test that the tech icons demo page is accessible."""
-        response = self.client.get(reverse("core:tech-icons-demo"))
-        self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, "core/tech_icons_demo.html")
-
-    def test_tech_icons_demo_contains_examples(self):
-        """Test that the demo page contains example content."""
-        response = self.client.get(reverse("core:tech-icons-demo"))
-        self.assertContains(response, "Tech Icons - Custom Paths Demo")
-        self.assertContains(response, "Python")
-        self.assertContains(response, "Django")
 

@@ -45,10 +45,6 @@ class ProjectDetailView(TemplateView):
         return context
 
 
-class TechIconsDemoView(TemplateView):
-    """Render the tech icons demo page."""
-
-    template_name = "core/tech_icons_demo.html"
 
 
 def _build_resume_pdf() -> bytes:
@@ -66,7 +62,7 @@ def _build_resume_pdf() -> bytes:
         b"2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
         (
             b"3 0 obj\n"
-            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] "
+            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] " 
             b"/Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\n"
             b"endobj\n"
         ),
