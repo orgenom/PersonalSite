@@ -45,6 +45,12 @@ class ProjectDetailView(TemplateView):
         return context
 
 
+class TechIconsDemoView(TemplateView):
+    """Render the tech icons demo page."""
+
+    template_name = "core/tech_icons_demo.html"
+
+
 def _build_resume_pdf() -> bytes:
     """Generate a minimal single-page PDF for download."""
 

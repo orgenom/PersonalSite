@@ -1,9 +1,12 @@
 {% load static %}
 <li class="project__list__item">
-    <article class="project__card">
-        {% if item.thumbnail %}
-            <img class="project__card__image" src="{% static item.thumbnail %}" alt="Thumbnail image for {{ item.heading }}">
-        {% endif %}
+    <article class="project__card black-palette-card">
+        
+        <a class="project__card__image red-palette-card" href="{% url 'core:project-detail' item.project.slug %}" aria-label="View details for {{ item.heading }}">
+            {% if item.thumbnail %}
+                <img src="{% static item.thumbnail %}" alt="Thumbnail image for {{ item.heading }}">
+            {% endif %}
+        </a>
 
         <div class="project__card__content">
             <h3>{{ item.heading }}</h3>

@@ -22,6 +22,8 @@ body {
     position: relative;
 }
 
+
+
 /* #region Night Sky Stars */
 .stars {
     position: fixed;
@@ -210,6 +212,15 @@ footer {
     border-radius:2px;
 }
 
+.black-palette-card{
+    background: linear-gradient(180deg, #232323, #050505);
+    border-style: outset;
+    border-color: #050505;
+    border-width: 3px;
+    color:#fff;
+    border-radius:2px;
+}
+
 /* Consistent heading style with shadow used across sections */
 .heading-with-shadow {
     color: #000;
@@ -385,37 +396,103 @@ footer {
     height: auto;
     display: block;
     margin-right:2rem;
-    border: 4px outset #3d3838;
+    border: 4px outset #660d0d;
 }
 
 .projects {
     width:60%;
     margin:auto;
     margin-top:5rem;
+    height:80%;
+    border:1px solid brown;
+    display:flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 
 
-.projects__header h2{
+.projects h2{
     text-align:center;
     color:black;
-    margin:auto;
     padding:0.5rem;
     width:30%;
     font-size:150%;
     text-shadow: 1px 1px 0 #310909;
+    flex-shrink:0;
 }
 
 .project__list {
     width:100%;
     border:1px solid white;
     padding:0;
+    height:100%;
+    margin:0;
 }
 
 .project__list__container {
     width:100%;
     margin-top:1.5rem;
     padding:0.65rem;
+    height:100%;
+}
+
+.project__list__item {
+    list-style-type: none;
+    display:flex;
+    align-items: center;
+    margin-bottom:0.25rem;
+}
+
+.project__card {
+    display:flex;
+    flex-direction: row;
+    align-items: center;
+    width:100%;
+    padding: 0.25rem 0;
+}
+
+.project__card__image {
+    width:8.5%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink: 0;
+    padding:0.25rem;
+    margin: 0 1rem 0 0.5rem;
+}
+
+.project__card__content {
+    display:flex;
+}
+.project__card__content h3 {
+    margin:0;
+    padding:0;
+    font-size:1.1rem;
+    color:#fff;
+    text-shadow: 1px 1px 0 #310909;
+}
+
+.project__card__content p {
+    margin:0.25rem 0 0 0;
+    padding:0;
+    font-size:0.9rem;
+    color:#fff;
+    text-shadow: 1px 1px 0 #660d0d;
+}
+
+.project__card__content a {
+    margin-top:0.5rem;
+    font-size:0.9rem;
+    color:#3a7bd5;
+    text-decoration: none;
+}
+
+
+.project__card__image img {
+    width:100%;
+    height: auto;
+    display: block;
 }
 
 @media (max-width: 400px) {

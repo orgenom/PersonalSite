@@ -45,19 +45,20 @@ class HomePageTests(TestCase):
             project=project,
             heading="Personal Site",
             blurb="Django-powered personal website.",
+            published_at=date.today(),
             display_order=1,
         )
         blog = Blog.objects.create(
             title="Building Components in Django",
             slug="building-components",
             description={"Summary": "Use template partials and include tags to share markup."},
-            published_at=date.today(),
             external_url="https://example.com/blog/components",
         )
         BlogListItem.objects.create(
             blog=blog,
             heading="Component Patterns",
             blurb="Understand how to build component-driven pages.",
+            published_at=date.today(),
             display_order=1,
         )
 
@@ -73,7 +74,6 @@ class HomePageTests(TestCase):
             title="Custom Modal",
             slug="custom-modal",
             description={"Body": "Long form content can live in templates."},
-            published_at=date.today(),
         )
         self.assertEqual(
             blog.description_sections(),

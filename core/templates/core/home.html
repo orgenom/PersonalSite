@@ -16,9 +16,7 @@
 </section>
 
 <section class="projects">
-    <div class="projects__header">
-        <h2 class="tomorrow-extrabold red-palette-card">Projects</h2>
-    </div>
+    <h2 class="tomorrow-extrabold red-palette-card">Projects</h2>
 
     <nav class="project__list__container red-palette-card">
         {% if project_list_items %}
@@ -36,7 +34,7 @@
 <section class="blogs">
     <h2>Blog posts</h2>
     {% if blog_list_items %}
-        <ul class="scroll-strip" role="list">
+        <ul class="project__list" role="list">
             {% for item in blog_list_items %}
                 {% include "core/components/blog_list_item.html" %}
             {% endfor %}
