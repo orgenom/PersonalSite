@@ -26,6 +26,7 @@ TECH_ICON_MAP = {
     "c++": "cplusplus",
     "c#": "dotnet",
     
+    
     # Web Frameworks
     "django": "django",
     "flask": "flask",
@@ -70,6 +71,7 @@ TECH_ICON_MAP = {
     "sass": "sass",
     "webpack": "webpack",
     "vite": "vite",
+    "discord": "discord",
 }
 
 

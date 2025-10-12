@@ -1,6 +1,6 @@
-<header class="modal__header">
-    <h3 id="project-{{ project.slug }}-title">{{ project.title }}</h3>
-</header>
+{% extends "base.html" %}
+
+{% block content %}
 
 <div class="modal__body">
     {% with sections=project.description_sections %}
@@ -30,17 +30,4 @@
     {% endwith %}
 </div>
 
-{% if project.repo_url or project.live_url %}
-    <footer class="modal__footer">
-        {% if project.repo_url %}
-            <a class="modal__link" href="{{ project.repo_url }}" target="_blank" rel="noopener">
-                View repository
-            </a>
-        {% endif %}
-        {% if project.live_url %}
-            <a class="modal__link" href="{{ project.live_url }}" target="_blank" rel="noopener">
-                Visit project
-            </a>
-        {% endif %}
-    </footer>
-{% endif %}
+{% endblock %}
