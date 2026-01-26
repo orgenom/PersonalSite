@@ -1,0 +1,11 @@
+{
+	"siteName": "Christian Monegro",
+	"authorName": "Christian Monegro",
+	"authorGreeting": "Hey. I'm Christian, a computer scientist with a passion for finding solutions to complex problems (and graphic design). Always looking to learn new things and be challenged. Welcome to my personal website where I share my projects and some of my thought exercises.",
+	"authorImage": "/images/meanddad_crop.jpg",
+	"socialLinks": {
+		"github": "https://github.com/orgenom",
+		"linkedin": "https://www.linkedin.com/in/christianmonegro/",
+		"email": "mailto:christianmonegro1129@gmail.com"
+	}
+}
