@@ -141,7 +141,7 @@
 ### 1.7 Asset Verification
 - [x] 🧪 Verify all textures load correctly (no 404s) — 177 assets total
 - [x] 🧪 Check total asset size — ~147MB (all resolutions, WebP optimized)
-- [ ] Create loading manifest for async loading
+- [x] Create loading manifest for async loading (see texture-manifest.ts, texture-types.ts)
 - [x] 📝 Document all asset sources and licenses (see ASSET_SOURCES.md)
 
 ---
@@ -149,57 +149,59 @@
 ## Phase 2: Core Infrastructure
 
 ### 2.1 Directory Structure Creation
-- [ ] Create folder structure:
+- [x] Create folder structure:
   ```
   src/lib/components/solar-system/
   src/lib/utils/
   src/lib/stores/
   src/lib/data/
+  src/lib/types/
   ```
-- [ ] Create placeholder files for each component
+- [x] Create placeholder files for each component
 
 ### 2.2 TypeScript Types
-- [ ] Create `src/lib/types/solar-system.ts`:
-  - [ ] `JourneyPhase` enum
-  - [ ] `JourneyStop` interface
-  - [ ] `KeplerianElements` interface
-  - [ ] `MoonData` interface
-  - [ ] `CustomDestination` interface
-  - [ ] `DeviceProfile` interface
-  - [ ] `DestinationType` type
+- [x] Create `src/lib/types/solar-system.ts`:
+  - [x] `JourneyPhase` type (union type instead of enum for better tree-shaking)
+  - [x] `JourneyStop` interface
+  - [x] `KeplerianElements` interface
+  - [x] `MoonData` interface
+  - [x] `CustomDestination` interface
+  - [x] `DeviceProfile` interface
+  - [x] `DestinationType` type
+  - [x] Additional types: `Position3D`, `CameraState`, `RocketTransform`, `RocketHeatState`, etc.
 
 ### 2.3 Device Profile Utility
-- [ ] Create `src/lib/utils/device-profile.ts`
-- [ ] Implement WebGL renderer detection
-- [ ] Implement mobile/tablet detection
-- [ ] Implement GPU tier detection (low/medium/high)
-- [ ] Define quality presets:
-  - [ ] Star count per tier
-  - [ ] Texture resolution per tier
-  - [ ] Effects enabled per tier
+- [x] Create `src/lib/utils/device-profile.ts` (standalone utility with getDeviceProfile())
+- [x] Implement WebGL renderer detection
+- [x] Implement mobile/tablet detection
+- [x] Implement GPU tier detection (low/medium/high)
+- [x] Define quality presets:
+  - [x] Star count per tier (500/2000/8000)
+  - [x] Texture resolution per tier (1k/2k/4k)
+  - [x] Effects enabled per tier (bloom, lensflare, shadows, atmosphere)
 - [ ] 🧪 Test on multiple devices/browsers
 
 ### 2.4 Journey State Store
-- [ ] Create `src/lib/stores/journey.svelte.ts`
-- [ ] Implement Svelte 5 runes:
-  - [ ] `scrollProgress` ($state)
-  - [ ] `phase` ($derived from scrollProgress)
-  - [ ] `currentStop` ($derived from scrollProgress)
-  - [ ] `rocketHeat` ($derived from phase)
-  - [ ] `zoomLevel` ($derived from phase + progress)
-  - [ ] `simulationTime` ($state)
-- [ ] Implement phase calculation logic
-- [ ] Implement multi-stop phase detection
+- [x] Create `src/lib/stores/journey.svelte.ts`
+- [x] Implement Svelte 5 runes:
+  - [x] `scrollProgress` ($state)
+  - [x] `phase` ($derived from scrollProgress)
+  - [x] `currentStop` ($derived from scrollProgress)
+  - [x] `rocketHeat` ($derived from phase)
+  - [x] `zoomLevel` ($derived from phase + progress)
+  - [x] `simulationTime` ($state)
+- [x] Implement phase calculation logic
+- [x] Implement multi-stop phase detection
 - [ ] 🧪 Unit test phase transitions
 
 ### 2.5 Canvas Wrapper
-- [ ] Create `src/lib/components/solar-system/Canvas.svelte`
-- [ ] Configure Threlte Canvas:
-  - [ ] `logarithmicDepthBuffer: true`
-  - [ ] Dynamic `antialias` based on device profile
-  - [ ] Dynamic `powerPreference` based on device tier
-- [ ] Add loading state UI
-- [ ] Handle WebGL context loss gracefully
+- [x] Create `src/lib/components/solar-system/Canvas.svelte`
+- [x] Configure Threlte Canvas:
+  - [x] `logarithmicDepthBuffer: true`
+  - [x] Dynamic `antialias` based on device profile
+  - [x] Dynamic `powerPreference` based on device tier
+- [x] Add loading state UI
+- [x] Handle WebGL context loss gracefully
 - [ ] 🧪 Test canvas renders
 
 ---
@@ -207,48 +209,49 @@
 ## Phase 3: Data Layer
 
 ### 3.1 Planetary Data
-- [ ] Create `src/lib/data/planets.ts`
-- [ ] Embed JPL Keplerian elements for:
-  - [ ] Mercury (for completeness)
-  - [ ] Venus
-  - [ ] Earth
-  - [ ] Mars
-  - [ ] Jupiter
-  - [ ] Saturn
-  - [ ] (Optional: Uranus, Neptune)
-- [ ] Include rate-of-change values per century
-- [ ] Include physical data (radius, color hints)
-- [ ] 📝 Document data source (NASA JPL)
+- [x] Create `src/lib/data/planets.ts`
+- [x] Embed JPL Keplerian elements for:
+  - [x] Mercury (for completeness)
+  - [x] Venus
+  - [x] Earth
+  - [x] Mars
+  - [x] Jupiter
+  - [x] Saturn
+  - [x] (Optional: Uranus, Neptune)
+- [x] Include rate-of-change values per century
+- [x] Include physical data (radius, color hints)
+- [x] 📝 Document data source (NASA JPL)
 
 ### 3.2 Orbital Mechanics
-- [ ] Create `src/lib/utils/orbital-mechanics.ts`
-- [ ] Implement Julian Date converter:
-  - [ ] `dateToJulian(date: Date): number`
-- [ ] Implement Kepler equation solver:
-  - [ ] Newton-Raphson iteration (3-5 iterations)
-  - [ ] `solveKepler(M: number, e: number): number`
-- [ ] Implement position calculator:
-  - [ ] `getPlanetPosition(planet: string, julianDate: number): Vector3`
-  - [ ] Apply all rotations (i, Ω, ω)
-- [ ] Implement scale functions:
-  - [ ] `scaleDistance(au: number): number` (logarithmic)
-  - [ ] `scalePlanetRadius(km: number): number` (artistic)
+- [x] Create `src/lib/utils/orbital-mechanics.ts`
+- [x] Implement Julian Date converter:
+  - [x] `dateToJulian(date: Date): number`
+- [x] Implement Kepler equation solver:
+  - [x] Newton-Raphson iteration (3-5 iterations)
+  - [x] `solveKepler(M: number, e: number): number`
+- [x] Implement position calculator:
+  - [x] `getPlanetPosition(planet: string, julianDate: number): Vector3`
+  - [x] Apply all rotations (i, Ω, ω)
+- [x] Implement scale functions:
+  - [x] `scaleDistance(au: number): number` (logarithmic)
+  - [x] `scalePlanetRadius(km: number): number` (artistic)
 - [ ] 🧪 Unit test against known positions
 - [ ] 🧪 Compare output to online ephemeris
 
 ### 3.3 Moon Data
-- [ ] Create `src/lib/data/moons.ts`
-- [ ] Define moon data for each planet:
-  - [ ] Earth: Luna
-  - [ ] Mars: Phobos, Deimos
-  - [ ] Jupiter: Io, Europa, Ganymede
-  - [ ] Saturn: Titan, Enceladus, Mimas
-- [ ] Include orbital parameters (radius, period)
-- [ ] Implement `getMoonsForPlanet(planet: string): MoonData[]`
+- [x] Create `src/lib/data/moons.ts`
+- [x] Define moon data for each planet:
+  - [x] Earth: Luna
+  - [x] Mars: Phobos, Deimos
+  - [x] Jupiter: Io, Europa, Ganymede, Callisto
+  - [x] Saturn: Titan, Enceladus, Mimas, Dione, Rhea, Iapetus, Tethys
+  - [x] Neptune: Triton
+- [x] Include orbital parameters (radius, period)
+- [x] Implement `getMoonsForPlanet(planet: string): MoonData[]`
 
 ### 3.4 Journey Route Configuration
-- [ ] Create `src/lib/data/journey-route.ts`
-- [ ] Define journey stops:
+- [x] Create `src/lib/data/journey-route.ts`
+- [x] Define journey stops:
   ```ts
   const JOURNEY_ROUTE: JourneyStop[] = [
     { planet: 'earth', section: 'about', scrollStart: 0, scrollEnd: 0.25 },
@@ -257,124 +260,124 @@
     { planet: 'saturn', section: 'contact', scrollStart: 0.75, scrollEnd: 1.0 },
   ];
   ```
-- [ ] Implement helper functions:
-  - [ ] `getStopAtProgress(progress: number): JourneyStop`
-  - [ ] `getPhaseWithinStop(progress: number, stop: JourneyStop): JourneyPhase`
+- [x] Implement helper functions:
+  - [x] `getStopAtProgress(progress: number): JourneyStop`
+  - [x] `getPhaseWithinStop(progress: number, stop: JourneyStop): JourneyPhase`
 
 ### 3.5 Custom Destinations Schema
-- [ ] Create `src/lib/data/custom-destinations.ts`
-- [ ] Define types for destination types (planet, moon, station, asteroid, portal)
-- [ ] Create example custom destinations:
-  - [ ] Blog station orbiting Earth
-  - [ ] Project asteroid in belt
-  - [ ] LinkedIn portal
-  - [ ] GitHub portal
-- [ ] Implement position calculators for each mode (fixed, orbital, orbits-parent)
+- [x] Create `src/lib/data/custom-destinations.ts`
+- [x] Define types for destination types (planet, moon, station, asteroid, portal)
+- [x] Create example custom destinations:
+  - [x] Blog station orbiting Earth
+  - [x] Project asteroid in belt
+  - [x] LinkedIn portal
+  - [x] GitHub portal
+- [x] Implement position calculators for each mode (fixed, orbital, orbits-parent)
 
 ### 3.6 Spline Path Generator
-- [ ] Create `src/lib/utils/spline-path.ts`
-- [ ] Implement `createMultiStopPath(stops: JourneyStop[], simulationDate: number)`
-- [ ] Add arc waypoints between stops (above orbital plane)
-- [ ] Implement `getRocketTransform(curve, progress)`:
-  - [ ] Position from curve
-  - [ ] LookAt from tangent
-  - [ ] Bank angle (optional)
-- [ ] 🧪 Visualize path in debug mode
+- [x] Create `src/lib/utils/spline-path.ts`
+- [x] Implement `createMultiStopPath(stops: JourneyStop[], simulationDate: number)`
+- [x] Add arc waypoints between stops (above orbital plane)
+- [x] Implement `getRocketTransform(curve, progress)`:
+  - [x] Position from curve
+  - [x] LookAt from tangent
+  - [x] Bank angle (optional)
+- [x] 🧪 Visualize path in debug mode (DebugPath.svelte component)
 
 ---
 
 ## Phase 4: Scroll Engine
 
 ### 4.1 Lenis Setup
-- [ ] Create `src/lib/utils/scroll-engine.ts`
-- [ ] Initialize Lenis with options:
-  - [ ] `lerp: 0.1`
-  - [ ] `smoothWheel: true`
-  - [ ] `smoothTouch: true`
-  - [ ] `touchMultiplier: 2`
-- [ ] Sync with GSAP ticker
-- [ ] Implement cleanup/destroy function
+- [x] Create `src/lib/utils/scroll-engine.ts`
+- [x] Initialize Lenis with options:
+  - [x] `lerp: 0.1`
+  - [x] `smoothWheel: true`
+  - [x] `smoothTouch: true`
+  - [x] `touchMultiplier: 2`
+- [x] Sync with GSAP ticker
+- [x] Implement cleanup/destroy function
 
 ### 4.2 GSAP ScrollTrigger Integration
-- [ ] Register ScrollTrigger plugin
-- [ ] Create ScrollTrigger for journey container:
-  - [ ] `trigger: '#journey-container'`
-  - [ ] `start: 'top top'`
-  - [ ] `end: 'bottom bottom'`
-  - [ ] `scrub: 1.5` (smooth catch-up)
-- [ ] Bind `onUpdate` to journey state
+- [x] Register ScrollTrigger plugin
+- [x] Create ScrollTrigger for journey container:
+  - [x] `trigger: '#journey-container'`
+  - [x] `start: 'top top'`
+  - [x] `end: 'bottom bottom'`
+  - [x] `scrub: 1.5` (smooth catch-up)
+- [x] Bind `onUpdate` to journey state
 - [ ] 🧪 Test scroll → progress mapping
 
 ### 4.3 Multi-Stop Snap Points (Optional Enhancement)
-- [ ] Configure snap points at each planet landing
-- [ ] Add "sticky" behavior when landing
-- [ ] Allow scroll to break away after threshold
+- [x] Configure snap points at each planet landing
+- [x] Add "sticky" behavior when landing
+- [x] Allow scroll to break away after threshold
 
 ### 4.4 Accessibility
-- [ ] Detect `prefers-reduced-motion`
-- [ ] Implement reduced motion fallback:
-  - [ ] Disable Lenis smoothing
-  - [ ] Skip heat-up animation
-  - [ ] Reduce particle effects
-- [ ] Add keyboard navigation (arrow keys)
+- [x] Detect `prefers-reduced-motion`
+- [x] Implement reduced motion fallback:
+  - [x] Disable Lenis smoothing
+  - [x] Skip heat-up animation (Rocket.svelte respects prefersReducedMotion)
+  - [x] Reduce particle effects (Rocket exhaust reduced for reduced motion)
+- [x] Add keyboard navigation (arrow keys)
 - [ ] 🧪 Test with screen reader
 
 ### 4.5 Mobile Touch Handling
-- [ ] Test touch scroll on iOS Safari
-- [ ] Test touch scroll on Android Chrome
-- [ ] Adjust touch sensitivity if needed
-- [ ] Handle edge cases (pull-to-refresh, overscroll)
+- [ ] 🧪 Test touch scroll on iOS Safari
+- [ ] 🧪 Test touch scroll on Android Chrome
+- [x] Adjust touch sensitivity if needed
+- [x] Handle edge cases (pull-to-refresh, overscroll)
 
 ---
 
 ## Phase 5: Space Environment
 
 ### 5.1 Skybox Component
-- [ ] Create `src/lib/components/solar-system/Skybox.svelte`
-- [ ] Load Milky Way texture with `useTexture`
-- [ ] Create large sphere with `BackSide` material
-- [ ] Set `depthWrite: false` to always render behind
-- [ ] Handle texture loading state
+- [x] Create `src/lib/components/solar-system/Skybox.svelte`
+- [x] Load Milky Way texture with `useTexture`
+- [x] Create large sphere with `BackSide` material
+- [x] Set `depthWrite: false` to always render behind
+- [x] Handle texture loading state
 - [ ] 🧪 Verify skybox renders correctly
 
 ### 5.2 Starfield Component
-- [ ] Create `src/lib/components/solar-system/Starfield.svelte`
-- [ ] Use `THREE.Points` with BufferGeometry (not InstancedMesh)
-- [ ] Generate random star positions in sphere
-- [ ] Add star variation:
-  - [ ] Random sizes (0.5 - 2.0)
-  - [ ] Random colors (white, blue-white, yellow, orange)
-- [ ] Implement twinkle effect:
-  - [ ] Animate opacity with noise function
-  - [ ] Use `useTask` for animation loop
-- [ ] Scale star count based on device profile
+- [x] Create `src/lib/components/solar-system/Starfield.svelte`
+- [x] Use `THREE.Points` with BufferGeometry (not InstancedMesh)
+- [x] Generate random star positions in sphere
+- [x] Add star variation:
+  - [x] Random sizes (0.5 - 2.0)
+  - [x] Random colors (white, blue-white, yellow, orange)
+- [x] Implement twinkle effect:
+  - [x] Animate opacity with noise function
+  - [x] Use `useTask` for animation loop
+- [x] Scale star count based on device profile
 - [ ] 🧪 Test performance with 50K stars
 
 ### 5.3 Sun Component
-- [ ] Create `src/lib/components/solar-system/Sun.svelte`
-- [ ] Create emissive sphere at origin
-- [ ] Add glow sprite (billboard)
-- [ ] Add PointLight for scene illumination
-- [ ] Position at (0, 0, 0) — center of solar system
+- [x] Create `src/lib/components/solar-system/Sun.svelte`
+- [x] Create emissive sphere at origin
+- [x] Add glow sprite (billboard)
+- [x] Add PointLight for scene illumination
+- [x] Position at (0, 0, 0) — center of solar system
 - [ ] 🧪 Verify sun illuminates planets
 
 ### 5.4 Post-Processing: Bloom
-- [ ] Create bloom effect in Scene.svelte
-- [ ] Set up EffectComposer:
-  - [ ] RenderPass
-  - [ ] UnrealBloomPass (strength: 0.5, radius: 0.4, threshold: 0.85)
-- [ ] Use `useRender` with `autoRender: false`
-- [ ] Handle resize events (update composer size)
-- [ ] Toggle bloom based on device profile
+- [x] Create bloom effect in Scene.svelte
+- [x] Set up EffectComposer:
+  - [x] RenderPass
+  - [x] BloomEffect (using postprocessing library instead of UnrealBloomPass)
+- [x] Use `useTask` with `autoRender: false`
+- [x] Handle resize events (update composer size)
+- [x] Toggle bloom based on device profile
 - [ ] 🧪 Test bloom effect on sun
 
 ### 5.5 Lens Flare
-- [ ] Create `src/lib/utils/lens-flare.ts`
-- [ ] Implement `createSunLensflare()` function
-- [ ] Add multiple LensflareElements (main + secondary)
-- [ ] Attach to Sun component
-- [ ] Make lens flare conditional on camera angle
-- [ ] Toggle based on device profile
+- [x] Create `src/lib/utils/lens-flare.ts`
+- [x] Implement `createSunLensflare()` function
+- [x] Add multiple LensflareElements (main + secondary)
+- [x] Attach to Sun component (integrated via showLensflare prop)
+- [x] Make lens flare conditional on camera angle
+- [x] Toggle based on device profile
 - [ ] 🧪 Test lens flare visibility
 
 ---
@@ -382,72 +385,72 @@
 ## Phase 6: Celestial Bodies
 
 ### 6.1 Planet Component
-- [ ] Create `src/lib/components/solar-system/Planet.svelte`
-- [ ] Props: planet ID, position, radius, textures
-- [ ] Load textures based on device profile resolution
-- [ ] Create sphere with MeshStandardMaterial:
-  - [ ] Color map
-  - [ ] Normal map (if high-end)
-  - [ ] Specular map (if applicable)
-- [ ] Add self-rotation animation (slow)
-- [ ] Handle click/hover for interaction (optional)
+- [x] Create `src/lib/components/solar-system/Planet.svelte`
+- [x] Props: planet ID, position, radius, textures
+- [x] Load textures based on device profile resolution
+- [x] Create sphere with MeshStandardMaterial:
+  - [x] Color map
+  - [x] Normal map (if high-end)
+  - [x] Specular map (if applicable)
+- [x] Add self-rotation animation (slow)
+- [x] Handle click/hover for interaction (optional)
 - [ ] 🧪 Test each planet renders correctly
 
 ### 6.2 Atmosphere Component
-- [ ] Create `src/lib/components/solar-system/Atmosphere.svelte`
-- [ ] Create slightly larger sphere around planet
-- [ ] Implement Fresnel glow shader (edge glow)
-- [ ] Make atmosphere color planet-specific:
-  - [ ] Earth: blue
-  - [ ] Mars: red-orange haze
-  - [ ] Jupiter: brown bands
-  - [ ] Titan: orange
-- [ ] Toggle based on device profile
+- [x] Create `src/lib/components/solar-system/Atmosphere.svelte`
+- [x] Create slightly larger sphere around planet
+- [x] Implement Fresnel glow shader (edge glow)
+- [x] Make atmosphere color planet-specific:
+  - [x] Earth: blue
+  - [x] Mars: red-orange haze
+  - [x] Jupiter: brown bands
+  - [x] Titan: orange
+- [x] Toggle based on device profile
 - [ ] 🧪 Test atmosphere effect
 
 ### 6.3 Moon Component
-- [ ] Create `src/lib/components/solar-system/Moon.svelte`
-- [ ] Props: moon data, parent position, simulation time
-- [ ] Calculate orbital position (circular approximation)
-- [ ] Render textured sphere
-- [ ] Scale appropriately relative to parent
+- [x] Create `src/lib/components/solar-system/Moon.svelte`
+- [x] Props: moon data, parent position, simulation time
+- [x] Calculate orbital position (circular approximation)
+- [x] Render textured sphere
+- [x] Scale appropriately relative to parent
 - [ ] 🧪 Test moons orbit parents
 
 ### 6.4 Saturn Rings Component
-- [ ] Create `src/lib/components/solar-system/SaturnRings.svelte`
-- [ ] Use RingGeometry with inner/outer radius
-- [ ] Load ring color + alpha textures
-- [ ] Set `DoubleSide` rendering
-- [ ] Set `transparent: true`
-- [ ] Rotate to match Saturn's axial tilt
+- [x] Create `src/lib/components/solar-system/SaturnRings.svelte`
+- [x] Use RingGeometry with inner/outer radius
+- [x] Load ring color + alpha textures
+- [x] Set `DoubleSide` rendering
+- [x] Set `transparent: true`
+- [x] Rotate to match Saturn's axial tilt
 - [ ] 🧪 Test rings render correctly
 
 ### 6.5 Asteroid Belt Component
-- [ ] Create `src/lib/components/solar-system/AsteroidBelt.svelte`
-- [ ] Use InstancedMesh for performance (3000+ asteroids)
-- [ ] Generate random positions between Mars-Jupiter (2.1-3.3 AU)
-- [ ] Add random rotations and scales
-- [ ] Implement slow belt rotation
-- [ ] Scale count based on device profile
+- [x] Create `src/lib/components/solar-system/AsteroidBelt.svelte`
+- [x] Use InstancedMesh for performance (3000+ asteroids)
+- [x] Generate random positions between Mars-Jupiter (2.1-3.3 AU)
+- [x] Add random rotations and scales
+- [x] Implement slow belt rotation
+- [x] Scale count based on device profile
 - [ ] 🧪 Test performance with 5000 asteroids
 
 ### 6.6 Orbit Path Component (Visual Lines)
-- [ ] Create `src/lib/components/solar-system/OrbitPath.svelte`
-- [ ] Generate ellipse points from Keplerian elements
-- [ ] Use `LineLoop` or `Line` geometry
-- [ ] Subtle dashed line style
-- [ ] Toggle visibility option
+- [x] Create `src/lib/components/solar-system/OrbitPath.svelte`
+- [x] Generate ellipse points from Keplerian elements
+- [x] Use `LineLoop` or `Line` geometry
+- [x] Subtle dashed line style
+- [x] Toggle visibility option
 - [ ] 🧪 Test orbit lines are accurate
 
 ### 6.7 Custom Destination Component
-- [ ] Create `src/lib/components/solar-system/CustomDestination.svelte`
-- [ ] Render based on destination type:
-  - [ ] Portal: Torus with glow + PointLight
-  - [ ] Station: Cylinder + solar panel boxes
-  - [ ] Asteroid: Low-poly rock sphere
-  - [ ] Planet/Moon: Standard sphere
-- [ ] Calculate position based on positioning mode
-- [ ] Add content tooltip/popup on interaction
+- [x] Create `src/lib/components/solar-system/CustomDestination.svelte`
+- [x] Render based on destination type:
+  - [x] Portal: Torus with glow + PointLight
+  - [x] Station: Cylinder + solar panel boxes
+  - [x] Asteroid: Low-poly rock sphere
+  - [x] Planet/Moon: Standard sphere
+- [x] Calculate position based on positioning mode
+- [x] Add content tooltip/popup on interaction
 - [ ] 🧪 Test each destination type
 
 ---
@@ -455,32 +458,32 @@
 ## Phase 7: Camera & Navigation
 
 ### 7.1 Camera Controller Component
-- [ ] Create `src/lib/components/solar-system/CameraController.svelte`
-- [ ] Bind camera position to spline path via progress
-- [ ] Implement phase-based behavior:
-  - [ ] LANDED: Close-up, slow orbit around planet
-  - [ ] HEATING: Slight shake effect
-  - [ ] LIFTOFF: Zoom out dramatically
-  - [ ] CRUISE: Wide view, follow rocket
-  - [ ] APPROACH: Zoom in to destination
-  - [ ] LANDING: Close-up destination
-- [ ] Use `camera.lookAt()` with smooth interpolation
-- [ ] Use `useTask` for frame-by-frame updates
+- [x] Create `src/lib/components/solar-system/CameraController.svelte`
+- [x] Bind camera position to spline path via progress
+- [x] Implement phase-based behavior:
+  - [x] LANDED: Close-up, slow orbit around planet
+  - [x] HEATING: Slight shake effect
+  - [x] LIFTOFF: Zoom out dramatically
+  - [x] CRUISE: Wide view, follow rocket
+  - [x] APPROACH: Zoom in to destination
+  - [x] LANDING: Close-up destination
+- [x] Use `camera.lookAt()` with smooth interpolation
+- [x] Use `useTask` for frame-by-frame updates
 - [ ] 🧪 Test camera follows rocket smoothly
 
 ### 7.2 Theatrical Zoom Curves
-- [ ] Define easing functions for zoom:
-  - [ ] Slow start (ease-in-out-cubic)
-  - [ ] Dramatic pullback on liftoff
-  - [ ] Smooth approach on landing
-- [ ] Implement zoom level calculator per phase
-- [ ] Test zoom feels "cinematic"
+- [x] Define easing functions for zoom:
+  - [x] Slow start (ease-in-out-cubic)
+  - [x] Dramatic pullback on liftoff (ease-out-expo)
+  - [x] Smooth approach on landing (ease-out-back)
+- [x] Implement zoom level calculator per phase
+- [ ] 🧪 Test zoom feels "cinematic"
 
 ### 7.3 Camera Shake (Heating Phase)
-- [ ] Add subtle camera shake during HEATING phase
-- [ ] Use Perlin noise or simplex noise
-- [ ] Intensity ramps up with heat
-- [ ] Stops at liftoff
+- [x] Add subtle camera shake during HEATING phase
+- [x] Use Perlin noise or simplex noise
+- [x] Intensity ramps up with heat
+- [x] Stops at liftoff
 - [ ] 🧪 Test shake feels natural
 
 ---
@@ -488,78 +491,78 @@
 ## Phase 8: Rocket & Effects
 
 ### 8.1 Rocket Component
-- [ ] Create `src/lib/components/solar-system/Rocket.svelte`
-- [ ] Design rocket geometry:
-  - [ ] Cone for nose
-  - [ ] Cylinder for body
-  - [ ] Fins (optional)
-- [ ] Position on spline path via progress
-- [ ] Orient to face travel direction (tangent)
+- [x] Create `src/lib/components/solar-system/Rocket.svelte`
+- [x] Design rocket geometry:
+  - [x] Cone for nose
+  - [x] Cylinder for body
+  - [x] Fins (4 evenly spaced)
+- [x] Position on spline path via progress
+- [x] Orient to face travel direction (tangent)
 - [ ] 🧪 Test rocket follows path
 
 ### 8.2 Heat Effect
-- [ ] Calculate heat intensity from phase (HEATING: 0→1)
-- [ ] Apply emissive material to rocket body
-- [ ] Change emissive color (cool → hot):
-  - [ ] Silver → Orange → Red → White
-- [ ] Add glow PointLight under rocket
+- [x] Calculate heat intensity from phase (HEATING: 0→1)
+- [x] Apply emissive material to rocket body
+- [x] Change emissive color (cool → hot):
+  - [x] Silver → Orange → Red → White-hot
+- [x] Add glow PointLight under rocket
 - [ ] 🧪 Test heat effect ramps up visually
 
 ### 8.3 Engine Glow / Exhaust
-- [ ] Add particle system for engine exhaust (optional)
-- [ ] Alternative: Sprite-based flame
-- [ ] Intensity tied to phase:
-  - [ ] Off during LANDED
-  - [ ] Flickering during HEATING
-  - [ ] Full during LIFTOFF/CRUISE
-  - [ ] Reducing during APPROACH/LANDING
+- [x] Add particle system for engine exhaust (optional)
+- [x] Alternative: Sprite-based flame (3-layer: outer glow, main flame, inner core)
+- [x] Intensity tied to phase:
+  - [x] Off during LANDED
+  - [x] Flickering during HEATING
+  - [x] Full during LIFTOFF/CRUISE
+  - [x] Reducing during APPROACH/LANDING
 - [ ] 🧪 Test exhaust effect
 
 ### 8.4 Launch/Landing Animations
-- [ ] Animate rocket during liftoff:
-  - [ ] Ascend from planet surface
-  - [ ] Tilt toward travel direction
-- [ ] Animate during landing:
-  - [ ] Level out
-  - [ ] Descend to surface
-  - [ ] Engine cutoff
-- [ ] Use GSAP timelines or Svelte transitions
+- [x] Animate rocket during liftoff:
+  - [x] Ascend from planet surface
+  - [x] Tilt toward travel direction
+- [x] Animate during landing:
+  - [x] Level out
+  - [x] Descend to surface
+  - [x] Engine cutoff
+- [x] Use phase-based position interpolation (Svelte reactivity)
 
 ---
 
 ## Phase 9: Easter Eggs
 
 ### 9.1 Easter Eggs Component
-- [ ] Create `src/lib/components/solar-system/EasterEggs.svelte`
-- [ ] Container for all easter eggs
-- [ ] Visibility based on journey progress
+- [x] Create `src/lib/components/solar-system/EasterEggs.svelte`
+- [x] Container for all easter eggs
+- [x] Visibility based on journey progress
 
 ### 9.2 ISS Near Earth
-- [ ] Create ISS model (simplified boxes):
-  - [ ] Main truss
-  - [ ] Solar panel arrays
-  - [ ] Modules
-- [ ] Position in low Earth orbit
-- [ ] Visible only when LANDED on Earth
-- [ ] Add slow orbital motion
+- [x] Create ISS model (simplified boxes):
+  - [x] Main truss
+  - [x] Solar panel arrays
+  - [x] Modules
+- [x] Position in low Earth orbit
+- [x] Visible only when LANDED on Earth
+- [x] Add slow orbital motion
 - [ ] 🧪 Test ISS visibility
 
 ### 9.3 Voyager Probe
-- [ ] Create Voyager model:
-  - [ ] Main body (box)
-  - [ ] High-gain antenna (circle)
-  - [ ] Boom arms
-- [ ] Position beyond Jupiter
-- [ ] Visible during Jupiter-Saturn cruise
+- [x] Create Voyager model:
+  - [x] Main body (box)
+  - [x] High-gain antenna (circle)
+  - [x] Boom arms
+- [x] Position beyond Jupiter
+- [x] Visible during Jupiter-Saturn cruise
 - [ ] 🧪 Test Voyager visibility
 
 ### 9.4 Comet
-- [ ] Create comet:
-  - [ ] Nucleus (small rock)
-  - [ ] Coma (glow)
-  - [ ] Tail (sprite or particles, pointing away from sun)
-- [ ] Position on random path
-- [ ] Random visibility (sometimes appears)
+- [x] Create comet:
+  - [x] Nucleus (small rock)
+  - [x] Coma (glow)
+  - [x] Tail (sprite or particles, pointing away from sun)
+- [x] Position on random path
+- [x] Random visibility (sometimes appears)
 - [ ] 🧪 Test comet effect
 
 ### 9.5 Additional Easter Eggs (Future)
@@ -573,37 +576,40 @@
 ## Phase 10: Scene Composition
 
 ### 10.1 Scene Component
-- [ ] Create `src/lib/components/solar-system/Scene.svelte`
-- [ ] Compose all elements:
-  - [ ] Skybox
-  - [ ] Starfield
-  - [ ] Sun (with bloom + lens flare)
-  - [ ] All planets with atmospheres
-  - [ ] Moons for each planet
-  - [ ] Saturn rings
-  - [ ] Asteroid belt
-  - [ ] Orbit paths (toggleable)
-  - [ ] Custom destinations
-  - [ ] Easter eggs
-  - [ ] Rocket
-  - [ ] Camera controller
-- [ ] Pass device profile to all components
-- [ ] Handle loading states
+- [x] Create `src/lib/components/solar-system/Scene.svelte`
+- [x] Compose all elements:
+  - [x] Skybox
+  - [x] Starfield
+  - [x] Sun (with bloom + lens flare)
+  - [x] All planets with atmospheres
+  - [x] Moons for each planet
+  - [x] Saturn rings
+  - [x] Asteroid belt
+  - [x] Orbit paths (toggleable)
+  - [x] Custom destinations
+  - [x] Easter eggs
+  - [x] Rocket
+  - [x] Camera controller
+- [x] Pass device profile to all components
+- [x] Handle loading states
 - [ ] 🧪 Full scene render test
 
 ### 10.2 Lighting Setup
-- [ ] Sun as primary PointLight
-- [ ] Subtle ambient light (very low intensity)
-- [ ] Ensure space feels dark
-- [ ] Planets cast shadows (optional, high-end only)
+- [x] Sun as primary PointLight (in Sun.svelte)
+- [x] Subtle ambient light (very low intensity, 0.03)
+- [x] Subtle hemisphere light (0.02 intensity)
+- [x] Ensure space feels dark
+- [x] Shadows conditionally enabled based on device profile (effectiveShadowsEnabled)
 - [ ] 🧪 Test lighting looks realistic
 
 ### 10.3 Performance Profiling
-- [ ] Use Chrome DevTools Performance tab
-- [ ] Monitor frame rate (target 60fps)
-- [ ] Check draw call count
-- [ ] Profile memory usage
-- [ ] Identify bottlenecks
+- [x] Created FpsCounter UI component for monitoring
+- [x] Integrated PerformanceTracker component with PerformanceMonitor
+- [x] On-demand rendering via custom render loop when bloom enabled
+- [ ] 🧪 Use Chrome DevTools Performance tab
+- [ ] 🧪 Monitor frame rate (target 60fps)
+- [ ] 🧪 Check draw call count
+- [ ] 🧪 Profile memory usage
 - [ ] 📝 Document performance findings
 
 ---
@@ -611,47 +617,47 @@
 ## Phase 11: UI Integration
 
 ### 11.1 Page Structure
-- [ ] Update `src/routes/+page.svelte`
-- [ ] Create scrollable container (height: 500vh+)
-- [ ] Fixed WebGL canvas layer
-- [ ] Fixed UI overlay layer
-- [ ] Pass journey state to UI components
+- [x] Update `src/routes/(standalone)/+page.svelte`
+- [x] Create scrollable container (height: 500vh+)
+- [x] Fixed WebGL canvas layer
+- [x] Fixed UI overlay layer
+- [x] Pass journey state to UI components
 
 ### 11.2 Phase-Dependent Content
-- [ ] Create content components:
-  - [ ] `AboutSection.svelte` (Earth)
-  - [ ] `ProjectsSection.svelte` (Mars)
-  - [ ] `SkillsSection.svelte` (Jupiter)
-  - [ ] `ContactSection.svelte` (Saturn)
-- [ ] Show/hide based on journey phase
-- [ ] Fade transitions between sections
+- [x] Create content components:
+  - [x] `AboutSection.svelte` (Earth)
+  - [x] `ProjectsSection.svelte` (Mars)
+  - [x] `SkillsSection.svelte` (Jupiter)
+  - [x] `ContactSection.svelte` (Saturn)
+- [x] Show/hide based on journey phase
+- [x] Fade transitions between sections
 
 ### 11.3 Content Design
-- [ ] Design each section's layout
-- [ ] Ensure text is readable over 3D background
-- [ ] Add subtle backdrop blur or darkening
-- [ ] Mobile-responsive layouts
+- [x] Design each section's layout
+- [x] Ensure text is readable over 3D background
+- [x] Add subtle backdrop blur or darkening
+- [x] Mobile-responsive layouts
 - [ ] 🧪 Test readability
 
 ### 11.4 Navigation UI
-- [ ] Add planet indicators (progress dots)
-- [ ] Show current location label
-- [ ] Add scroll hint animation (first load)
-- [ ] Optional: Skip to section buttons
+- [x] Add planet indicators (progress dots)
+- [x] Show current location label
+- [x] Add scroll hint animation (first load)
+- [x] Optional: Skip to section buttons
 - [ ] 🧪 Test navigation works
 
 ### 11.5 Loading Screen
-- [ ] Create loading screen component
-- [ ] Show progress for texture loading
-- [ ] Animated spacecraft or planet icon
-- [ ] Fade out when ready
+- [x] Create loading screen component
+- [x] Show progress for texture loading
+- [x] Animated spacecraft or planet icon
+- [x] Fade out when ready
 - [ ] 🧪 Test loading experience
 
 ### 11.6 Custom Destination Popups
-- [ ] Create popup component for custom destinations
-- [ ] Show title, description, link
-- [ ] Position near celestial body
-- [ ] Close on click-away
+- [x] Create popup component for custom destinations
+- [x] Show title, description, link
+- [x] Position near celestial body (via backdrop)
+- [x] Close on click-away
 - [ ] 🧪 Test popup interaction
 
 ---
@@ -717,33 +723,33 @@
 ## Phase 13: Content & Copy
 
 ### 13.1 About Section (Earth)
-- [ ] Write bio / introduction
-- [ ] Add profile photo
-- [ ] List key highlights
+- [x] Write bio / introduction — `src/lib/data/content/about.ts`
+- [x] Add profile photo — referenced existing `/images/meanddad_crop.jpg`
+- [x] List key highlights — 5 highlights with icons
 - [ ] Design layout
 
 ### 13.2 Projects Section (Mars)
-- [ ] Curate project list
-- [ ] Write project descriptions
-- [ ] Add screenshots/thumbnails
-- [ ] Link to live demos / repos
+- [x] Curate project list — `src/lib/data/content/projects.ts`
+- [x] Write project descriptions — 5 featured projects
+- [x] Add screenshots/thumbnails — placeholder paths defined
+- [x] Link to live demos / repos — GitHub/demo links included
 
 ### 13.3 Skills Section (Jupiter)
-- [ ] List technical skills
-- [ ] Add skill icons
-- [ ] Organize by category
-- [ ] Add experience levels (optional)
+- [x] List technical skills — `src/lib/data/content/skills.ts`
+- [x] Add skill icons — icon references for each skill
+- [x] Organize by category — 5 categories (Languages, Frontend, Backend, Tools, Design)
+- [x] Add experience levels (optional) — proficiency levels included
 
 ### 13.4 Contact Section (Saturn)
-- [ ] Add contact form or email link
-- [ ] Add social links (LinkedIn, GitHub, Twitter)
-- [ ] Add resume/CV download link
-- [ ] Design CTA
+- [x] Add contact form or email link — `src/lib/data/content/contact.ts`
+- [x] Add social links (LinkedIn, GitHub, Twitter) — all configured
+- [x] Add resume/CV download link — `/resume.pdf` path
+- [x] Design CTA — CTA text and subtext included
 
 ### 13.5 Custom Destinations Content
 - [ ] Create blog posts (if any)
-- [ ] Link external profiles
-- [ ] Add project deep-dives
+- [x] Link external profiles — Updated LinkedIn, GitHub, email portals
+- [x] Add project deep-dives — Featured project asteroid added
 
 ---
 

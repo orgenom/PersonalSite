@@ -7,7 +7,21 @@
       "Bash(npm --version:*)",
       "Bash(git checkout:*)",
       "Bash(npm install:*)",
-      "Bash(timeout 10 npm run dev)"
+      "Bash(timeout 10 npm run dev)",
+      "Bash(timeout 15 npm run dev)",
+      "Bash(dir /s /b \"D:\\\\Workspaces\\\\PersonalSite\\\\src\\\\routes\\\\\\(standalone\\)\")",
+      "Bash(ls:*)",
+      "WebSearch",
+      "Bash(timeout:*)",
+      "Bash(dir:*)",
+      "mcp__ide__getDiagnostics",
+      "Bash(head:*)",
+      "Bash(echo:*)",
+      "Bash(python3:*)",
+      "Bash(python:*)",
+      "Bash(if exist \"%USERPROFILE%\\\\.claude\\\\settings.json\" type \"%USERPROFILE%\\\\.claude\\\\settings.json\")",
+      "Bash(powershell -Command:*)",
+      "WebFetch(domain:docs.anthropic.com)"
     ]
   }
 }
