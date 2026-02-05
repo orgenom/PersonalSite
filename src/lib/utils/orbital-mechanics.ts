@@ -8,7 +8,8 @@
  * https://ssd.jpl.nasa.gov/planets/approx_pos.html
  */
 
-import type { KeplerianElements, Position3D } from '$lib/types/solar-system';
+import type { KeplerianElements, Position3D, ScaleConfig, ScaleMode } from '$lib/types/solar-system';
+import { SCALE_PRESETS } from '$lib/types/solar-system';
 import { PLANETS, getPlanet } from '$lib/data/planets';
 
 //#region Constants
@@ -22,14 +23,56 @@ const DAYS_PER_CENTURY = 36525.0;
 /** Degrees to radians conversion factor */
 const DEG_TO_RAD = Math.PI / 180.0;
 
-/** Distance scale factor for visualization */
-const DISTANCE_SCALE = 50.0;
+/** Earth radius in km (reference for scaling) */
+const EARTH_RADIUS_KM = 6371;
 
 /** Maximum iterations for Newton-Raphson solver */
 const MAX_KEPLER_ITERATIONS = 10;
 
 /** Convergence tolerance for Kepler solver (radians) */
 const KEPLER_TOLERANCE = 1e-8;
+
+//#endregion
+
+//#region Scale Configuration
+
+/**
+ * Current active scale configuration.
+ * Defaults to 'balanced' for better visual spacing.
+ */
+let activeScaleConfig: ScaleConfig = { ...SCALE_PRESETS.balanced };
+
+/**
+ * Gets the current scale configuration.
+ */
+export function getScaleConfig(): ScaleConfig {
+	return { ...activeScaleConfig };
+}
+
+/**
+ * Sets the scale configuration using a preset mode.
+ *
+ * @param mode - Scale preset to use
+ */
+export function setScaleMode(mode: Exclude<ScaleMode, 'custom'>): void {
+	activeScaleConfig = { ...SCALE_PRESETS[mode] };
+}
+
+/**
+ * Sets a custom scale configuration.
+ *
+ * @param config - Partial configuration (merges with current)
+ */
+export function setScaleConfig(config: Partial<ScaleConfig>): void {
+	activeScaleConfig = { ...activeScaleConfig, ...config };
+}
+
+/**
+ * Resets scale configuration to default (balanced).
+ */
+export function resetScaleConfig(): void {
+	activeScaleConfig = { ...SCALE_PRESETS.balanced };
+}
 
 //#endregion
 
@@ -325,17 +368,19 @@ export function getAllPlanetPositions(jd?: number): Record<string, Position3D> {
  * @returns Scaled distance for visualization
  *
  * @example
- * scaleDistance(1.0);  // Earth distance ~= 50 units
- * scaleDistance(9.5);  // Saturn distance ~= 100 units (not 475!)
+ * scaleDistance(1.0);  // Earth distance
+ * scaleDistance(9.5);  // Saturn distance (compressed)
  */
 export function scaleDistance(au: number): number {
 	if (au === 0) return 0;
 	const sign = Math.sign(au);
 	const absAu = Math.abs(au);
 
-	// Logarithmic scaling: log10(AU + 1) * scale
+	const { distanceScale, distanceLogBase } = activeScaleConfig;
+
+	// Logarithmic scaling: log_base(AU + 1) * scale
 	// This compresses outer planet distances while keeping inner planets visible
-	return sign * Math.log10(absAu + 1) * DISTANCE_SCALE;
+	return sign * (Math.log(absAu + 1) / Math.log(distanceLogBase)) * distanceScale;
 }
 
 /**
@@ -349,24 +394,36 @@ export function unscaleDistance(scaled: number): number {
 	const sign = Math.sign(scaled);
 	const absScaled = Math.abs(scaled);
 
-	return sign * (Math.pow(10, absScaled / DISTANCE_SCALE) - 1);
+	const { distanceScale, distanceLogBase } = activeScaleConfig;
+
+	return sign * (Math.pow(distanceLogBase, absScaled / distanceScale) - 1);
 }
 
 /**
  * Scales planet radius for artistic visualization.
- * Real planet sizes would be invisible at astronomical distances,
- * so we scale them up by ~1000x relative to Earth.
+ * Uses configurable non-linear scaling to balance visibility.
  *
  * @param radiusKm - Real radius in kilometers
  * @returns Scaled radius for visualization
  *
  * @example
- * scalePlanetRadius(6371);   // Earth -> 2 units
- * scalePlanetRadius(69911);  // Jupiter -> ~22 units
+ * scalePlanetRadius(6371);   // Earth -> base radius
+ * scalePlanetRadius(69911);  // Jupiter -> scaled based on exponent
  */
 export function scalePlanetRadius(radiusKm: number): number {
-	// Earth radius = 6371 km -> 2 scene units
-	return (radiusKm / 6371) * 2;
+	const { planetRadiusBase, planetRadiusExponent, maxPlanetRadius, minPlanetRadius } = activeScaleConfig;
+
+	// Ratio relative to Earth
+	const ratio = radiusKm / EARTH_RADIUS_KM;
+
+	// Apply non-linear scaling: ratio^exponent * base
+	// Exponent < 1 compresses size differences (Jupiter less huge)
+	let scaled = Math.pow(ratio, planetRadiusExponent) * planetRadiusBase;
+
+	// Apply min/max bounds
+	scaled = Math.max(minPlanetRadius, Math.min(maxPlanetRadius, scaled));
+
+	return scaled;
 }
 
 /**
@@ -379,6 +436,72 @@ export function getPlanetRadius(planetId: string): number {
 	const planet = getPlanet(planetId);
 	if (!planet) return 1;
 	return scalePlanetRadius(planet.physical.radius);
+}
+
+/**
+ * Gets the Sun's artistic radius for visualization.
+ *
+ * The Sun's real radius (695,700 km) would dominate the scene.
+ * We use an artistic radius that keeps the Sun visually prominent
+ * without swallowing the inner planets.
+ *
+ * @returns Artistic Sun radius in scene units
+ */
+export function getSunRadius(): number {
+	return activeScaleConfig.sunRadius;
+}
+
+/**
+ * Calculates the distance-to-radius ratio for a planet.
+ * Useful for understanding if planets appear too crowded.
+ *
+ * @param planetId - Planet identifier
+ * @param jd - Julian Date (defaults to current)
+ * @returns Ratio of orbital distance to planet radius in scene units
+ */
+export function getDistanceToRadiusRatio(planetId: string, jd?: number): number {
+	const pos = getPlanetPosition(planetId, jd);
+	const distance = Math.sqrt(pos.x * pos.x + pos.y * pos.y + pos.z * pos.z);
+	const radius = getPlanetRadius(planetId);
+	return distance / radius;
+}
+
+/**
+ * Gets scale statistics for all planets.
+ * Useful for debugging and UI display.
+ *
+ * @param jd - Julian Date (defaults to current)
+ * @returns Array of planet scale info sorted by distance
+ */
+export function getScaleStats(jd?: number): Array<{
+	id: string;
+	name: string;
+	distanceAU: number;
+	distanceScaled: number;
+	radiusKm: number;
+	radiusScaled: number;
+	ratio: number;
+}> {
+	const julianDate = jd ?? getCurrentJulianDate();
+
+	return Object.values(PLANETS)
+		.map(planet => {
+			const posAU = getPlanetPositionAU(planet.id, julianDate);
+			const distanceAU = Math.sqrt(posAU.x * posAU.x + posAU.y * posAU.y + posAU.z * posAU.z);
+			const distanceScaled = scaleDistance(distanceAU);
+			const radiusScaled = getPlanetRadius(planet.id);
+
+			return {
+				id: planet.id,
+				name: planet.name,
+				distanceAU,
+				distanceScaled,
+				radiusKm: planet.physical.radius,
+				radiusScaled,
+				ratio: distanceScaled / radiusScaled
+			};
+		})
+		.sort((a, b) => a.distanceAU - b.distanceAU);
 }
 
 //#endregion

@@ -270,6 +270,122 @@ export interface DeviceProfile {
 
 //#endregion
 
+//#region Scale Configuration Types
+
+/**
+ * Scale mode presets for different visualization needs.
+ * - 'compact': Planets close together, good for overview (current default)
+ * - 'balanced': Better spacing with smaller planets, recommended
+ * - 'realistic': More accurate ratios, requires more zoom navigation
+ * - 'custom': User-defined configuration
+ */
+export type ScaleMode = 'compact' | 'balanced' | 'realistic' | 'custom';
+
+/**
+ * Configuration for distance and size scaling.
+ * Controls how astronomical distances and planet sizes are mapped to scene units.
+ */
+export interface ScaleConfig {
+	/**
+	 * Base multiplier for distance scaling.
+	 * Higher values spread planets further apart.
+	 * Default: 50 (compact), Recommended: 80-100 (balanced)
+	 */
+	distanceScale: number;
+
+	/**
+	 * Logarithmic base for distance compression.
+	 * Lower values compress outer planets more.
+	 * Default: 10 (log10), Alternative: Math.E (natural log)
+	 */
+	distanceLogBase: number;
+
+	/**
+	 * Base planet radius in scene units (Earth = this value).
+	 * Lower values make planets smaller relative to distances.
+	 * Default: 2 (compact), Recommended: 0.5-1.0 (balanced)
+	 */
+	planetRadiusBase: number;
+
+	/**
+	 * Exponent for non-linear planet scaling.
+	 * < 1.0 compresses size differences (Jupiter less huge).
+	 * = 1.0 linear scaling (current).
+	 * Default: 1.0, Recommended: 0.6-0.8 (balanced)
+	 */
+	planetRadiusExponent: number;
+
+	/**
+	 * Maximum planet radius cap in scene units.
+	 * Prevents gas giants from dominating the view.
+	 * Default: Infinity (no cap), Recommended: 8-15 (balanced)
+	 */
+	maxPlanetRadius: number;
+
+	/**
+	 * Minimum visible planet radius in scene units.
+	 * Ensures small planets like Mercury are still visible.
+	 * Default: 0.5
+	 */
+	minPlanetRadius: number;
+
+	/**
+	 * Sun radius in scene units.
+	 * Should be less than Mercury's orbital distance to avoid overlap.
+	 * Default: 5
+	 */
+	sunRadius: number;
+
+	/**
+	 * Minimum spacing between planet orbit and planet radius.
+	 * Ensures planets don't visually overlap their neighbors.
+	 * Expressed as multiple of the larger planet's radius.
+	 * Default: 0 (no enforcement), Recommended: 1.5-2.0
+	 */
+	minOrbitSpacing: number;
+}
+
+/**
+ * Preset scale configurations.
+ */
+export const SCALE_PRESETS: Record<Exclude<ScaleMode, 'custom'>, ScaleConfig> = {
+	/** Original compact view - planets close together */
+	compact: {
+		distanceScale: 50,
+		distanceLogBase: 10,
+		planetRadiusBase: 2.0,
+		planetRadiusExponent: 1.0,
+		maxPlanetRadius: Infinity,
+		minPlanetRadius: 0.5,
+		sunRadius: 5,
+		minOrbitSpacing: 0
+	},
+	/** Balanced view - better spacing with proportional sizes */
+	balanced: {
+		distanceScale: 80,
+		distanceLogBase: 10,
+		planetRadiusBase: 0.8,
+		planetRadiusExponent: 0.7,
+		maxPlanetRadius: 10,
+		minPlanetRadius: 0.3,
+		sunRadius: 4,
+		minOrbitSpacing: 1.5
+	},
+	/** Realistic proportions - requires more camera movement */
+	realistic: {
+		distanceScale: 120,
+		distanceLogBase: 10,
+		planetRadiusBase: 0.4,
+		planetRadiusExponent: 0.5,
+		maxPlanetRadius: 6,
+		minPlanetRadius: 0.2,
+		sunRadius: 3,
+		minOrbitSpacing: 2.0
+	}
+};
+
+//#endregion
+
 //#region Camera Types
 
 /**

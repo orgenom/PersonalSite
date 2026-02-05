@@ -2,14 +2,18 @@
 	/**
 	 * Planet component - renders a textured planet with optional atmosphere.
 	 * Supports multiple texture maps and self-rotation animation.
+	 * 
+	 * Texture loading is seamless - the old texture remains visible until
+	 * the new one is fully loaded to prevent visual hiccups.
 	 */
 	import { T, useTask } from '@threlte/core';
-	import { useTexture } from '@threlte/extras';
+	import { untrack } from 'svelte';
 	import {
 		SRGBColorSpace,
 		LinearSRGBColorSpace,
 		Color,
 		MeshStandardMaterial,
+		TextureLoader,
 		type Texture,
 		type Mesh
 	} from 'three';
@@ -40,6 +44,8 @@
 		onClick?: (planetId: string) => void;
 		/** Hover handler */
 		onHover?: (planetId: string, hovering: boolean) => void;
+		/** Callback when texture is loaded */
+		onLoad?: (planetId: string) => void;
 	}
 
 	let {
@@ -52,7 +58,8 @@
 		prefersReducedMotion = false,
 		segments = 64,
 		onClick,
-		onHover
+		onHover,
+		onLoad
 	}: Props = $props();
 	//#endregion
 
@@ -71,67 +78,137 @@
 	let meshRef = $state<Mesh | undefined>(undefined);
 	let isHovered = $state(false);
 
-	// Textures
-	let colorTexture = $state<Texture | null>(null);
-	let normalTexture = $state<Texture | null>(null);
-	let specularTexture = $state<Texture | null>(null);
-	let cloudsTexture = $state<Texture | null>(null);
-	let nightTexture = $state<Texture | null>(null);
+	// Active textures (currently displayed)
+	let activeColorTexture = $state<Texture | null>(null);
+	let activeNormalTexture = $state<Texture | null>(null);
+	let activeSpecularTexture = $state<Texture | null>(null);
+	let activeCloudsTexture = $state<Texture | null>(null);
+	let activeNightTexture = $state<Texture | null>(null);
 	let texturesLoaded = $state(false);
+	
+	// Track loading state to prevent concurrent loads from conflicting
+	let loadingVersion = $state(0);
 	//#endregion
 
 	//#region Texture Loading
-	const texturePath = $derived(`/textures/planets/${planetId}/${textureResolution}`);
+	// Venus uses 'surface.webp' instead of 'color.webp'
+	const colorTextureName = $derived(planetId === 'venus' ? 'surface.webp' : 'color.webp');
 
-	// Load color texture (always required)
-	const colorPromise = $derived(useTexture(`${texturePath}/color.webp`));
+	// Shared texture loader instance
+	const textureLoader = new TextureLoader();
 
+	// Resolution fallback order based on requested resolution
+	const resolutionFallbacks = $derived.by((): string[] => {
+		const all = ['4k', '2k', '1k'];
+		const idx = all.indexOf(textureResolution);
+		return idx >= 0 ? all.slice(idx) : ['2k', '1k'];
+	});
+
+	/**
+	 * Tries to load a texture with resolution fallback.
+	 * If the requested resolution isn't available, tries lower resolutions.
+	 * Returns a Promise that resolves with the texture or null if all fail.
+	 */
+	function loadTextureWithFallback(
+		pid: string,
+		filename: string,
+		resolutions: string[]
+	): Promise<Texture | null> {
+		return new Promise((resolve) => {
+			const tryLoad = (remaining: string[]) => {
+				if (remaining.length === 0) {
+					resolve(null);
+					return;
+				}
+				const [res, ...rest] = remaining;
+				const path = `/textures/planets/${pid}/${res}/${filename}`;
+				textureLoader.load(
+					path,
+					(texture) => resolve(texture),
+					undefined,
+					() => tryLoad(rest) // Try next resolution on error
+				);
+			};
+			tryLoad(resolutions);
+		});
+	}
+
+	/**
+	 * Load all textures for the current planet and resolution.
+	 * Only applies new textures once the primary (color) texture is loaded,
+	 * ensuring seamless transitions without visual hiccups.
+	 */
 	$effect(() => {
-		colorPromise.then((texture) => {
-			texture.colorSpace = SRGBColorSpace;
-			colorTexture = texture;
-			texturesLoaded = true;
-		}).catch(() => {
-			// Fallback to lower resolution or color
-			texturesLoaded = true;
+		// Capture current values to detect stale loads
+		const currentPlanetId = planetId;
+		const currentResolution = textureResolution;
+		const currentFallbacks = [...resolutionFallbacks];
+		const filename = colorTextureName;
+		// Increment version outside reactive tracking to prevent infinite loops
+		const currentVersion = untrack(() => ++loadingVersion);
+
+		// Load primary color texture with fallback
+		loadTextureWithFallback(currentPlanetId, filename, currentFallbacks).then((texture) => {
+			// Check if this load is still relevant (not superseded by a newer load)
+			if (loadingVersion !== currentVersion) return;
+
+			if (texture) {
+				texture.colorSpace = SRGBColorSpace;
+				// Atomically apply the new texture - old one stays visible until this point
+				activeColorTexture = texture;
+				texturesLoaded = true;
+				onLoad?.(currentPlanetId);
+			} else if (!activeColorTexture) {
+				// No texture loaded and no previous texture - mark as loaded anyway for fallback color
+				texturesLoaded = true;
+				onLoad?.(currentPlanetId);
+			}
 		});
 	});
 
 	// Load optional textures for Earth and high-end mode
 	$effect(() => {
-		if (planetId === 'earth' && textureResolution !== '1k') {
-			// Normal map
-			useTexture(`${texturePath}/normal.webp`)
-				.then((texture) => {
-					texture.colorSpace = LinearSRGBColorSpace;
-					normalTexture = texture;
-				})
-				.catch(() => {});
-
-			// Specular map
-			useTexture(`${texturePath}/specular.webp`)
-				.then((texture) => {
-					texture.colorSpace = LinearSRGBColorSpace;
-					specularTexture = texture;
-				})
-				.catch(() => {});
-
-			// Night lights texture
-			useTexture(`${texturePath}/night.webp`)
-				.then((texture) => {
-					texture.colorSpace = SRGBColorSpace;
-					nightTexture = texture;
-				})
-				.catch(() => {});
-
-			// Clouds texture
-			useTexture(`${texturePath}/clouds.webp`)
-				.then((texture) => {
-					texture.colorSpace = SRGBColorSpace;
-					cloudsTexture = texture;
-				})
-				.catch(() => {});
+		if (planetId !== 'earth' || textureResolution === '1k') {
+			// Clear Earth-specific textures when not needed
+			activeNormalTexture = null;
+			activeSpecularTexture = null;
+			activeCloudsTexture = null;
+			activeNightTexture = null;
+			return;
 		}
+
+		const currentPlanetId = planetId;
+		const currentFallbacks = [...resolutionFallbacks];
+		// Read version outside reactive tracking
+		const currentVersion = untrack(() => loadingVersion);
+
+		// Load all Earth-specific textures in parallel, apply only when loaded
+		Promise.all([
+			loadTextureWithFallback(currentPlanetId, 'normal.webp', currentFallbacks),
+			loadTextureWithFallback(currentPlanetId, 'specular.webp', currentFallbacks),
+			loadTextureWithFallback(currentPlanetId, 'clouds.webp', currentFallbacks),
+			loadTextureWithFallback(currentPlanetId, 'night.webp', currentFallbacks)
+		]).then(([normal, specular, clouds, night]) => {
+			// Check if this load is still relevant
+			if (loadingVersion !== currentVersion) return;
+
+			if (normal) {
+				normal.colorSpace = LinearSRGBColorSpace;
+				activeNormalTexture = normal;
+			}
+			if (specular) {
+				specular.colorSpace = LinearSRGBColorSpace;
+				activeSpecularTexture = specular;
+			}
+			if (clouds) {
+				clouds.colorSpace = SRGBColorSpace;
+				activeCloudsTexture = clouds;
+			}
+			if (night) {
+				night.colorSpace = SRGBColorSpace;
+				activeNightTexture = night;
+			}
+		});
 	});
 	//#endregion
 
@@ -163,50 +240,76 @@
 	}
 	//#endregion
 
-	//#region Material
-	const material = $derived.by(() => {
-		const mat = new MeshStandardMaterial({
-			map: colorTexture,
-			normalMap: normalTexture,
-			metalnessMap: specularTexture,
-			metalness: specularTexture ? 0.0 : 0.0,
-			roughness: 0.8,
-			color: colorTexture ? undefined : new Color(fallbackColor)
-		});
-		return mat;
-	});
+	//#region Material (unused - inline in template for reactivity)
+	// Material is created inline in the template to ensure proper Threlte reactivity
 	//#endregion
 </script>
 
 <T.Group position={[position.x, position.y, position.z]}>
-	<!-- Planet sphere -->
-	<T.Mesh
-		bind:ref={meshRef}
-		rotation.x={axialTilt}
-		rotation.y={rotationY}
-		onclick={handleClick}
-		onpointerenter={handlePointerEnter}
-		onpointerleave={handlePointerLeave}
-	>
-		<T.SphereGeometry args={[calculatedRadius, segments, segments / 2]} />
-		<T.MeshStandardMaterial
-			map={colorTexture}
-			normalMap={normalTexture}
-			roughness={0.8}
-			metalness={0.0}
-			color={colorTexture ? undefined : fallbackColor}
-		/>
-	</T.Mesh>
+	<!-- Planet sphere - show with texture or fallback color -->
+	{#if texturesLoaded && activeColorTexture}
+		<T.Mesh
+			bind:ref={meshRef}
+			rotation.x={axialTilt}
+			rotation.y={rotationY}
+			onclick={handleClick}
+			onpointerenter={handlePointerEnter}
+			onpointerleave={handlePointerLeave}
+		>
+			<T.SphereGeometry args={[calculatedRadius, segments, segments / 2]} />
+			<T.MeshStandardMaterial
+				map={activeColorTexture}
+				normalMap={activeNormalTexture}
+				roughness={0.8}
+				metalness={0.0}
+			/>
+		</T.Mesh>
+	{:else if !texturesLoaded && !activeColorTexture}
+		<!-- Fallback sphere while initial texture loads -->
+		<T.Mesh
+			bind:ref={meshRef}
+			rotation.x={axialTilt}
+			rotation.y={rotationY}
+			onclick={handleClick}
+			onpointerenter={handlePointerEnter}
+			onpointerleave={handlePointerLeave}
+		>
+			<T.SphereGeometry args={[calculatedRadius, segments, segments / 2]} />
+			<T.MeshStandardMaterial
+				roughness={0.8}
+				metalness={0.0}
+				color={fallbackColor}
+			/>
+		</T.Mesh>
+	{:else}
+		<!-- Keep showing old texture while new one loads (transitional state) -->
+		<T.Mesh
+			bind:ref={meshRef}
+			rotation.x={axialTilt}
+			rotation.y={rotationY}
+			onclick={handleClick}
+			onpointerenter={handlePointerEnter}
+			onpointerleave={handlePointerLeave}
+		>
+			<T.SphereGeometry args={[calculatedRadius, segments, segments / 2]} />
+			<T.MeshStandardMaterial
+				map={activeColorTexture}
+				normalMap={activeNormalTexture}
+				roughness={0.8}
+				metalness={0.0}
+			/>
+		</T.Mesh>
+	{/if}
 
 	<!-- Cloud layer for Earth -->
-	{#if planetId === 'earth' && cloudsTexture}
+	{#if planetId === 'earth' && activeCloudsTexture}
 		<T.Mesh
 			rotation.x={axialTilt}
 			rotation.y={rotationY * 1.1}
 		>
 			<T.SphereGeometry args={[calculatedRadius * 1.01, segments, segments / 2]} />
 			<T.MeshStandardMaterial
-				map={cloudsTexture}
+				map={activeCloudsTexture}
 				transparent
 				opacity={0.4}
 				depthWrite={false}

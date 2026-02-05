@@ -30,9 +30,9 @@
 	let {
 		radius,
 		color = '#87CEEB',
-		thickness = 0.15,
-		intensity = 0.8,
-		falloff = 4.0,
+		thickness = 0.06,
+		intensity = 0.6,
+		falloff = 4.5,
 		axialTilt = 0
 	}: Props = $props();
 	//#endregion
@@ -58,8 +58,8 @@
 	`;
 
 	/**
-	 * Fragment shader - implements Fresnel glow effect.
-	 * Brighter at edges (grazing angles), transparent at center (face-on).
+	 * Fragment shader - implements soft atmospheric glow effect.
+	 * Creates a subtle glow that fades outward - no hard sphere edge.
 	 */
 	const fragmentShader = `
 		uniform vec3 uColor;
@@ -70,16 +70,23 @@
 		varying vec3 vPositionNormal;
 
 		void main() {
-			// Fresnel effect: dot product between normal and view direction
-			// At edges (perpendicular), dot approaches 0 -> high glow
-			// At center (parallel), dot approaches 1 -> low glow
+			// Fresnel: 0 when looking straight at surface, 1 at grazing angles (edge)
 			float fresnel = 1.0 - abs(dot(vNormal, vPositionNormal));
-
-			// Apply falloff power for sharper or softer edge
-			float glow = pow(fresnel, uFalloff) * uIntensity;
-
-			// Fade out glow smoothly
-			float alpha = glow * smoothstep(0.0, 0.5, fresnel);
+			
+			// Base glow using power falloff - concentrated at limb
+			float glow = pow(fresnel, uFalloff);
+			
+			// Fade out the outer edge so there's no hard boundary
+			float edgeFade = 1.0 - pow(fresnel, 10.0);
+			
+			// Inner fade - transparent toward center of visible face
+			float innerFade = smoothstep(0.0, 0.5, fresnel);
+			
+			// Combine everything
+			float alpha = glow * uIntensity * innerFade * edgeFade;
+			
+			// Keep it very subtle
+			alpha = clamp(alpha, 0.0, 0.25);
 
 			gl_FragColor = vec4(uColor, alpha);
 		}
@@ -117,5 +124,5 @@
 
 <T.Mesh rotation.x={axialTilt}>
 	<T.SphereGeometry args={[atmosphereRadius, 32, 16]} />
-	<T.Is is={atmosphereMaterial} />
+	<T is={atmosphereMaterial} />
 </T.Mesh>

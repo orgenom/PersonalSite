@@ -4,11 +4,11 @@
 	 * Uses RingGeometry with color and alpha textures.
 	 */
 	import { T } from '@threlte/core';
-	import { useTexture } from '@threlte/extras';
 	import {
 		DoubleSide,
 		SRGBColorSpace,
 		LinearSRGBColorSpace,
+		TextureLoader,
 		type Texture
 	} from 'three';
 	import type { TextureResolution } from '$lib/types/solar-system';
@@ -58,37 +58,47 @@
 	const colorPath = '/textures/planets/saturn/rings/color.webp';
 	const alphaPath = $derived(`/textures/planets/saturn/rings/${textureResolution}/alpha.webp`);
 
+	// Shared texture loader instance
+	const textureLoader = new TextureLoader();
+
 	$effect(() => {
 		// Load color texture
-		useTexture(colorPath)
-			.then((texture) => {
+		textureLoader.load(
+			colorPath,
+			(texture) => {
 				texture.colorSpace = SRGBColorSpace;
 				// Rotate texture to align with ring geometry UV
 				texture.rotation = Math.PI / 2;
 				texture.center.set(0.5, 0.5);
 				colorTexture = texture;
 				checkLoaded();
-			})
-			.catch((err) => {
+			},
+			undefined,
+			(err) => {
 				console.warn('Failed to load ring color texture:', err);
 				checkLoaded();
-			});
+			}
+		);
 	});
 
 	$effect(() => {
 		// Load alpha texture
-		useTexture(alphaPath)
-			.then((texture) => {
+		const currentAlphaPath = alphaPath;
+		textureLoader.load(
+			currentAlphaPath,
+			(texture) => {
 				texture.colorSpace = LinearSRGBColorSpace;
 				texture.rotation = Math.PI / 2;
 				texture.center.set(0.5, 0.5);
 				alphaTexture = texture;
 				checkLoaded();
-			})
-			.catch((err) => {
+			},
+			undefined,
+			(err) => {
 				console.warn('Failed to load ring alpha texture:', err);
 				checkLoaded();
-			});
+			}
+		);
 	});
 
 	function checkLoaded() {
@@ -98,18 +108,20 @@
 	//#endregion
 </script>
 
-<!-- Ring mesh rotated to match Saturn's axial tilt -->
-<T.Mesh rotation.x={Math.PI / 2 - axialTilt}>
-	<T.RingGeometry args={[innerRadius, outerRadius, segments, 1]} />
-	<T.MeshStandardMaterial
-		map={colorTexture}
-		alphaMap={alphaTexture}
-		side={DoubleSide}
-		transparent
-		opacity={opacity}
-		depthWrite={false}
-		roughness={0.8}
-		metalness={0.1}
-		color={colorTexture ? undefined : '#E8D5A3'}
-	/>
-</T.Mesh>
+<!-- Ring mesh rotated to match Saturn's axial tilt - only render when textures loaded -->
+{#if texturesLoaded}
+	<T.Mesh rotation.x={Math.PI / 2 - axialTilt}>
+		<T.RingGeometry args={[innerRadius, outerRadius, segments, 1]} />
+		<T.MeshStandardMaterial
+			map={colorTexture}
+			alphaMap={alphaTexture}
+			side={DoubleSide}
+			transparent
+			opacity={opacity}
+			depthWrite={false}
+			roughness={0.8}
+			metalness={0.1}
+			color={colorTexture ? undefined : '#E8D5A3'}
+		/>
+	</T.Mesh>
+{/if}

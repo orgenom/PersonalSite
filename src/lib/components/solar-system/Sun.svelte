@@ -3,8 +3,9 @@
 	 * Sun component - the center of the solar system.
 	 * Includes emissive sphere, glow sprite, point light, and optional lens flare.
 	 */
-	import { T, useTask, useThrelte } from '@threlte/core';
-	import { useTexture } from '@threlte/extras';
+	import { T, useTask } from '@threlte/core';
+	import { untrack } from 'svelte';
+	import { TextureLoader } from 'three';
 	import {
 		Color,
 		SpriteMaterial,
@@ -18,6 +19,7 @@
 	import { Lensflare } from 'three/addons/objects/Lensflare.js';
 	import type { TextureResolution } from '$lib/types/solar-system';
 	import { createSunLensflareAsync } from '$lib/utils/lens-flare';
+	import { getSunRadius } from '$lib/utils/orbital-mechanics';
 
 	//#region Props
 	interface Props {
@@ -41,10 +43,12 @@
 		animate?: boolean;
 		/** Whether reduced motion is preferred */
 		prefersReducedMotion?: boolean;
+		/** Callback when texture is loaded */
+		onLoad?: () => void;
 	}
 
 	let {
-		radius = 200,
+		radius = getSunRadius(),
 		lightIntensity = 3.0,
 		lightColor = '#fff5e0',
 		showGlow = true,
@@ -53,18 +57,21 @@
 		lensflareIntensity = 1.0,
 		textureResolution = '2k',
 		animate = true,
-		prefersReducedMotion = false
+		prefersReducedMotion = false,
+		onLoad
 	}: Props = $props();
 	//#endregion
 
 	//#region State
-	let sunTexture = $state<Texture | null>(null);
+	let activeSunTexture = $state<Texture | null>(null);
+	let textureLoaded = $state(false);
 	let glowTexture = $state<Texture | null>(null);
 	let pulseScale = $state(1.0);
 	let time = $state(0);
 	let pointLightRef = $state<PointLight | undefined>(undefined);
 	let lensflareObject = $state<Lensflare | null>(null);
 	let sunGroupRef = $state<Object3D | undefined>(undefined);
+	let loadingVersion = $state(0);
 	//#endregion
 
 	//#region Colors
@@ -74,17 +81,55 @@
 	//#endregion
 
 	//#region Texture Loading
-	// Derive texture path reactively from textureResolution
-	const texturePath = $derived(`/textures/sun/${textureResolution}/color.webp`);
+	// Resolution fallback order
+	const resolutionFallbacks = $derived.by((): string[] => {
+		const all = ['4k', '2k', '1k'];
+		const idx = all.indexOf(textureResolution);
+		return idx >= 0 ? all.slice(idx) : ['2k', '1k'];
+	});
 
-	// Load texture reactively when texturePath changes
+	// Shared texture loader instance
+	const textureLoader = new TextureLoader();
+
+	/**
+	 * Tries to load a sun texture with resolution fallback.
+	 */
+	function loadSunTextureWithFallback(resolutions: string[]): Promise<Texture | null> {
+		return new Promise((resolve) => {
+			const tryLoad = (remaining: string[]) => {
+				if (remaining.length === 0) {
+					resolve(null);
+					return;
+				}
+				const [res, ...rest] = remaining;
+				const path = `/textures/sun/${res}/color.webp`;
+				textureLoader.load(
+					path,
+					(texture) => resolve(texture),
+					undefined,
+					() => tryLoad(rest) // Try next resolution on error
+				);
+			};
+			tryLoad(resolutions);
+		});
+	}
+
+	// Load texture reactively with seamless transition
 	$effect(() => {
-		const currentPath = texturePath;
-		useTexture(currentPath).then((texture) => {
-			texture.colorSpace = SRGBColorSpace;
-			sunTexture = texture;
-		}).catch((error) => {
-			console.error('Failed to load sun texture:', error);
+		const currentFallbacks = [...resolutionFallbacks];
+		// Increment version outside reactive tracking to prevent infinite loops
+		const currentVersion = untrack(() => ++loadingVersion);
+
+		loadSunTextureWithFallback(currentFallbacks).then((texture) => {
+			// Check if this load is still relevant
+			if (loadingVersion !== currentVersion) return;
+
+			if (texture) {
+				texture.colorSpace = SRGBColorSpace;
+				activeSunTexture = texture;
+			}
+			textureLoaded = true;
+			onLoad?.();
 		});
 	});
 
@@ -193,15 +238,26 @@
 
 <!-- Sun group at origin -->
 <T.Group position={[0, 0, 0]}>
-	<!-- Main sun sphere -->
-	<T.Mesh scale={[sphereScale, sphereScale, sphereScale]}>
-		<T.SphereGeometry args={[radius, 64, 32]} />
-		<T.MeshBasicMaterial
-			map={sunTexture}
-			color={sunColor}
-			toneMapped={false}
-		/>
-	</T.Mesh>
+	<!-- Main sun sphere - seamless texture transition -->
+	{#if activeSunTexture}
+		<T.Mesh scale={[sphereScale, sphereScale, sphereScale]}>
+			<T.SphereGeometry args={[radius, 64, 32]} />
+			<T.MeshBasicMaterial
+				map={activeSunTexture}
+				color={sunColor}
+				toneMapped={false}
+			/>
+		</T.Mesh>
+	{:else}
+		<!-- Fallback sphere while initial texture loads -->
+		<T.Mesh scale={[sphereScale, sphereScale, sphereScale]}>
+			<T.SphereGeometry args={[radius, 64, 32]} />
+			<T.MeshBasicMaterial
+				color={sunColor}
+				toneMapped={false}
+			/>
+		</T.Mesh>
+	{/if}
 
 	<!-- Glow sprite (billboard) -->
 	{#if showGlow && glowMaterial}

@@ -4,8 +4,8 @@
 	 * Calculates orbital position based on simulation time.
 	 */
 	import { T, useTask } from '@threlte/core';
-	import { useTexture } from '@threlte/extras';
-	import { SRGBColorSpace, Color, type Texture } from 'three';
+	import { untrack } from 'svelte';
+	import { SRGBColorSpace, Color, TextureLoader, type Texture } from 'three';
 	import type { MoonData, Position3D, TextureResolution } from '$lib/types/solar-system';
 	import { scaleMoonRadius, scaleMoonOrbitalRadius, getMoonOffset } from '$lib/data/moons';
 
@@ -76,23 +76,65 @@
 	//#endregion
 
 	//#region State
-	let moonTexture = $state<Texture | null>(null);
+	let activeMoonTexture = $state<Texture | null>(null);
+	let textureLoaded = $state(false);
 	let rotationY = $state(0);
+	let loadingVersion = $state(0);
 	//#endregion
 
 	//#region Texture Loading
-	const texturePath = $derived(`/textures/moons/${moon.texture}/${textureResolution}/color.webp`);
+	// Resolution fallback order
+	const resolutionFallbacks = $derived.by((): string[] => {
+		const all = ['4k', '2k', '1k'];
+		const idx = all.indexOf(textureResolution);
+		return idx >= 0 ? all.slice(idx) : ['2k', '1k'];
+	});
+
+	// Shared texture loader instance
+	const textureLoader = new TextureLoader();
+
+	/**
+	 * Tries to load a moon texture with resolution fallback.
+	 */
+	function loadMoonTextureWithFallback(
+		textureName: string,
+		resolutions: string[]
+	): Promise<Texture | null> {
+		return new Promise((resolve) => {
+			const tryLoad = (remaining: string[]) => {
+				if (remaining.length === 0) {
+					resolve(null);
+					return;
+				}
+				const [res, ...rest] = remaining;
+				const path = `/textures/moons/${textureName}/${res}/color.webp`;
+				textureLoader.load(
+					path,
+					(texture) => resolve(texture),
+					undefined,
+					() => tryLoad(rest) // Try next resolution on error
+				);
+			};
+			tryLoad(resolutions);
+		});
+	}
 
 	$effect(() => {
-		useTexture(texturePath)
-			.then((texture) => {
+		const currentMoon = moon;
+		const currentFallbacks = [...resolutionFallbacks];
+		// Increment version outside reactive tracking to prevent infinite loops
+		const currentVersion = untrack(() => ++loadingVersion);
+
+		loadMoonTextureWithFallback(currentMoon.texture, currentFallbacks).then((texture) => {
+			// Check if this load is still relevant
+			if (loadingVersion !== currentVersion) return;
+
+			if (texture) {
 				texture.colorSpace = SRGBColorSpace;
-				moonTexture = texture;
-			})
-			.catch(() => {
-				// Texture not found, use fallback color
-				console.warn(`Moon texture not found: ${texturePath}`);
-			});
+				activeMoonTexture = texture;
+			}
+			textureLoaded = true;
+		});
 	});
 	//#endregion
 
@@ -115,16 +157,32 @@
 	//#endregion
 </script>
 
-<T.Mesh
-	position={[moonPosition.x, moonPosition.y, moonPosition.z]}
-	rotation.y={rotationY}
-	onclick={handleClick}
->
-	<T.SphereGeometry args={[Math.max(0.1, moonRadius), segments, segments / 2]} />
-	<T.MeshStandardMaterial
-		map={moonTexture}
-		color={moonTexture ? undefined : fallbackColor}
-		roughness={0.9}
-		metalness={0.0}
-	/>
-</T.Mesh>
+{#if textureLoaded || activeMoonTexture}
+	<T.Mesh
+		position={[moonPosition.x, moonPosition.y, moonPosition.z]}
+		rotation.y={rotationY}
+		onclick={handleClick}
+	>
+		<T.SphereGeometry args={[Math.max(0.1, moonRadius), segments, segments / 2]} />
+		<T.MeshStandardMaterial
+			map={activeMoonTexture}
+			color={activeMoonTexture ? undefined : fallbackColor}
+			roughness={0.9}
+			metalness={0.0}
+		/>
+	</T.Mesh>
+{:else}
+	<!-- Fallback while initial texture loads -->
+	<T.Mesh
+		position={[moonPosition.x, moonPosition.y, moonPosition.z]}
+		rotation.y={rotationY}
+		onclick={handleClick}
+	>
+		<T.SphereGeometry args={[Math.max(0.1, moonRadius), segments, segments / 2]} />
+		<T.MeshStandardMaterial
+			color={fallbackColor}
+			roughness={0.9}
+			metalness={0.0}
+		/>
+	</T.Mesh>
+{/if}

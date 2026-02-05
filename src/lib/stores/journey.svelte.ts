@@ -186,6 +186,104 @@ function calculateEmissiveColor(heat: number): string {
 
 //#endregion
 
+//#region Transport Intensity Calculation
+
+/**
+ * Smoothstep easing function for smooth transitions.
+ * Maps input from 0-1 to smoothed 0-1 with ease-in-out.
+ */
+function smoothstep(x: number): number {
+	x = Math.max(0, Math.min(1, x));
+	return x * x * (3 - 2 * x);
+}
+
+/**
+ * Calculates transport intensity for star count animation.
+ * Returns 0 when landed, peaks at 1.0 at the midpoint of travel.
+ * Creates a "hyperspace" effect where stars intensify during the journey midpoint.
+ *
+ * @param phase - Current journey phase
+ * @param progressInStop - Progress within current stop
+ * @returns Transport intensity (0-1), peaking at midpoint
+ */
+function calculateTransportIntensity(phase: JourneyPhase, progressInStop: number): number {
+	switch (phase) {
+		case 'LANDED_ORIGIN':
+		case 'LANDED_DEST':
+			return 0;
+
+		case 'HEATING': {
+			// Ramp up from 0 to ~0.15 during heating
+			const heatingProgress =
+				(progressInStop - PHASE_THRESHOLDS.heating) /
+				(PHASE_THRESHOLDS.liftoff - PHASE_THRESHOLDS.heating);
+			return smoothstep(heatingProgress) * 0.15;
+		}
+
+		case 'LIFTOFF': {
+			// Continue ramping from 0.15 to ~0.4
+			const liftoffProgress =
+				(progressInStop - PHASE_THRESHOLDS.liftoff) /
+				(PHASE_THRESHOLDS.cruise - PHASE_THRESHOLDS.liftoff);
+			return 0.15 + smoothstep(liftoffProgress) * 0.25;
+		}
+
+		case 'CRUISE': {
+			// Peak at midpoint (0.5 through cruise), creating a triangle wave
+			// Cruise spans 0.3 to 0.7 in progressInStop (40% of the journey)
+			const cruiseProgress =
+				(progressInStop - PHASE_THRESHOLDS.cruise) /
+				(PHASE_THRESHOLDS.approach - PHASE_THRESHOLDS.cruise);
+
+			// Triangle wave: 0→1→0 through cruise phase
+			// At cruiseProgress=0.5, intensity peaks at 1.0
+			const triangleValue = cruiseProgress <= 0.5
+				? cruiseProgress * 2  // 0 → 1 in first half
+				: 2 - cruiseProgress * 2; // 1 → 0 in second half
+
+			// Map from 0.4 (entry) through 1.0 (peak) back to 0.4 (exit)
+			return 0.4 + smoothstep(triangleValue) * 0.6;
+		}
+
+		case 'APPROACH': {
+			// Ramp down from ~0.4 to ~0.15
+			const approachProgress =
+				(progressInStop - PHASE_THRESHOLDS.approach) /
+				(PHASE_THRESHOLDS.landing - PHASE_THRESHOLDS.approach);
+			return 0.4 - smoothstep(approachProgress) * 0.25;
+		}
+
+		case 'LANDING': {
+			// Final ramp down from ~0.15 to 0
+			const landingProgress =
+				(progressInStop - PHASE_THRESHOLDS.landing) / (1.0 - PHASE_THRESHOLDS.landing);
+			return 0.15 - smoothstep(landingProgress) * 0.15;
+		}
+
+		default:
+			return 0;
+	}
+}
+
+/**
+ * Calculates dynamic star count based on transport intensity.
+ * Creates a "hyperspace" effect with more stars at journey midpoint.
+ *
+ * @param intensity - Transport intensity (0-1)
+ * @param baseCount - Star count when landed (default 500)
+ * @param peakCount - Star count at midpoint peak (default 6000)
+ * @returns Interpolated star count
+ */
+function calculateDynamicStarCount(
+	intensity: number,
+	baseCount: number = 500,
+	peakCount: number = 6000
+): number {
+	return Math.round(baseCount + intensity * (peakCount - baseCount));
+}
+
+//#endregion
+
 //#region Zoom Calculation
 
 /**
@@ -292,6 +390,12 @@ function createJourneyState() {
 	// Derived: Camera shake intensity (for heating phase)
 	const cameraShakeIntensity = $derived(phase === 'HEATING' ? rocketHeat * 0.02 : 0);
 
+	// Derived: Transport intensity (0 at landed, 1 at midpoint) for hyperspace star effect
+	const transportIntensity = $derived(calculateTransportIntensity(phase, progressInStop));
+
+	// Derived: Dynamic star count based on transport intensity
+	const dynamicStarCount = $derived(calculateDynamicStarCount(transportIntensity));
+
 	return {
 		// Getters for reactive values
 		get scrollProgress() {
@@ -347,6 +451,12 @@ function createJourneyState() {
 		},
 		get isInitialized() {
 			return isInitialized;
+		},
+		get transportIntensity() {
+			return transportIntensity;
+		},
+		get dynamicStarCount() {
+			return dynamicStarCount;
 		},
 
 		// Setters

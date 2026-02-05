@@ -21,7 +21,11 @@
       "Bash(python:*)",
       "Bash(if exist \"%USERPROFILE%\\\\.claude\\\\settings.json\" type \"%USERPROFILE%\\\\.claude\\\\settings.json\")",
       "Bash(powershell -Command:*)",
-      "WebFetch(domain:docs.anthropic.com)"
+      "WebFetch(domain:docs.anthropic.com)",
+      "Bash(git worktree add:*)",
+      "Bash(git stash:*)",
+      "Bash(wsl --status:*)",
+      "Bash(wsl --list:*)"
     ]
   }
 }

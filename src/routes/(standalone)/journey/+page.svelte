@@ -52,6 +52,7 @@
 	const phase = $derived(journey.phase);
 	const scrollProgress = $derived(journey.scrollProgress);
 	const progressInStop = $derived(journey.progressInStop);
+	const dynamicStarCount = $derived(journey.dynamicStarCount);
 
 	// Section visibility
 	const showAbout = $derived(isContentVisible && currentSection === 'about');
@@ -157,6 +158,7 @@
 	<Canvas onReady={handleCanvasReady}>
 		<Scene
 			{profile}
+			starCount={dynamicStarCount}
 			bloomEnabled={profile.bloomEnabled}
 			bloomIntensity={0.5}
 			showSkybox={true}

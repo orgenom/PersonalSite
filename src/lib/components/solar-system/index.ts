@@ -13,6 +13,7 @@
 export { default as Canvas } from './Canvas.svelte';
 export { default as Scene } from './Scene.svelte';
 export { default as PerformanceTracker } from './PerformanceTracker.svelte';
+export { default as WebGLStats } from './WebGLStats.svelte';
 
 // Space environment (Phase 5)
 export { default as Skybox } from './Skybox.svelte';

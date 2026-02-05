@@ -4,12 +4,15 @@
 	 * Uses a large inverted sphere with the skybox texture.
 	 */
 	import { T, useTask } from '@threlte/core';
-	import { useTexture } from '@threlte/extras';
 	import {
 		BackSide,
 		SRGBColorSpace,
+		TextureLoader,
 		type Texture
 	} from 'three';
+
+	// Shared texture loader instance
+	const textureLoader = new TextureLoader();
 
 	//#region Props
 	interface Props {
@@ -21,13 +24,16 @@
 		rotationSpeed?: number;
 		/** Whether to animate rotation */
 		animate?: boolean;
+		/** Callback when texture is loaded */
+		onLoad?: () => void;
 	}
 
 	let {
 		texturePath = '/textures/skybox/milky-way-4k.webp',
 		radius = 500000,
 		rotationSpeed = 0.00001,
-		animate = true
+		animate = true,
+		onLoad
 	}: Props = $props();
 	//#endregion
 
@@ -43,13 +49,19 @@
 		const currentPath = texturePath;
 		textureLoaded = false;
 
-		useTexture(currentPath).then((texture) => {
-			texture.colorSpace = SRGBColorSpace;
-			skyboxTexture = texture;
-			textureLoaded = true;
-		}).catch((error) => {
-			console.error('Failed to load skybox texture:', error);
-		});
+		textureLoader.load(
+			currentPath,
+			(texture) => {
+				texture.colorSpace = SRGBColorSpace;
+				skyboxTexture = texture;
+				textureLoaded = true;
+				onLoad?.();
+			},
+			undefined,
+			(error) => {
+				console.error('Failed to load skybox texture:', error);
+			}
+		);
 	});
 	//#endregion
 

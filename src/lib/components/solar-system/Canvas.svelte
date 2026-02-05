@@ -5,7 +5,7 @@
 	 */
 	import { Canvas } from '@threlte/core';
 	import { WebGLRenderer } from 'three';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { PerformanceMonitor } from '$lib/utils/performance-monitor';
 	import { journey } from '$lib/stores/journey.svelte';
 	import type { DeviceProfile, DeviceTier } from '$lib/types/solar-system';
@@ -16,11 +16,13 @@
 		onReady?: () => void;
 		/** Initial quality tier (defaults to medium, then adapts) */
 		initialTier?: DeviceTier;
+		/** Render mode: 'always' for animations, 'on-demand' for static scenes */
+		renderMode?: 'always' | 'on-demand' | 'manual';
 		/** Children to render inside the Canvas */
 		children?: import('svelte').Snippet;
 	}
 
-	let { onReady, initialTier = 'medium', children }: Props = $props();
+	let { onReady, initialTier = 'medium', renderMode = 'always', children }: Props = $props();
 	//#endregion
 
 	//#region State
@@ -30,12 +32,9 @@
 	let isContextLost = $state(false);
 	let canvasElement = $state<HTMLCanvasElement | null>(null);
 
-	// Capture initial tier value for PerformanceMonitor (intentionally non-reactive)
-	const capturedInitialTier = initialTier;
-
-	// Performance monitor instance
+	// Performance monitor instance (uses initial tier value - constructor runs once)
 	const monitor = new PerformanceMonitor({
-		initialTier: capturedInitialTier,
+		initialTier: untrack(() => initialTier),
 		onQualityChange: (p) => { profile = p; },
 		onActiveChange: (a) => { isActive = a; }
 	});
@@ -158,6 +157,7 @@
 		<Canvas
 			createRenderer={createRenderer}
 			shadows={profile.shadowsEnabled}
+			{renderMode}
 		>
 			{@render children?.()}
 		</Canvas>
