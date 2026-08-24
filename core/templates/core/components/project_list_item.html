@@ -1,0 +1,26 @@
+{% load static %}
+{% load tech_icons %}
+<li class="project__list__item">
+    <article class="project__card black-palette-card">
+        
+        <a class="project__card__image red-palette-card" href="{% url 'core:project-detail' item.project.slug %}" aria-label="View details for {{ item.heading }}">
+            {% if item.thumbnail %}
+                <img src="{% static item.thumbnail %}" alt="Thumbnail image for {{ item.heading }}">
+            {% endif %}
+        </a>
+
+        <div class="project__card__content">
+            <div class="project__card__header ">
+                <h3 class='tomorrow-extrabold'>{{ item.heading }}</h3>
+                <p class="project__card__date tomorrow-regular">{{ item.published_at }}</p>
+                <div class="project__card__icons">
+                    {% tech_stack_icons item.project.tech_stack css_class="project__card__icon" %}
+                </div>
+            </div>
+            <p class='tomorrow-regular'>{{ item.blurb }}</p>
+        </div>
+        <a class='project__card__button red-palette-card tomorrow-bold' href="{% url 'core:project-detail' item.project.slug %}" role="button">
+            See More
+        </a>
+    </article>
+</li>

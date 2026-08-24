@@ -1,0 +1,162 @@
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping
+from typing import Any
+
+from django.db import models
+
+
+#region Helpers
+def _normalize_sections(section_map: Any) -> list[tuple[str, str]]:
+    """Normalize raw JSON data into ordered (title, body) pairs."""
+
+    items: Iterable[tuple[Any, Any]]
+    if isinstance(section_map, Mapping):
+        items = section_map.items()
+    elif isinstance(section_map, str):
+        items = (("Overview", section_map),)
+    elif isinstance(section_map, Iterable):
+        items = tuple(section_map)
+    else:
+        return []
+
+    normalized: list[tuple[str, str]] = []
+    for entry in items:
+        if isinstance(entry, Mapping):
+            raw_title = entry.get("title", "")
+            raw_body = entry.get("body", "")
+        elif isinstance(entry, (list, tuple)) and len(entry) == 2:
+            raw_title, raw_body = entry
+        else:
+            raw_title, raw_body = "", entry
+        title = str(raw_title).strip()
+        body = "" if raw_body is None else str(raw_body).strip()
+        if not title and not body:
+            continue
+        normalized.append((title, body))
+    return normalized
+#endregion Helpers
+
+
+#region Base classes
+class ContentDetailBase(models.Model):
+    """Abstract base for detailed content with rich descriptions."""
+
+    title = models.CharField(max_length=140)
+    slug = models.SlugField(unique=True)
+    description = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="Section dictionary rendered as modal paragraphs.",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        abstract = True
+
+    def __str__(self) -> str:
+        return self.title
+
+    def description_sections(self) -> list[tuple[str, str]]:
+        """Return description sections as ordered (title, body) pairs."""
+
+        return _normalize_sections(self.description)
+
+
+class ListItemBase(models.Model):
+    """Abstract base for list item display components."""
+
+    heading = models.CharField(max_length=140)
+    blurb = models.CharField(max_length=200)
+    thumbnail = models.CharField(
+        max_length=255,
+        blank=True,
+        help_text="Path to thumbnail image in static directory (e.g., 'core/images/project-name.png')",
+    )
+    published_at = models.DateField()
+    display_order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        abstract = True
+
+    def __str__(self) -> str:
+        return self.heading
+#endregion Base classes
+
+
+#region Project models
+class Project(ContentDetailBase):
+    """Store detailed information for a portfolio project modal."""
+
+    repo_url = models.URLField(blank=True)
+    live_url = models.URLField(blank=True)
+    tech_stack = models.CharField(
+        max_length=240,
+        blank=True,
+        help_text="Comma-separated technologies displayed in the modal.",
+    )
+
+    class Meta:
+        ordering = ("title",)
+
+    def tech_stack_items(self) -> list[str]:
+        """Return the tech stack as a list ready for template iteration."""
+
+        return [chunk.strip() for chunk in self.tech_stack.split(",") if chunk.strip()]
+
+    @property
+    def template_candidates(self) -> list[str]:
+        """Return preferred template names for rendering the project view."""
+
+        return [
+            f"core/projects/{self.slug}.html",
+            "core/project_detail.html",
+        ]
+
+
+class ProjectListItem(ListItemBase):
+    """Provide compact display information for project list components."""
+
+    project = models.OneToOneField(
+        Project,
+        on_delete=models.CASCADE,
+        related_name="list_item",
+    )
+
+    class Meta:
+        ordering = ("display_order", "heading")
+#endregion Project models
+
+
+#region Blog models
+class Blog(ContentDetailBase):
+    """Represent a blog article with rich modal-friendly content."""
+
+    external_url = models.URLField(blank=True)
+
+    class Meta:
+        ordering = ("-created_at", "title")
+
+    @property
+    def modal_template_candidates(self) -> list[str]:
+        """Return preferred template names for rendering the blog detail."""
+
+        return [
+            f"core/blogs/{self.slug}.html",
+            "core/blogs/blog_detail.html",
+        ]
+
+
+class BlogListItem(ListItemBase):
+    """Provide list-focused metadata for blog cards on the landing page."""
+
+    blog = models.OneToOneField(
+        Blog,
+        on_delete=models.CASCADE,
+        related_name="list_item",
+    )
+
+    class Meta:
+        ordering = ("display_order", "-published_at", "heading")
+#endregion Blog models
