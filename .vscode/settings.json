@@ -1,5 +1,17 @@
 {
     "chatgpt.openOnStartup": false,
     "chatgpt.commentCodeLensEnabled": false,
-    "iis.configDir": ""
+    "iis.configDir": "",
+    "css.languages": [
+        "html",
+        "django-html"
+    ],
+    "css.styleSheets": [
+        "core/static/core/css/base.css",
+        "**/*.css"
+    ],
+    "html-css-class-completion.includeGlobPattern": "**/*.{css,html}",
+    "emmet.includeLanguages": {
+        "django-html": "html"
+    }
 }

@@ -1,15 +1,9 @@
 <li class="scroll-strip__item">
     <article class="entity-card">
-        <h3 class="entity-card__title">{{ item.heading }}</h3>
-        <p class="entity-card__blurb">{{ item.blurb }}</p>
-        <button
-            type="button"
-            class="entity-card__action"
-            data-modal-id="blog-{{ item.blog.slug }}"
-            aria-controls="blog-{{ item.blog.slug }}"
-            aria-expanded="false"
-        >
-            Read summary
-        </button>
+        <h3 class="entity-card__title">{{ heading }}</h3>
+        <p class="entity-card__blurb">{{ blurb }}</p>
+        <a class="entity-card__action" href="{% url detail_url_name %}">
+            Read post
+        </a>
     </article>
 </li>

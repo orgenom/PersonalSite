@@ -45,9 +45,9 @@
     // Initialize stars when DOM is ready
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', function() {
-            createStars(200);
+            createStars(400);
         });
     } else {
-        createStars(200);
+        createStars(400);
     }
 })();

@@ -1,9 +1,8 @@
 # Agent Instructions
 
-
-Use Python 3.11, Django 4.2; keep Docker port 9000.
+keep Docker port 9000.
 Prefer external JS in core/static, no inline scripts.
-Run python manage.py test before finishing a task; mention failures.
+Run python manage.py test before finishing a task; mention failures. Don't run if changes are minor / don't touch logic.
 Keep changes minimal and focused; don’t rename files unless asked.
 If touching Docker, run collectstatic and update README.
 Use type hinting and docstrings to document functions and classes

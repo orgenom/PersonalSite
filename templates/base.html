@@ -16,6 +16,15 @@
      {% block header %} 
     <header class="hero red-palette-card">
         <div class="base_container hero-content">
+            {% if request.resolver_match.url_name != 'home' %}
+            <a class="hero-link back-button" href="{% url 'core:home' %}" aria-label="Back to home">
+                <svg class="back-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                <span>Back</span>
+            </a>
+            {% endif %} 
             <nav class="hero-links" aria-label="Profile links">
                 <a class="hero-link" href="https://github.com/orgenom" target="_blank" rel="noopener">
                 <img alt="" class="github-icon" src="{% static 'core/svg/github.svg' %}">
@@ -26,7 +35,7 @@
                 <a class="hero-link" href="mailto:christianmonegro1129@gmail.com" target="_blank" rel="noopener">
                 <img alt="" class="email-icon"  src="{% static 'core/svg/email.svg' %}" >
                 </a>
-                <a class="hero-link" href="{% url 'core:resume-pdf' %}">
+                <a class="hero-link" href="{% url 'core:resume-pdf' %}" target="_blank" rel="noopener">
                 <img alt="" class="pdf-icon" src="{% static 'core/svg/document.svg' %}">
                 <span class="visually-hidden">Download resume PDF</span>
                 </a>

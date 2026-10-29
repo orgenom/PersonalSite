@@ -1,11 +1,11 @@
 """Tests for tech icon template tags."""
 
-from django.test import TestCase
+from django.test import SimpleTestCase
 from django.template import Context, Template
 from django.urls import reverse
 
 
-class TechIconTemplateTagsTests(TestCase):
+class TechIconTemplateTagsTests(SimpleTestCase):
     """Test the tech_icons template tag library."""
 
     def test_tech_icon_name_filter(self):

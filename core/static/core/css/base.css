@@ -119,6 +119,34 @@ footer {
     outline: 2px solid rgba(255, 255, 255, 0.8);
     outline-offset: 4px;
 }
+
+.back-button {
+    font-family: "Tomorrow", sans-serif;
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: #000;
+    text-shadow: 1px 1px 0 #310909;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: transform 0.2s ease;
+}
+
+.back-arrow-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    display: inline-block;
+    flex-shrink: 0;
+    stroke: #000;
+    stroke-width: 3.5px;
+    filter: drop-shadow(1px 1px 0 #310909);
+}
+
+.back-button:hover,
+.back-button:focus-visible {
+    transform: scale(1.1) translateX(-3px);
+    color: #000;
+}
 /* #endregion */
 
 /* #region Hero Icons */
@@ -128,6 +156,7 @@ footer {
     height: 2rem;
     transition: transform 0.2s ease;
     width: 2rem;
+    filter: brightness(0);
 }
 
 .linkedin-icon {
@@ -136,6 +165,7 @@ footer {
     height: 2.15rem;
     transition: transform 0.2s ease;
     width: 2.15rem;
+    filter: brightness(0);
 }
 
 .email-icon {
@@ -144,6 +174,7 @@ footer {
     height: 2.1rem;
     transition: transform 0.2s ease;
     width: 2.1rem;
+    filter: brightness(0);
 }
 
 .pdf-icon {
@@ -152,6 +183,7 @@ footer {
     height: 2.1rem;
     transition: transform 0.2s ease;
     width: 2.1rem;
+    filter: brightness(0);
 }
 
 .hero-link:hover .hero-icon,
@@ -349,62 +381,62 @@ footer {
 }
 
 .about {
-    display:flex;
+    display: flex;
     flex-direction: row;
-    height:40%;
+    align-items: center;
     justify-content: center;
+    margin-top:3rem;
 }
 
 .about__textcontainer {
-    display:flex;
+    display: flex;
     flex-direction: column;
-    width:30%;
+    width: 30%;
+    min-width: 280px;
+    gap: 0.5rem;
 }
 
 .about__name {
     font-size: 150%;
-    margin-top: 1%;
-    margin-bottom: 0;
-    margin-left:auto;
-    margin-right:auto;
-    text-align:center;
+    margin: 0 auto;
+    text-align: center;
     padding: 0 1rem 0.15rem 1rem;
-    letter-spacing:1px;
+    letter-spacing: 1px;
     text-shadow: 1px 1px 0 #310909;
-    
-
 }
 
 .about__greeting {
     line-height: 1.5;
     color: #000;
-    margin-top: 2%;
-    margin-bottom: 0;
-    padding: 0.5rem;
+    margin: 0;
+    padding: 0.75rem 1rem;
     text-shadow: 1px 1px 0 #310909;
-    line-height:1.4;
-    overflow:auto;
-    height:70%;
+    text-align: center;
+    box-sizing: border-box;
 }
 
 
 .about__image {
     border-radius: 12px;
     box-shadow: 0 12px 24px rgba(16, 24, 39, 0.1);
-    min-width:165px;
+    min-width: 165px;
     width: 13.5%;
+    max-width: 240px;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
     height: auto;
+    flex-shrink: 0;
+    align-self: center;
     display: block;
-    margin-right:2rem;
+    margin-right: 2rem;
     border: 4px outset #660d0d;
 }
 
 .projects {
-    width:60%;
-    margin:auto;
-    margin-top:5rem;
-    height:80%;
-    display:flex;
+    width: 60%;
+    margin: auto;
+    margin-top: 1rem;
+    display: flex;
     flex-direction: column;
     align-items: center;
 }
@@ -424,17 +456,17 @@ footer {
 .project__list {
     width: 100%;
     padding: 0.5rem;
-    height: 100%;
     margin: 0;
     box-sizing: border-box;
-    overflow: hidden; 
+    max-height: 380px;
+    overflow-y: auto;
 }
 
 .project__list__container {
-    width:100%;
-    margin-top:1.5rem;
-    padding:0.65rem;
-    height:100%;
+    width: 100%;
+    margin-top: 1.5rem;
+    padding: 0.65rem;
+    box-sizing: border-box;
 }
 
 .project__list__item {
@@ -485,11 +517,6 @@ footer {
     color:#c50000;
     text-shadow: 2px 2px 0 #310909;
 }
-.project__card__date {
-    margin:0;
-    color: #999;
-    font-size: 0.9rem;
-}
 
 .project__card__icons {
     display: flex;
@@ -498,13 +525,20 @@ footer {
 }
 
 .project__card__content p {
-    margin:0;
-    padding:0;
-    font-size:0.9rem;
-    color:#fff;
+    margin: 0;
+    padding: 0;
+    font-size: 0.9rem;
+    color: #fff;
     text-shadow: 1px 1px 0 #660d0d;
-    padding-right:0.5rem;
-    margin-top:0.25rem;
+    padding-right: 0.5rem;
+    margin-top: 0.25rem;
+}
+
+.project__card__content .project__card__date {
+    margin: 0;
+    color: #5B5D66;
+    text-shadow: none;
+    font-size: 0.9rem;
 }
 
 .project__card__button {
@@ -530,8 +564,8 @@ footer {
 }
 
 .project__card__icon {
-    width:20px;
-    height:20px;
+    width: 20px;
+    height: 20px;
 }
 
 
@@ -541,6 +575,40 @@ footer {
     display: block;
 }
 
+.blogs {
+     width: 60%;
+    margin: auto;
+    margin-top: 5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.blog__list {
+    width: 100%;
+    padding: 0.5rem;
+    margin: 0;
+    box-sizing: border-box;
+    max-height: 380px;
+    overflow-y: auto;
+}
+
+.blog__list__container {
+    width: 100%;
+    margin-top: 1.5rem;
+    padding: 0.65rem;
+    box-sizing: border-box;
+}
+
+.blogs h2{
+    text-align:center;
+    color:black;
+    padding:0.5rem;
+    width:30%;
+    font-size:150%;
+    text-shadow: 1px 1px 0 #310909;
+    flex-shrink:0;
+}
 
 @media (max-width: 400px) {
 
@@ -636,6 +704,37 @@ footer {
 
 /* #endregion */
 
+/* #region Individual Pages */
+
+.project-detail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.project-detail  h1 {
+    text-align: center;
+    color: black;
+    padding: 0.5rem;
+    width: 30%;
+    font-size: 150%;
+    text-shadow: 1px 1px 0 #310909;
+    flex-shrink: 0;
+}
+
+.project-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.project-link-icon {
+    width: 23px;
+    height: 23px;
+    display: block;
+}
+
+/* #endregion */
 
 /* #region Buttons */
 button {

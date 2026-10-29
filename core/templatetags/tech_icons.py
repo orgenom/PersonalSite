@@ -48,6 +48,7 @@ TECH_ICON_MAP = {
     "mongodb": "mongodb",
     "redis": "redis",
     "sqlite": "sqlite",
+    "firebase": "firebase",
     
     # Cloud & Infrastructure
     "aws": "amazonaws",
