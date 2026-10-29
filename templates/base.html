@@ -5,41 +5,47 @@
     <meta charset="utf-8">
     <title>{% block title %}{{ site_name }}{% endblock %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" href="{% static 'core/css/base.css' %}">
+    <meta name="theme-color" content="#090A0F">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&family=Tomorrow:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
-
+    <link href="https://fonts.googleapis.com/css2?family=Tomorrow:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'core/css/base.css' %}">
 </head>
 <body>
+    <!-- #region Sky (stars, comets and satellites are added by night-sky.js) -->
+    <div class="sky" aria-hidden="true"></div>
+    <!-- #endregion -->
+
     <!-- #region Header -->
-     {% block header %} 
-    <header class="hero red-palette-card">
-        <div class="base_container hero-content">
+    {% block header %}
+    <header class="site-header">
+        <div class="site-header__inner">
             {% if request.resolver_match.url_name != 'home' %}
-            <a class="hero-link back-button" href="{% url 'core:home' %}" aria-label="Back to home">
-                <svg class="back-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <a class="back-link hud" href="{% url 'core:home' %}">
+                <svg class="back-link__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <line x1="19" y1="12" x2="5" y2="12"></line>
                     <polyline points="12 19 5 12 12 5"></polyline>
                 </svg>
                 <span>Back</span>
             </a>
-            {% endif %} 
-            <nav class="hero-links" aria-label="Profile links">
-                <a class="hero-link" href="https://github.com/orgenom" target="_blank" rel="noopener">
-                <img alt="" class="github-icon" src="{% static 'core/svg/github.svg' %}">
+            {% endif %}
+            <nav class="profile-links hud" aria-label="Profile links">
+                <a class="profile-links__link" href="https://github.com/orgenom" target="_blank" rel="noopener">
+                    <img alt="" class="profile-links__icon" src="{% static 'core/svg/github.svg' %}" width="24" height="24">
+                    <span class="visually-hidden">GitHub (opens in a new tab)</span>
                 </a>
-                <a class="hero-link" href="https://www.linkedin.com/in/christianmonegro/" target="_blank" rel="noopener">
-                <img alt="" class="linkedin-icon"  src="{% static 'core/svg/linkedin.svg' %}" >
+                <a class="profile-links__link" href="https://www.linkedin.com/in/christianmonegro/" target="_blank" rel="noopener">
+                    <img alt="" class="profile-links__icon" src="{% static 'core/svg/linkedin.svg' %}" width="24" height="24">
+                    <span class="visually-hidden">LinkedIn (opens in a new tab)</span>
                 </a>
-                <a class="hero-link" href="mailto:christianmonegro1129@gmail.com" target="_blank" rel="noopener">
-                <img alt="" class="email-icon"  src="{% static 'core/svg/email.svg' %}" >
+                <a class="profile-links__link" href="mailto:christianmonegro1129@gmail.com">
+                    <img alt="" class="profile-links__icon" src="{% static 'core/svg/email.svg' %}" width="24" height="24">
+                    <span class="visually-hidden">Email Christian</span>
                 </a>
-                <a class="hero-link" href="{% url 'core:resume-pdf' %}" target="_blank" rel="noopener">
-                <img alt="" class="pdf-icon" src="{% static 'core/svg/document.svg' %}">
-                <span class="visually-hidden">Download resume PDF</span>
+                <a class="profile-links__link" href="{% url 'core:resume-pdf' %}" target="_blank" rel="noopener">
+                    <img alt="" class="profile-links__icon" src="{% static 'core/svg/document.svg' %}" width="24" height="24">
+                    <span class="visually-hidden">Resume PDF (opens in a new tab)</span>
                 </a>
-
             </nav>
         </div>
     </header>
@@ -48,20 +54,25 @@
 
     <!-- #region Main -->
     <main class="page-main">
-            {% block content %}
-            {% endblock %}
+        {% block content %}
+        {% endblock %}
     </main>
     <!-- #endregion -->
 
-    <!-- #region Footer -->
-    <footer>
-        <p>&copy; {% now "Y" %} {{ site_name }}.</p>
-        <p>Powered by Django.</p>
+    <!-- #region Footer (sits on the planet horizon) -->
+    <footer class="site-footer">
+        <div class="planet" aria-hidden="true">
+            <div class="planet__surface"></div>
+        </div>
+        <div class="site-footer__text">
+            <p>&copy; {% now "Y" %} {{ site_name }}.</p>
+            <p>Powered by Django.</p>
+        </div>
     </footer>
     <!-- #endregion -->
-    
+
     <!-- #region Scripts -->
-    <script src="{% static 'core/js/night-sky.js' %}"></script>
+    <script src="{% static 'core/js/night-sky.js' %}" defer></script>
     {% block extra_scripts %}{% endblock %}
     <!-- #endregion -->
 </body>

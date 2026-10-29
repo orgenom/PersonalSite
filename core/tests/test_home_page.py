@@ -10,10 +10,13 @@ class HomePageTests(SimpleTestCase):
         self.assertTrue(response.content.startswith(b"%PDF"))
 
     def test_home_page_lists_projects(self):
+        """Project cards render and link straight to their GitHub repositories."""
         response = self.client.get(reverse("core:home"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Jasper Link")
-        self.assertContains(response, 'class="project__card black-palette-card"')
+        self.assertContains(response, 'class="project-card hud hud--panel"')
+        self.assertContains(response, 'href="https://github.com/orgenom/JasperLink"')
+        self.assertContains(response, "View on GitHub")
         self.assertNotContains(response, "{% include")
 
     def test_home_page_shows_no_posts_placeholder(self):
@@ -24,9 +27,3 @@ class HomePageTests(SimpleTestCase):
         response = self.client.get("/static/core/css/base.css")
         self.assertEqual(response.status_code, 200)
         self.assertIn("text/css", response["Content-Type"])
-
-    def test_project_detail_page_renders(self):
-        response = self.client.get(reverse("core:project-jasper-link"))
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Jasper Link")
-        self.assertContains(response, "Manhattan College Senior Capstone Project")

@@ -1,26 +1,28 @@
 {% load static %}
 {% load tech_icons %}
-<li class="project__list__item">
-    <article class="project__card black-palette-card">
-
-        <a class="project__card__image red-palette-card" href="{% url detail_url_name %}" aria-label="View details for {{ heading }}">
+<li class="project-list__item">
+    <article class="project-card hud hud--panel">
+        <div class="project-card__thumb hud">
             {% if thumbnail %}
-                <img src="{% static thumbnail %}" alt="Thumbnail image for {{ heading }}">
+                <img src="{% static thumbnail %}" alt="">
             {% endif %}
-        </a>
-
-        <div class="project__card__content">
-            <div class="project__card__header ">
-                <h3 class='tomorrow-extrabold'>{{ heading }}</h3>
-                <p class="project__card__date tomorrow-regular">Published: {{ published_at }}</p>
-                <div class="project__card__icons">
-                    {% tech_stack_icons tech_stack css_class="project__card__icon" %}
-                </div>
-            </div>
-            <p class='tomorrow-regular'>{{ blurb }}</p>
         </div>
-        <a class='project__card__button red-palette-card tomorrow-bold' href="{% url detail_url_name %}" role="button">
-            See More
+
+        <header class="project-card__head">
+            <h3 class="project-card__title">{{ heading }}</h3>
+            <p class="project-card__date">Published <time datetime="{{ published_at }}">{{ published_at }}</time></p>
+        </header>
+
+        <div class="project-card__stack">
+            {% tech_stack_icons tech_stack css_class="project-card__tech" %}
+        </div>
+
+        <p class="project-card__blurb">{{ blurb }}</p>
+
+        <a class="project-card__action btn hud" href="{{ repo_url }}" target="_blank" rel="noopener">
+            <img class="btn__icon" src="{% static 'core/svg/github.svg' %}" alt="" width="18" height="18">
+            <span>View on GitHub</span>
+            <span class="visually-hidden">: {{ heading }} (opens in a new tab)</span>
         </a>
     </article>
 </li>

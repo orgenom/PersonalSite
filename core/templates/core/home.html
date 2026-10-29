@@ -5,29 +5,29 @@
 
 {% block content %}
 
+<!-- #region Intro -->
+<section class="intro" aria-labelledby="intro-name">
+    <div class="intro__photo hud">
+        <img src="{% static 'core/images/meanddad_crop.jpg' %}" width="964" height="1102" alt="Christian Monegro with his father at his graduation.">
+    </div>
 
+    <h1 class="intro__name" id="intro-name">Christian Monegro</h1>
 
-
-<section class="projects">
-    <h2 class="tomorrow-extrabold red-palette-card">Projects</h2>
-
-    <nav class="project__list__container red-palette-card">
-        <ul class="project__list" role="list">
-            {% include "core/components/project_list_item.html" with heading="Jasper Link" blurb="University-themed social media application, created at Manhattan College as part of my Senior Capstone project." thumbnail="core/svg/Manhattan_Jaspers_logo.svg" published_at="2023-05-23" tech_stack="javascript,react,node.js,firebase" detail_url_name="core:project-jasper-link" %}
-
-            
-        </ul>
-    </nav>
-</section>
-
-<section class="about">
-    <img class="about__image " src="{% static 'core/images/meanddad_crop.jpg' %}" alt="Profile picture of Christian Monegro with his father at graduation.">
-
-    <div class="about__textcontainer">
-        <h2 class="about__name red-palette-card tomorrow-extrabold">Christian Monegro</h2>
-        <p class="about__greeting tomorrow-medium red-palette-card">Hey. I'm Christian, a computer scientist with a passion for knowledge (and graphic design). Welcome to my personal website where I share my projects and some of my thoughts.</p>
+    <div class="intro__panel hud hud--panel">
+        <p class="intro__greeting">Hey. I'm Christian, a computer scientist with a passion for knowledge (and graphic design). Welcome to my personal website where I share my projects and some of my thoughts.</p>
     </div>
 </section>
+<!-- #endregion -->
+
+<!-- #region Projects -->
+<section class="projects" aria-labelledby="projects-heading">
+    <h2 class="section-heading" id="projects-heading">Projects</h2>
+
+    <ul class="project-list" role="list">
+        {% include "core/components/project_list_item.html" with heading="Jasper Link" blurb="University-themed social media application, created at Manhattan College as part of my Senior Capstone project." thumbnail="core/svg/Manhattan_Jaspers_logo.svg" published_at="2023-05-23" tech_stack="javascript,react,node.js,firebase" repo_url="https://github.com/orgenom/JasperLink" %}
+    </ul>
+</section>
+<!-- #endregion -->
 
 <!-- 
 <section class="blogs">
