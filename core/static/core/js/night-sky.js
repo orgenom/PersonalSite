@@ -41,6 +41,9 @@
 
     const COMET_FIRST_DELAY_MS = 2500;
     const COMET_INTERVAL_MS = [7000, 16000];
+    const COMET_SPEED_PX_S = [360, 560];
+    const COMET_IGNITE_MS = 350;
+    const COMET_EDGE_MARGIN = 12;
     const SATELLITE_FIRST_DELAY_MS = 8000;
     const SATELLITE_INTERVAL_MS = [50000, 75000];
     // #endregion
@@ -182,7 +185,27 @@
     // #endregion
 
     // #region Comets
-    /** Sends one comet across the sky, usually right to left and descending. */
+    /**
+     * Distance along a direction from a start point to where it leaves the viewport.
+     * @param {number} x Start x in pixels.
+     * @param {number} y Start y in pixels.
+     * @param {number} dirX Unit direction x.
+     * @param {number} dirY Unit direction y.
+     * @param {number} width Viewport width in pixels.
+     * @param {number} height Viewport height in pixels.
+     * @returns {number} Distance in pixels (0 if the point is already past that edge).
+     */
+    function distanceToEdge(x, y, dirX, dirY, width, height) {
+        const toX = dirX > 0 ? (width - x) / dirX : dirX < 0 ? -x / dirX : Infinity;
+        const toY = dirY > 0 ? (height - y) / dirY : dirY < 0 ? -y / dirY : Infinity;
+        return Math.max(0, Math.min(toX, toY));
+    }
+
+    /**
+     * Sends one comet across the sky, usually right to left and descending.
+     * It fades in where it starts, then flies at a constant speed until its
+     * whole tail has left the viewport.
+     */
     function spawnComet() {
         if (document.hidden || !motionAllowed()) {
             return;
@@ -196,12 +219,19 @@
         const descent = rand(18, 38);
         const angle = leftward ? 180 - descent : descent;
         const radians = (angle * Math.PI) / 180;
-        const distance = rand(0.35, 0.6) * Math.hypot(width, height);
+        const dirX = Math.cos(radians);
+        const dirY = Math.sin(radians);
 
         const startX = leftward ? rand(0.35, 1.05) * width : rand(-0.05, 0.65) * width;
         const startY = rand(-0.05, 0.45) * height;
-        const dx = Math.cos(radians) * distance;
-        const dy = Math.sin(radians) * distance;
+
+        // The head has to travel one tail length past the edge before the tail end clears it.
+        const distance = distanceToEdge(startX, startY, dirX, dirY, width, height) + length + COMET_EDGE_MARGIN;
+        const speed = rand(...COMET_SPEED_PX_S) * Math.max(0.55, scale);
+        const duration = (distance / speed) * 1000;
+        const ignite = Math.min(0.3, COMET_IGNITE_MS / duration);
+        const dx = dirX * distance;
+        const dy = dirY * distance;
 
         const comet = document.createElement("span");
         comet.className = "comet";
@@ -213,11 +243,14 @@
         const animation = comet.animate(
             [
                 { transform: `translate(0px, 0px) rotate(${angle}deg) scaleX(0.35)`, opacity: 0 },
-                { opacity: 1, offset: 0.15 },
-                { opacity: 1, offset: 0.7 },
-                { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate(${angle}deg) scaleX(1)`, opacity: 0 },
+                {
+                    transform: `translate(${(dx * ignite).toFixed(1)}px, ${(dy * ignite).toFixed(1)}px) rotate(${angle}deg) scaleX(1)`,
+                    opacity: 1,
+                    offset: ignite,
+                },
+                { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate(${angle}deg) scaleX(1)`, opacity: 1 },
             ],
-            { duration: rand(2000, 3500), easing: "cubic-bezier(.35, 0, .65, 1)" },
+            { duration, easing: "linear" },
         );
         animation.onfinish = () => comet.remove();
         animation.oncancel = () => comet.remove();
