@@ -1,6 +1,6 @@
 asgiref==3.10.0
 Django==6.1
-gunicorn==21.2.0
+gunicorn==26.2.0
 packaging==25.0
 python-dotenv==1.2.4
 sqlparse==0.5.3

@@ -1,0 +1,22 @@
+# Production run for christianmonegro.com.
+#
+#   docker compose up -d --build
+#
+# Published on localhost only: Docker-published ports bypass ufw, so binding to
+# 127.0.0.1 keeps the container off the LAN. cloudflared forwards public traffic here.
+# DJANGO_SECRET_KEY lives in .env (gitignored, dockerignored).
+
+services:
+  web:
+    build: .
+    image: personal-site:latest
+    container_name: personal-site
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    environment:
+      DJANGO_DEBUG: "0"
+      DJANGO_ALLOWED_HOSTS: "christianmonegro.com,www.christianmonegro.com,localhost,127.0.0.1"
+      GUNICORN_CMD_ARGS: "--workers 3 --access-logfile -"
+    ports:
+      - "127.0.0.1:9000:9000"
