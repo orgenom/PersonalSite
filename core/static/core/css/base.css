@@ -18,6 +18,7 @@
     --font: "Tomorrow", system-ui, sans-serif;
     --gutter: clamp(1rem, 4vw, 2rem);
     --container: min(1040px, 100% - 2 * var(--gutter));
+    --card-pad: clamp(1.25rem, 3vw, 1.75rem);
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 /* #endregion */
@@ -438,6 +439,75 @@ a {
     line-height: 1.65;
     text-wrap: pretty;
 }
+
+/* Home variant: photo plus a heading bar, styled like a .section-heading. */
+.intro--compact {
+    --intro-gap: clamp(1rem, 3vw, 1.75rem);
+    grid-template-columns: clamp(88px, 11vw, 124px) minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas: "photo bar";
+    column-gap: var(--intro-gap);
+    align-items: end;
+}
+
+.intro--compact .intro__photo {
+    --cut: 12px;
+    --edge-w: 2px;
+    align-self: end;
+}
+
+.intro__bar {
+    grid-area: bar;
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding-bottom: 1rem;
+}
+
+/* Same fading rule as .section-heading, pulled across the gap so it meets the photo frame. */
+.intro__bar::after {
+    content: "";
+    position: absolute;
+    left: calc(-1 * var(--intro-gap));
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--signal), rgba(226, 51, 43, 0) 75%);
+}
+
+.intro--compact .intro__name {
+    font-size: clamp(2rem, 1.1rem + 2.6vw, 3rem);
+    line-height: 1.05;
+    text-shadow: 0 2px 0 #000, 0 8px 22px rgba(226, 51, 43, 0.5);
+}
+
+/* Mirrors .back-link. The right margin matches the project card padding so it lines up with their buttons. */
+.intro__more {
+    --cut: 9px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    margin-right: var(--card-pad);
+    padding: 0.5rem 0.75rem 0.5rem 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform 0.2s var(--ease-out);
+}
+
+.intro__more:hover {
+    transform: translateX(3px);
+}
+
+.intro__more-icon {
+    width: 20px;
+    height: 20px;
+    stroke-width: 2.25;
+}
 /* #endregion */
 
 /* #region Projects */
@@ -446,20 +516,20 @@ a {
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 1.25rem;
+    gap: 1rem;
 }
 
+/* Inline padding stays at --card-pad so buttons line up with .intro__more; block padding is tighter. */
 .project-card {
     display: grid;
-    grid-template-columns: 88px minmax(0, 1fr) auto;
+    grid-template-columns: 72px minmax(0, 1fr) auto;
     grid-template-areas:
         "thumb head  action"
-        "thumb stack action"
         "thumb blurb action";
     align-items: start;
-    column-gap: clamp(1rem, 3vw, 1.75rem);
-    row-gap: 0.75rem;
-    padding: clamp(1.25rem, 3vw, 1.75rem);
+    column-gap: clamp(1rem, 2.5vw, 1.5rem);
+    row-gap: 0.375rem;
+    padding: calc(var(--card-pad) * 0.7) var(--card-pad);
 }
 
 .project-card__thumb {
@@ -471,9 +541,9 @@ a {
     grid-area: thumb;
     display: grid;
     place-items: center;
-    width: 88px;
+    width: 72px;
     aspect-ratio: 1;
-    padding: 12px;
+    padding: 10px;
 }
 
 .project-card__thumb img {
@@ -486,12 +556,12 @@ a {
     grid-area: head;
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     gap: 0.25rem 1rem;
 }
 
 .project-card__title {
-    font-size: 1.5rem;
+    font-size: 1.375rem;
     font-weight: 800;
     line-height: 1.2;
     color: var(--signal);
@@ -503,28 +573,38 @@ a {
     color: var(--dust);
 }
 
-.project-card__stack {
-    grid-area: stack;
+/* Date and tech stack share one line beside the title. */
+.project-card__meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    align-items: center;
+    gap: 0.375rem 0.875rem;
+}
+
+.project-card__stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
 }
 
 .project-card__tech {
-    width: 26px;
-    height: 26px;
+    width: 22px;
+    height: 22px;
 }
 
 .project-card__blurb {
     grid-area: blurb;
-    max-width: 62ch;
-    line-height: 1.6;
+    max-width: 68ch;
+    line-height: 1.5;
     text-wrap: pretty;
 }
 
-.project-card__action {
+/* Holds the GitHub button and, when a live_url is given, the "View Live" button. */
+.project-card__actions {
     grid-area: action;
     align-self: center;
+    display: grid;
+    gap: 0.625rem;
 }
 /* #endregion */
 
@@ -560,6 +640,20 @@ a {
     width: 18px;
     height: 18px;
     filter: brightness(0) invert(1);
+}
+
+/* Secondary "View Live" button: dark chamfered body with a signal-red edge. */
+.btn--live {
+    --edge-w: 1.5px;
+    --edge: linear-gradient(180deg, rgba(160, 90, 80, 0.6), var(--red-lo));
+    --fill:
+        linear-gradient(0deg, rgba(226, 51, 43, 0.12), transparent 70%),
+        linear-gradient(180deg, #0e090a, #040303);
+    color: var(--starlight);
+}
+
+.btn--live:hover {
+    filter: brightness(1.3);
 }
 /* #endregion */
 
@@ -777,52 +871,81 @@ a {
 
 /* #region Responsive */
 @media (max-width: 900px) {
+    .intro--compact {
+        grid-template-columns: clamp(88px, 26vw, 124px) minmax(0, 1fr);
+    }
+
+    .intro--compact .intro__photo {
+        position: relative;
+        align-self: stretch;
+    }
+
+    /* Let the stacked heading set the height, rather than the image's intrinsic size. */
+    .intro--compact .intro__photo img {
+        position: absolute;
+        inset: var(--edge-w);
+        width: calc(100% - 2 * var(--edge-w));
+        height: calc(100% - 2 * var(--edge-w));
+    }
+
+    .intro__bar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .intro__more {
+        margin-right: 0;
+    }
+
     .project-card {
-        grid-template-columns: 88px minmax(0, 1fr);
+        grid-template-columns: 72px minmax(0, 1fr);
         grid-template-areas:
             "thumb head"
-            "thumb stack"
             "thumb blurb"
             ".     action";
     }
 
-    .project-card__action {
+    .project-card__actions {
+        grid-auto-flow: column;
         justify-self: start;
-        margin-top: 0.25rem;
+        margin-top: 0.375rem;
     }
 }
 
 @media (max-width: 720px) {
     .project-card {
-        grid-template-columns: 64px minmax(0, 1fr);
+        grid-template-columns: 56px minmax(0, 1fr);
         grid-template-areas:
             "thumb  head"
-            "stack  stack"
             "blurb  blurb"
             "action action";
-        row-gap: 1rem;
+        column-gap: 0.875rem;
+        row-gap: 0.75rem;
     }
 
     .project-card__thumb {
         --cut: 8px;
-        width: 64px;
-        padding: 9px;
+        width: 56px;
+        padding: 8px;
     }
 
     .project-card__head {
         align-self: center;
         flex-direction: column;
         align-items: flex-start;
+        gap: 0.25rem;
     }
 
-    .project-card__action {
+    .project-card__actions {
+        grid-auto-columns: minmax(0, 1fr);
         align-self: stretch;
         justify-self: stretch;
+        margin-top: 0;
     }
 }
 
 @media (max-width: 640px) {
-    .intro {
+    .intro:not(.intro--compact) {
         grid-template-columns: clamp(84px, 28vw, 128px) minmax(0, 1fr);
         grid-template-rows: auto auto;
         grid-template-areas:

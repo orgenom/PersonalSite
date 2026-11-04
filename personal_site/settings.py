@@ -5,7 +5,14 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+#region Environment
+# Load local values from .env; variables already set in the real environment take precedence.
+load_dotenv(BASE_DIR / ".env")
+#endregion
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.environ.get(
@@ -70,5 +77,14 @@ STORAGES = {
 }
 
 SITE_NAME = "Christian Monegro's Portfolio"
+
+#region Steam
+# Credentials for the About page game widgets (see core/steam.py). Leave unset to hide them.
+# API key: https://steamcommunity.com/dev/apikey - never commit it; provide it via the environment.
+STEAM_API_KEY = os.environ.get("STEAM_API_KEY", "")
+# 17-digit SteamID64 (e.g. 7656119xxxxxxxxxx), not a custom profile URL name.
+STEAM_ID = os.environ.get("STEAM_ID", "")
+STEAM_CACHE_SECONDS = int(os.environ.get("STEAM_CACHE_SECONDS", str(15 * 60)))
+#endregion
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

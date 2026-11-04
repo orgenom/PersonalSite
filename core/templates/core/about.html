@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}About Me | {{ site_name }}{% endblock %}
+
+{% block content %}
+<!-- #region About -->
+<section class="intro" aria-labelledby="about-heading">
+    <div class="intro__photo hud">
+        <img src="{% static 'core/images/meanddad_crop.jpg' %}" width="964" height="1102" alt="Christian Monegro with his father at his graduation.">
+    </div>
+
+    <h1 class="intro__name" id="about-heading">About Me</h1>
+
+    <div class="intro__panel hud hud--panel">
+        <p class="intro__greeting">Hey, Welcome to my personal website, where I share my projects and ideas. I have a passion for knowledge and challenges</p>
+    </div>
+</section>
+<!-- #endregion -->
+{% endblock %}

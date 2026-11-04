@@ -9,6 +9,7 @@ __pycache__/
 *$py.class
 .svelte-kit/
 node_modules/
+.env
 # C extensions
 *.so
 staticfiles/
@@ -127,6 +128,9 @@ celerybeat.pid
 
 # SageMath parsed files
 *.sage.py
+
+# Local secret-key generator
+/generate_secret_key.py
 
 # Environments
 .env

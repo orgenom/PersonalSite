@@ -1,7 +1,7 @@
 {% load static %}
 {% load tech_icons %}
 <li class="project-list__item">
-    <article class="project-card hud hud--panel">
+    <article class="project-card hud hud--panel{% if live_url %} project-card--live{% endif %}">
         <div class="project-card__thumb hud">
             {% if thumbnail %}
                 <img src="{% static thumbnail %}" alt="">
@@ -10,19 +10,30 @@
 
         <header class="project-card__head">
             <h3 class="project-card__title">{{ heading }}</h3>
-            <p class="project-card__date">Published <time datetime="{{ published_at }}">{{ published_at }}</time></p>
+            <div class="project-card__meta">
+                <p class="project-card__date">Published <time datetime="{{ published_at }}">{{ published_at }}</time></p>
+                <div class="project-card__stack">
+                    {% tech_stack_icons tech_stack css_class="project-card__tech" %}
+                </div>
+            </div>
         </header>
-
-        <div class="project-card__stack">
-            {% tech_stack_icons tech_stack css_class="project-card__tech" %}
-        </div>
 
         <p class="project-card__blurb">{{ blurb }}</p>
 
-        <a class="project-card__action btn hud" href="{{ repo_url }}" target="_blank" rel="noopener">
-            <img class="btn__icon" src="{% static 'core/svg/github.svg' %}" alt="" width="18" height="18">
-            <span>View on GitHub</span>
-            <span class="visually-hidden">: {{ heading }} (opens in a new tab)</span>
-        </a>
+        {# Optional live_url adds a secondary "View Live" button beside the GitHub link. #}
+        <div class="project-card__actions">
+            {% if live_url %}
+                <a class="project-card__action btn btn--live hud" href="{{ live_url }}" target="_blank" rel="noopener">
+                    <img class="btn__icon" src="{% static 'core/svg/external-link.svg' %}" alt="" width="18" height="18">
+                    <span>View Live</span>
+                    <span class="visually-hidden">: {{ heading }} (opens in a new tab)</span>
+                </a>
+            {% endif %}
+            <a class="project-card__action btn hud" href="{{ repo_url }}" target="_blank" rel="noopener">
+                <img class="btn__icon" src="{% static 'core/svg/github.svg' %}" alt="" width="18" height="18">
+                <span>View on GitHub</span>
+                <span class="visually-hidden">: {{ heading }} (opens in a new tab)</span>
+            </a>
+        </div>
     </article>
 </li>

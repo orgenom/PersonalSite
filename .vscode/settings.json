@@ -13,5 +13,6 @@
     "html-css-class-completion.includeGlobPattern": "**/*.{css,html}",
     "emmet.includeLanguages": {
         "django-html": "html"
-    }
+    },
+    "python.terminal.useEnvFile": true
 }
