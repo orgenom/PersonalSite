@@ -889,8 +889,16 @@ a {
     }
 
     .intro__bar {
-        flex-direction: column;
-        align-items: flex-start;
+        display: grid;
+        grid-template-columns: minmax(0, max-content);
+        justify-items: center;
+        justify-content: start;
+        align-content: center;
+        padding-top: 1rem;
+    }
+
+    .intro__bar .intro__name {
+        grid-area: auto;
     }
 
     .intro__more {
@@ -958,7 +966,7 @@ a {
         text-align: center;
     }
 
-    .intro__photo {
+    .intro:not(.intro--compact) .intro__photo {
         --cut: 12px;
         --edge-w: 2px;
         align-self: center;
@@ -972,6 +980,18 @@ a {
 
     .intro__panel {
         margin-top: 0;
+    }
+}
+
+@media (max-width: 540px) {
+    .intro--compact {
+        grid-template-columns: clamp(88px, 26vw, 124px) minmax(0, 12rem);
+        justify-content: center;
+    }
+
+    .intro__bar {
+        justify-content: center;
+        text-align: center;
     }
 }
 
