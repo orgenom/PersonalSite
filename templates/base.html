@@ -29,24 +29,7 @@
                 <span>Back</span>
             </a>
             {% endif %}
-            <nav class="profile-links hud" aria-label="Profile links">
-                <a class="profile-links__link" href="https://github.com/orgenom" target="_blank" rel="noopener">
-                    <img alt="" class="profile-links__icon" src="{% static 'core/svg/github.svg' %}" width="24" height="24">
-                    <span class="visually-hidden">GitHub (opens in a new tab)</span>
-                </a>
-                <a class="profile-links__link" href="https://www.linkedin.com/in/christianmonegro/" target="_blank" rel="noopener">
-                    <img alt="" class="profile-links__icon" src="{% static 'core/svg/linkedin.svg' %}" width="24" height="24">
-                    <span class="visually-hidden">LinkedIn (opens in a new tab)</span>
-                </a>
-                <a class="profile-links__link" href="mailto:christianmonegro1129@gmail.com">
-                    <img alt="" class="profile-links__icon" src="{% static 'core/svg/email.svg' %}" width="24" height="24">
-                    <span class="visually-hidden">Email Christian</span>
-                </a>
-                <a class="profile-links__link" href="{% url 'core:resume-pdf' %}" target="_blank" rel="noopener">
-                    <img alt="" class="profile-links__icon" src="{% static 'core/svg/document.svg' %}" width="24" height="24">
-                    <span class="visually-hidden">Resume PDF (opens in a new tab)</span>
-                </a>
-            </nav>
+            {% include "core/components/profile_links.html" %}
         </div>
     </header>
     {% endblock %}

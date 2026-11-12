@@ -3,42 +3,54 @@
 
 {% block title %}{{site_name}}{% endblock %}
 
-{% block content %}
+{% block header %}
+<!-- #region Hero (photo, name, About link and contact links; hero.js condenses it into a top bar on scroll) -->
+<header class="site-header hero" data-hero>
+    <div class="hero__bar">
+        <div class="hero__panel hud hud--panel" aria-hidden="true"></div>
 
-<!-- #region Intro -->
-<section class="intro intro--compact" aria-labelledby="intro-name">
-    <div class="intro__photo hud">
-        <img src="{% static 'core/images/meanddad_crop.jpg' %}" width="964" height="1102" alt="Christian Monegro with his father at his graduation.">
+        <div class="intro__photo hero__photo hud" data-flip>
+            <img src="{% static 'core/images/meanddad_crop.jpg' %}" width="964" height="1102" alt="Christian Monegro with his father at his graduation.">
+        </div>
+
+        <h1 class="hero__name" data-flip>Christian Monegro</h1>
+
+        <div class="hero__actions">
+            <a class="hero__more hud" href="{% url 'core:about' %}" data-flip>
+                <span class="hero__more-label"><span class="hero__more-extra">More </span>About Me</span>
+                <svg class="hero__more-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+            </a>
+
+            <div class="hero__links" data-flip>
+                {% include "core/components/profile_links.html" %}
+            </div>
+        </div>
     </div>
-
-    <div class="intro__bar">
-        <h1 class="intro__name" id="intro-name">Christian Monegro</h1>
-
-        <a class="intro__more hud" href="{% url 'core:about' %}">
-            <span>More About Me</span>
-            <svg class="intro__more-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-            </svg>
-        </a>
-    </div>
-</section>
+</header>
 <!-- #endregion -->
+{% endblock %}
 
+{% block content %}
 <!-- #region Projects -->
 <section class="projects" aria-labelledby="projects-heading">
     <h2 class="section-heading" id="projects-heading">Projects</h2>
 
-    <ul class="project-list" role="list">
-        {% include "core/components/project_list_item.html" with heading="Jasper Link" blurb="University-themed social media application, created at Manhattan College as part of my Senior Capstone project." thumbnail="core/svg/Manhattan_Jaspers_logo.svg" published_at="2023-05-23" tech_stack="javascript,react,node.js,firebase" repo_url="https://github.com/orgenom/JasperLink" %}
+    {# projects.js caps the height at --visible-items cards (set per screen size in base.css). #}
+    <div class="projects__scroller" data-project-scroller role="region" aria-labelledby="projects-heading">
+        <ul class="project-list" role="list">
+            {% include "core/components/project_list_item.html" with heading="Jasper Link" blurb="University-themed social media application, created at Manhattan College as part of my Senior Capstone project." thumbnail="core/svg/Manhattan_Jaspers_logo.svg" published_at="2023-05-23" tech_stack="javascript,react,node.js,firebase" repo_url="https://github.com/orgenom/JasperLink" %}
 
-        {% include "core/components/project_list_item.html" with heading="Jasper Link" blurb="University-themed social media application, created at Manhattan College as part of my Senior Capstone project." thumbnail="core/svg/Manhattan_Jaspers_logo.svg" published_at="2023-05-23" tech_stack="javascript,react,node.js,firebase" repo_url="https://github.com/orgenom/JasperLink" %}
+            {% include "core/components/project_list_item.html" with heading="Jasper Link" blurb="University-themed social media application, created at Manhattan College as part of my Senior Capstone project." thumbnail="core/svg/Manhattan_Jaspers_logo.svg" published_at="2023-05-23" tech_stack="javascript,react,node.js,firebase" repo_url="https://github.com/orgenom/JasperLink" %}
 
-        {# TODO: dummy cards for previewing the "View Live" button, remove before shipping. #}
-        {% include "core/components/project_list_item.html" with heading="Dummy Live Project" blurb="Placeholder project with a live deployment, used to preview the View Live button." thumbnail="core/svg/svelte.svg" published_at="2026-11-01" tech_stack="svelte,typescript,vite,vercel" repo_url="https://github.com/orgenom" live_url="https://example.com" %}
+            {# TODO: dummy cards for previewing the "View Live" button, remove before shipping. #}
+            {% include "core/components/project_list_item.html" with heading="Dummy Live Project" blurb="Placeholder project with a live deployment, used to preview the View Live button." thumbnail="core/svg/svelte.svg" published_at="2026-11-01" tech_stack="svelte,typescript,vite,vercel" repo_url="https://github.com/orgenom" live_url="https://example.com" %}
 
-        {% include "core/components/project_list_item.html" with heading="Dummy API Dashboard" blurb="Another placeholder with a long description to check how two stacked buttons sit next to a multi-line blurb on wider screens and wrap on narrow ones." thumbnail="core/svg/fastapi.svg" published_at="2026-10-15" tech_stack="python,fastapi,postgresql,docker" repo_url="https://github.com/orgenom" live_url="https://example.org" %}
-    </ul>
+            {% include "core/components/project_list_item.html" with heading="Dummy API Dashboard" blurb="Another placeholder with a long description to check how two stacked buttons sit next to a multi-line blurb on wider screens and wrap on narrow ones." thumbnail="core/svg/fastapi.svg" published_at="2026-10-15" tech_stack="python,fastapi,postgresql,docker" repo_url="https://github.com/orgenom" live_url="https://example.org" %}
+        </ul>
+    </div>
 </section>
 <!-- #endregion -->
 
@@ -54,4 +66,9 @@
 </section> -->
 
 
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'core/js/hero.js' %}" defer></script>
+<script src="{% static 'core/js/projects.js' %}" defer></script>
 {% endblock %}

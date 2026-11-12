@@ -3,15 +3,22 @@ from django.urls import reverse
 
 
 class HomePageTests(SimpleTestCase):
-    #region About navigation
+    # region About navigation
     def test_home_page_has_compact_about_link(self) -> None:
-        """The compact intro links to About without showing the biography."""
+        """The hero links to About and the contact links without showing the biography."""
         response = self.client.get(reverse("core:home"))
-        self.assertContains(response, 'class="intro intro--compact"')
-        self.assertContains(response, f'<a class="intro__more hud" href="{reverse("core:about")}">')
-        self.assertContains(response, "<span>More About Me</span>", html=True)
+        self.assertContains(response, 'class="site-header hero" data-hero')
+        self.assertContains(
+            response,
+            f'<a class="hero__more hud" href="{reverse("core:about")}" data-flip>',
+        )
+        self.assertContains(response, "More </span>About Me")
+        self.assertContains(response, 'class="profile-links hud"', count=1)
+        self.assertContains(response, "core/js/hero.js")
         self.assertNotContains(response, 'class="intro__greeting"')
-        self.assertNotContains(response, "I have a passion for knowledge and challenges")
+        self.assertNotContains(
+            response, "I have a passion for knowledge and challenges"
+        )
 
     def test_about_page_shows_existing_introduction(self) -> None:
         """About preserves the current introduction, photo, and return link."""
@@ -28,7 +35,8 @@ class HomePageTests(SimpleTestCase):
         self.assertContains(response, "core/images/meanddad_crop.jpg")
         self.assertContains(response, f'href="{reverse("core:home")}"')
         self.assertContains(response, "<span>Back</span>", html=True)
-    #endregion
+
+    # endregion
 
     def test_resume_pdf(self):
         response = self.client.get(reverse("core:resume-pdf"))
@@ -50,9 +58,14 @@ class HomePageTests(SimpleTestCase):
         """A live_url adds a "View Live" button; cards without one keep only GitHub."""
         from django.template.loader import render_to_string
 
-        base = {"heading": "Demo", "repo_url": "https://github.com/x/y", "tech_stack": ""}
+        base = {
+            "heading": "Demo",
+            "repo_url": "https://github.com/x/y",
+            "tech_stack": "",
+        }
         with_live = render_to_string(
-            "core/components/project_list_item.html", {**base, "live_url": "https://demo.example"}
+            "core/components/project_list_item.html",
+            {**base, "live_url": "https://demo.example"},
         )
         without_live = render_to_string("core/components/project_list_item.html", base)
 
