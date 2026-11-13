@@ -96,6 +96,29 @@ a {
     will-change: transform;
 }
 
+/*
+ * Where supported, the parallax is a scroll-driven animation: the browser moves the layers
+ * in the same frame as the page, off the main thread, so the stars never trail the content.
+ * night-sky.js sets --shift (how far the layer moves over the whole page) and falls back
+ * to moving the layers itself elsewhere.
+ */
+@supports (animation-timeline: scroll()) {
+    .sky__layer {
+        animation: sky-parallax linear both;
+        animation-timeline: scroll(root block);
+    }
+}
+
+@keyframes sky-parallax {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+
+    to {
+        transform: translate3d(0, calc(-1 * var(--shift, 0px)), 0);
+    }
+}
+
 .star {
     position: absolute;
     width: var(--size);
@@ -498,14 +521,14 @@ a {
     text-shadow: 0 2px 0 #000, 0 8px 22px rgba(226, 51, 43, 0.5);
 }
 
-/* The right padding matches the project card padding so the contact links line up with their buttons. */
+/* Contact links first, then the About link right beside them; the right padding matches the project card padding. */
 .hero__actions {
     grid-area: actions;
     position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: 0.75rem 1rem;
     padding: 0 var(--card-pad) 1rem 0;
 }
@@ -855,6 +878,11 @@ a {
     animation: planet-spin 120s linear infinite;
 }
 
+/* night-sky.js pauses the spin while the footer is off screen; the layer is very large. */
+.planet__surface.is-paused {
+    animation-play-state: paused;
+}
+
 @keyframes planet-spin {
     to {
         transform: translateX(-480px);
@@ -1129,7 +1157,7 @@ a {
     }
 }
 
-/* Phones: name beside the photo, the About link and contact links in a full-width row below. */
+/* Phones: name beside the photo, the contact links and About link in a full-width row below. */
 @media (max-width: 600px) {
     .hero__bar {
         grid-template-rows: auto auto;
@@ -1174,7 +1202,7 @@ a {
     }
 }
 
-/* Phones: "More About Me" becomes "About Me" so it fits beside the contact links. */
+/* Phones: "More About Me" becomes "About Me" so it fits after the contact links. */
 @media (max-width: 480px) {
     .hero__more-extra {
         display: none;

@@ -4,7 +4,11 @@
  * Fills the fixed `.sky` element with three parallax star layers, then spawns
  * comets and satellites at random intervals. Motion effects are skipped when
  * the visitor prefers reduced motion, and spawning pauses while the tab is
- * hidden.
+ * hidden. Also pauses the footer planet's spin while it is off screen.
+ *
+ * The parallax uses a CSS scroll-driven animation where the browser supports
+ * one (it stays in step with the page); elsewhere this script moves the layers
+ * on scroll.
  */
 (() => {
     "use strict";
@@ -38,6 +42,8 @@
     const MIN_STARS = 80;
     const MAX_STARS = 420;
     const TWINKLE_SHARE = 0.6;
+    /** Most stars that twinkle at once; each one is its own animated GPU layer. */
+    const MAX_TWINKLING = 90;
 
     const COMET_FIRST_DELAY_MS = 2500;
     const COMET_INTERVAL_MS = [7000, 16000];
@@ -79,6 +85,9 @@
      * @returns {boolean}
      */
     const motionAllowed = () => !motionQuery.matches;
+
+    /** Whether base.css drives the parallax with a scroll timeline. */
+    const scrollDriven = window.CSS?.supports?.("animation-timeline", "scroll()") ?? false;
     // #endregion
 
     // #region Starfield
@@ -93,23 +102,32 @@
     let builtForWidth = 0;
 
     /**
+     * How far a layer moves over the whole page at its parallax speed (0 without motion).
+     * @param {number} parallax
+     * @returns {number} Distance in pixels.
+     */
+    function layerShift(parallax) {
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        return motionAllowed() ? parallax * maxScroll : 0;
+    }
+
+    /**
      * Height a layer needs so it still covers the viewport after scrolling to
      * the bottom of the page at its parallax speed.
      * @param {number} parallax
      * @returns {number} Height in pixels.
      */
     function layerHeight(parallax) {
-        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-        const factor = motionAllowed() ? parallax : 0;
-        return Math.ceil(window.innerHeight + factor * maxScroll);
+        return Math.ceil(window.innerHeight + layerShift(parallax));
     }
 
     /**
      * Creates a single star element.
      * @param {LayerConfig} config Layer the star belongs to.
+     * @param {number} twinkleChance Probability that this star twinkles.
      * @returns {HTMLElement}
      */
-    function createStar(config) {
+    function createStar(config, twinkleChance) {
         const star = document.createElement("span");
         star.className = config.glow ? "star star--glow" : "star";
         star.style.left = `${rand(0, 100).toFixed(3)}%`;
@@ -118,7 +136,7 @@
         star.style.setProperty("--o", rand(...config.opacity).toFixed(2));
         star.style.setProperty("--color", pickStarColor());
 
-        if (motionAllowed() && Math.random() < TWINKLE_SHARE) {
+        if (motionAllowed() && Math.random() < twinkleChance) {
             star.classList.add("star--twinkle");
             star.style.setProperty("--duration", `${rand(2.5, 6).toFixed(2)}s`);
             star.style.setProperty("--delay", `${(-rand(0, 6)).toFixed(2)}s`);
@@ -134,17 +152,24 @@
         const viewportArea = window.innerWidth * window.innerHeight;
         const total = Math.min(MAX_STARS, Math.max(MIN_STARS, Math.round(viewportArea / AREA_PER_STAR)));
 
-        for (const config of LAYERS) {
+        // Taller layers get proportionally more stars to keep density even.
+        const plans = LAYERS.map((config) => {
+            const height = layerHeight(config.parallax);
+            return { config, height, count: Math.round(total * config.share * (height / window.innerHeight)) };
+        });
+
+        // Long pages make for many stars; spread the twinkle budget evenly across them.
+        const starCount = plans.reduce((sum, plan) => sum + plan.count, 0);
+        const twinkleChance = Math.min(TWINKLE_SHARE, MAX_TWINKLING / Math.max(1, starCount));
+
+        for (const { config, height, count } of plans) {
             const el = document.createElement("div");
             el.className = "sky__layer";
-            const height = layerHeight(config.parallax);
             el.style.height = `${height}px`;
 
-            // Taller layers get proportionally more stars to keep density even.
-            const count = Math.round(total * config.share * (height / window.innerHeight));
             const fragment = document.createDocumentFragment();
             for (let i = 0; i < count; i++) {
-                fragment.appendChild(createStar(config));
+                fragment.appendChild(createStar(config, twinkleChance));
             }
             el.appendChild(fragment);
             sky.appendChild(el);
@@ -160,15 +185,28 @@
         for (const layer of layers) {
             layer.el.style.height = `${layerHeight(layer.parallax)}px`;
         }
+        if (scrollDriven) {
+            applyParallax();
+        }
     }
     // #endregion
 
     // #region Parallax
     let parallaxQueued = false;
 
-    /** Shifts each layer up by its share of the current scroll offset. */
+    /**
+     * Shifts each layer up by its share of the current scroll offset. With a scroll
+     * timeline it only updates --shift, the distance the CSS animation covers.
+     */
     function applyParallax() {
         parallaxQueued = false;
+        if (scrollDriven) {
+            for (const { el, parallax } of layers) {
+                el.style.setProperty("--shift", `${layerShift(parallax).toFixed(2)}px`);
+            }
+            return;
+        }
+
         const scrollY = motionAllowed() ? window.scrollY : 0;
         for (const { el, parallax } of layers) {
             el.style.transform = `translate3d(0, ${(-scrollY * parallax).toFixed(2)}px, 0)`;
@@ -300,6 +338,16 @@
     }
     // #endregion
 
+    // #region Planet
+    const planetSurface = document.querySelector(".planet__surface");
+    if (planetSurface && "IntersectionObserver" in window) {
+        // The spinning surface is a huge layer; there is no point animating it out of sight.
+        new IntersectionObserver(([entry]) => {
+            planetSurface.classList.toggle("is-paused", !entry.isIntersecting);
+        }).observe(planetSurface.closest(".site-footer") ?? planetSurface);
+    }
+    // #endregion
+
     // #region Initialisation
     let resizeTimer = 0;
 
@@ -318,7 +366,9 @@
 
     buildStarfield();
 
-    window.addEventListener("scroll", queueParallax, { passive: true });
+    if (!scrollDriven) {
+        window.addEventListener("scroll", queueParallax, { passive: true });
+    }
     window.addEventListener("resize", handleResize);
     window.addEventListener("load", resizeLayers);
     if ("ResizeObserver" in window) {

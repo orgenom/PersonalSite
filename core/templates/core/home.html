@@ -15,7 +15,12 @@
 
         <h1 class="hero__name" data-flip>Christian Monegro</h1>
 
+        {# Contact links sit under the name, with the About link directly to their right. #}
         <div class="hero__actions">
+            <div class="hero__links" data-flip>
+                {% include "core/components/profile_links.html" %}
+            </div>
+
             <a class="hero__more hud" href="{% url 'core:about' %}" data-flip>
                 <span class="hero__more-label"><span class="hero__more-extra">More </span>About Me</span>
                 <svg class="hero__more-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -23,10 +28,6 @@
                     <polyline points="12 5 19 12 12 19"></polyline>
                 </svg>
             </a>
-
-            <div class="hero__links" data-flip>
-                {% include "core/components/profile_links.html" %}
-            </div>
         </div>
     </div>
 </header>
