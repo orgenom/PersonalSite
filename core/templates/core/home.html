@@ -1,72 +1,44 @@
 {% extends "base.html" %}
-{% load static %}
-
-{% block title %}{{site_name}}{% endblock %}
-
-{% block header %}
-<!-- #region Hero (photo, name, About link and contact links; hero.js condenses it into a top bar on scroll) -->
-<header class="site-header hero" data-hero>
-    <div class="hero__bar">
-        <div class="hero__panel hud hud--panel" aria-hidden="true"></div>
-
-        <div class="intro__photo hero__photo hud" data-flip>
-            <img src="{% static 'core/images/meanddad_crop.jpg' %}" width="964" height="1102" alt="Christian Monegro with his father at his graduation.">
-        </div>
-
-        <h1 class="hero__name" data-flip>Christian Monegro</h1>
-
-        {# Contact links sit under the name, with the About link directly to their right. #}
-        <div class="hero__actions">
-            <div class="hero__links" data-flip>
-                {% include "core/components/profile_links.html" %}
-            </div>
-
-            <a class="hero__more hud" href="{% url 'core:about' %}" data-flip>
-                <span class="hero__more-label"><span class="hero__more-extra">More </span>About Me</span>
-                <svg class="hero__more-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                    <polyline points="12 5 19 12 12 19"></polyline>
-                </svg>
-            </a>
-        </div>
-    </div>
-</header>
-<!-- #endregion -->
-{% endblock %}
 
 {% block content %}
-<!-- #region Projects -->
-<section class="projects" aria-labelledby="projects-heading">
-    <h2 class="section-heading" id="projects-heading">Projects</h2>
-
-    {# projects.js caps the height at --visible-items cards (set per screen size in base.css). #}
-    <div class="projects__scroller" data-project-scroller role="region" aria-labelledby="projects-heading">
-        <ul class="project-list" role="list">
-            {% for project in projects %}
-                {% include "core/components/project_list_item.html" with heading=project.title blurb=project.summary thumbnail=project.thumbnail published_at=project.year tech_stack=project.stack_csv repo_url=project.repo_url live_url=project.live_url %}
-            {% empty %}
-                <li class="project-list__item"><p>No projects published yet.</p></li>
-            {% endfor %}
-        </ul>
-    </div>
+<!-- #region Hero -->
+<section class="block hero" aria-labelledby="hero-name">
+    <p class="prompt"><span><span class="prompt__sigil">$</span> whoami</span></p>
+    <h1 class="hero__name" id="hero-name">Christian Monegro</h1>
+    <p class="hero__tagline">{{ site_tagline }}</p>
+    {% include "core/components/profile_links.html" %}
 </section>
 <!-- #endregion -->
 
-<!-- 
-<section class="blogs">
-    <h2  class="tomorrow-extrabold red-palette-card">
-        Posts
-    </h2>
-    <nav class="blog__list__container red-palette-card">
-        <p>No posts published yet.</p>
-    </nav>
+<div class="split home-sections">
+    <!-- #region Projects -->
+    <section class="block" id="projects" aria-labelledby="projects-heading">
+        <h2 class="prompt" id="projects-heading"><span><span class="prompt__sigil">$</span> ls projects/</span></h2>
+        <ul class="rows">
+            {% for project in projects %}
+                {% include "core/components/project_list_item.html" %}
+            {% empty %}
+                <li class="empty">No projects published yet.</li>
+            {% endfor %}
+        </ul>
+    </section>
+    <!-- #endregion -->
 
-</section> -->
-
-
+    <div class="stack">
+        <!-- #region Posts -->
+        <section class="block" id="posts" aria-labelledby="posts-heading">
+            <h2 class="prompt" id="posts-heading"><span><span class="prompt__sigil">$</span> ls posts/ | head -3</span></h2>
+            <ul class="rows">
+                {% for post in posts %}
+                    {% include "core/components/blog_list_item.html" %}
+                {% empty %}
+                    <li class="empty">No posts published yet.</li>
+                {% endfor %}
+            </ul>
+        </section>
+        <!-- #endregion -->
+    </div>
+</div>
 {% endblock %}
 
-{% block extra_scripts %}
-<script src="{% static 'core/js/hero.js' %}" defer></script>
-<script src="{% static 'core/js/projects.js' %}" defer></script>
-{% endblock %}
+{% block status_hints %}j/k move · enter open · r resume{% endblock %}

@@ -5,57 +5,61 @@
     <meta charset="utf-8">
     <title>{% block title %}{{ site_name }}{% endblock %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#090A0F">
+    <meta name="description" content="{% block description %}{{ site_tagline }}{% endblock %}">
+    <meta name="theme-color" content="#07080d">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Tomorrow:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500;700&family=Tomorrow:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'core/css/base.css' %}">
+    {% block extra_head %}{% endblock %}
 </head>
 <body>
-    <!-- #region Sky (stars, comets and satellites are added by night-sky.js) -->
-    <div class="sky" aria-hidden="true"></div>
-    <!-- #endregion -->
+    <a class="skip-link" href="#main">Skip to content</a>
 
-    <!-- #region Header -->
-    {% block header %}
-    <header class="site-header">
-        <div class="site-header__inner">
-            {% if request.resolver_match.url_name != 'home' %}
-            <a class="back-link hud" href="{% url 'core:home' %}">
-                <svg class="back-link__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <line x1="19" y1="12" x2="5" y2="12"></line>
-                    <polyline points="12 19 5 12 12 5"></polyline>
-                </svg>
-                <span>Back</span>
-            </a>
-            {% endif %}
-            {% include "core/components/profile_links.html" %}
-        </div>
-    </header>
-    {% endblock %}
-    <!-- #endregion -->
+    {% include "core/components/backdrop.html" %}
 
-    <!-- #region Main -->
-    <main class="page-main">
-        {% block content %}
-        {% endblock %}
-    </main>
-    <!-- #endregion -->
+    <div class="site">
+        <!-- #region Header -->
+        {% with url_name=request.resolver_match.url_name %}
+        <header class="site-header" data-site-header>
+            <a class="logo" href="{% url 'core:home' %}" aria-label="Christian Monegro, home">CM</a>
+            <nav class="site-nav" aria-label="Main">
+                <div class="site-nav__links" id="site-nav-links">
+                    <a class="site-nav__link" href="{% url 'core:home' %}#projects">projects</a>
+                    <a class="site-nav__link" href="{% url 'core:home' %}#posts">posts</a>
+                    <a class="site-nav__link" href="{% url 'core:about' %}"{% if url_name == "about" %} aria-current="page"{% endif %}>about</a>
+                </div>
+                <a class="button cut" href="{% url 'core:resume-pdf' %}" target="_blank" rel="noopener" data-hotkey="r"><span>resume<span class="hide-narrow">.pdf</span></span> ↓</a>
+                <button class="menu-toggle" type="button" aria-controls="site-nav-links" aria-expanded="false" data-menu-toggle>
+                    <span class="visually-hidden">Menu</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
+            </nav>
+        </header>
+        {% endwith %}
+        <!-- #endregion -->
 
-    <!-- #region Footer (sits on the planet horizon) -->
-    <footer class="site-footer">
-        <div class="planet" aria-hidden="true">
-            <div class="planet__surface"></div>
-        </div>
-        <div class="site-footer__text">
-            <p>&copy; {% now "Y" %} {{ site_name }}.</p>
-            <p>Powered by Django.</p>
-        </div>
+        <!-- #region Main -->
+        <main class="page" id="main">
+            {% block content %}{% endblock %}
+        </main>
+        <!-- #endregion -->
+    </div>
+
+    <!-- #region Status bar -->
+    <footer class="status-bar">
+        <span class="status-bar__where">
+            <span class="status-bar__label">{% block status_label %}home{% endblock %}</span>
+            <span class="status-bar__path">{% block status_path %}~{% endblock %}</span>
+        </span>
+        <span class="status-bar__hints">{% block status_hints %}r resume{% endblock %}</span>
     </footer>
     <!-- #endregion -->
 
+    {% block overlays %}{% endblock %}
+
     <!-- #region Scripts -->
-    <script src="{% static 'core/js/night-sky.js' %}" defer></script>
+    <script src="{% static 'core/js/orbit.js' %}" defer></script>
     {% block extra_scripts %}{% endblock %}
     <!-- #endregion -->
 </body>

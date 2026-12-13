@@ -77,6 +77,8 @@ STORAGES = {
 }
 
 SITE_NAME = "Christian Monegro's Portfolio"
+# One line under the name on the home page, also used as the default meta description.
+SITE_TAGLINE = "Software developer. Projects, posts and notes on what I'm building."
 
 #region Content
 # Posts and projects are Markdown files in content/<type>/ (see core/content/).

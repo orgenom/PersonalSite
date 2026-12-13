@@ -1,9 +1,7 @@
-<li class="scroll-strip__item">
-    <article class="entity-card">
-        <h3 class="entity-card__title">{{ heading }}</h3>
-        <p class="entity-card__blurb">{{ blurb }}</p>
-        <a class="entity-card__action" href="{% url detail_url_name %}">
-            Read post
-        </a>
-    </article>
+{# One post as a compact row: title and date. Expects `post` (core.content.Post). #}
+<li>
+    <div class="row post-row">
+        <span class="post-row__title">{{ post.title }}</span>
+        <time class="post-row__date" datetime="{{ post.date|date:'Y-m-d' }}">{{ post.date|date:"M d" }}</time>
+    </div>
 </li>
