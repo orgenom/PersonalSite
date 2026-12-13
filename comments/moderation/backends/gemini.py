@@ -96,12 +96,17 @@ class Rule:
 DEFAULT_RULES: Final[tuple[Rule, ...]] = (
     Rule(
         id="is_spam",
-        instructions="Is this comment spam or self-promotion?",
+        # Judged on what the text sells or pushes, not on whether it fits the page: off-topic comments are
+        # allowed, so they must not be held as spam either.
+        instructions="Is this comment commercial spam, a scam or self-promotion?",
         true_description=(
-            "Advertising, SEO or link spam, scams, crypto, casino or pharmacy promotion, generic praise written "
-            "to carry a link, or text generated in bulk rather than written by a reader of this page."
+            "Advertising, SEO or link spam, scams, phishing, crypto, casino or pharmacy promotion, or generic "
+            "praise written to carry a link."
         ),
-        false_description="A real reader responding to the page, even briefly or critically.",
+        false_description=(
+            "Written by a person to say something, even if off-topic, rambling, rude or about something else; "
+            "sharing a relevant link of their own does not count."
+        ),
         reject_at=0.9,
         hold_at=0.5,
         label="spam",
