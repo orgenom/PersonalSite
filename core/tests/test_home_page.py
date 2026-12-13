@@ -11,15 +11,16 @@ class HomePageTests(SimpleTestCase):
         response = self.client.get(reverse("core:home"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "$</span> whoami", html=False)
-        self.assertContains(response, '<h1 class="hero__name" id="hero-name">Christian Monegro</h1>', html=True)
+        self.assertContains(response, '<span class="visually-hidden">Christian Monegro</span>')
+        self.assertContains(response, '<svg class="banner"')
         self.assertContains(response, 'href="https://github.com/orgenom"')
         self.assertContains(response, 'class="earth"')
         self.assertContains(response, "core/js/orbit.js")
         self.assertNotContains(response, "night-sky.js")
 
-    def test_shell_has_logo_nav_and_status_bar(self) -> None:
+    def test_shell_has_nav_and_status_bar(self) -> None:
         response = self.client.get(reverse("core:home"))
-        self.assertContains(response, '>CM</a>')
+        self.assertNotContains(response, '>CM</a>')
         self.assertContains(response, f'href="{reverse("core:about")}"')
         self.assertContains(response, f'href="{reverse("core:resume-pdf")}"')
         self.assertContains(response, '<span class="status-bar__label">home</span>', html=True)
