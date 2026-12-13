@@ -1,6 +1,9 @@
 {% extends "base.html" %}
+{% load static comment_tags %}
 
 {% block title %}Posts | {{ site_name }}{% endblock %}
+
+{% block extra_head %}<link rel="stylesheet" href="{% static 'comments/css/comments.css' %}">{% endblock %}
 
 {% block content %}
 <!-- #region Posts -->
@@ -24,7 +27,8 @@
                     <span class="post-entry__title">{{ post.title }}</span>
                     {% if post.summary %}<span class="post-entry__summary">{{ post.summary }}</span>{% endif %}
                 </span>
-                <span class="post-entry__meta">{% for tag in post.tags %}#{{ tag }}{% if not forloop.last %} {% endif %}{% endfor %}</span>
+                {% comment_count "posts" post.slug as replies %}
+                <span class="post-entry__meta">{% for tag in post.tags %}#{{ tag }}{% if not forloop.last %} {% endif %}{% endfor %}{% if replies %}<span class="post-entry__replies">{{ replies }} repl{{ replies|pluralize:"y,ies" }}</span>{% endif %}</span>
                 <span class="row__go" aria-hidden="true">→</span>
             </a>
         </li>

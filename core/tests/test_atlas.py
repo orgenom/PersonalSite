@@ -7,7 +7,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from django.test import SimpleTestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 
 from core.atlas import find_atlas
@@ -15,7 +15,7 @@ from core.atlas import find_atlas
 from .content_helpers import TemporaryContent
 
 
-class AtlasTests(SimpleTestCase):
+class AtlasTests(TestCase):
     #region Setup
     def setUp(self) -> None:
         self.static = Path(tempfile.mkdtemp())

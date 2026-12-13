@@ -1,8 +1,11 @@
 """URL configuration for personal_site project."""
 
+from django.conf import settings
+from django.contrib import admin
 from django.urls import include, path
 
 urlpatterns = [
+    path(settings.ADMIN_PATH, admin.site.urls),
+    path("comments/", include("comments.urls")),
     path("", include("core.urls", namespace="core")),
 ]
-

@@ -25,14 +25,24 @@ DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 ALLOWED_HOSTS: list[str] = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,0.0.0.0").split(",")
 
 INSTALLED_APPS = [
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
     "django.contrib.staticfiles",
     "core",
+    "comments",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
@@ -47,6 +57,8 @@ TEMPLATES = [
             "context_processors": [
                 "django.template.context_processors.debug",
                 "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
                 "core.context_processors.site_identity",
             ],
         },
@@ -56,7 +68,25 @@ TEMPLATES = [
 WSGI_APPLICATION = "personal_site.wsgi.application"
 ASGI_APPLICATION = "personal_site.asgi.application"
 
-DATABASES = {}
+#region Database
+# SQLite holds comments and admin users only; content stays in Markdown files.
+# Production keeps it on a Docker volume (DJANGO_DATA_DIR=/app/data, see compose.yaml).
+DATA_DIR = Path(os.environ.get("DJANGO_DATA_DIR", BASE_DIR / "data"))
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": DATA_DIR / "db.sqlite3",
+    },
+}
+#endregion
+
+# Origins allowed to POST forms (comments, admin) over HTTPS behind the proxy.
+CSRF_TRUSTED_ORIGINS: list[str] = [
+    origin for origin in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if origin
+]
+# Admin lives at a configurable path so it is not at the default /admin/.
+ADMIN_PATH = os.environ.get("DJANGO_ADMIN_PATH", "admin/")
 
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
@@ -97,6 +127,22 @@ ATLAS_STATIC_DIR = "atlases"
 #region Recent Log
 # Written from git history by scripts/changelog.py at deploy time (the container has no git).
 RECENT_LOG_FILE = Path(os.environ.get("DJANGO_RECENT_LOG_FILE", BASE_DIR / "core" / "data" / "changelog.json"))
+#endregion
+
+#region Comments
+# Every comment is checked by these backends in order; the most severe verdict wins
+# (reject > hold > allow). Each entry is {"BACKEND": dotted path, "OPTIONS": kwargs}.
+# A backend that is not configured (e.g. no GEMINI_API_KEY) is skipped.
+COMMENT_MODERATION = {
+    "BACKENDS": [
+        {"BACKEND": "comments.moderation.backends.heuristics.HeuristicBackend", "OPTIONS": {"max_links": 2}},
+        {"BACKEND": "comments.moderation.backends.gemini.GeminiDecisionsBackend", "OPTIONS": {}},
+    ],
+    # When True, comments every backend allows are published at once; otherwise all wait for admin approval.
+    "AUTO_APPROVE": os.environ.get("COMMENTS_AUTO_APPROVE", "0") == "1",
+}
+# At most this many comments per visitor per window (seconds).
+COMMENT_RATE_LIMIT = (5, 60 * 60)
 #endregion
 
 #region Steam

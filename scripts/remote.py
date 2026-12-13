@@ -31,6 +31,8 @@ STEPS: dict[str, str] = {
     # The container has no git, so the Recent Log is written on the host before the image is built.
     "changelog": "(python3 scripts/changelog.py || echo 'changelog: skipped, the Recent Log keeps its last copy' >&2)",
     "up": "docker compose up -d --build",
+    # Applies database migrations (comments) inside the running container.
+    "migrate": f"docker compose exec -T {SERVICE} python manage.py migrate --noinput",
     "build-nocache": "docker compose build --no-cache --pull",
     "recreate": "docker compose up -d --force-recreate",
     "prune": "docker image prune -f",
@@ -43,9 +45,12 @@ STEPS: dict[str, str] = {
 }
 
 PRESETS: dict[str, tuple[list[str], str]] = {
-    "deploy": (["sync", "check-env", "changelog", "up", "ps"], "pull branch, write the Recent Log, rebuild, start"),
+    "deploy": (
+        ["sync", "check-env", "changelog", "up", "migrate", "ps"],
+        "pull branch, write the Recent Log, rebuild, start, migrate",
+    ),
     "clean": (
-        ["sync", "check-env", "changelog", "build-nocache", "recreate", "prune", "ps"],
+        ["sync", "check-env", "changelog", "build-nocache", "recreate", "migrate", "prune", "ps"],
         "pull branch, rebuild without cache, force-recreate, prune old images",
     ),
     "restart": (["restart", "ps"], "restart the container without rebuilding"),
