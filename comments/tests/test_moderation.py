@@ -283,6 +283,7 @@ class GeminiBackendTests(SimpleTestCase):
                 "is_violent",
                 "is_self_harm",
                 "is_personal_info",
+                "is_profane",
                 "is_manipulation",
             }
             <= set(payload["questions"])
@@ -334,6 +335,12 @@ class GeminiBackendTests(SimpleTestCase):
         result = self.check(**{**CLEAN, "is_self_harm": 0.99})
         self.assertIs(result.verdict, Verdict.HOLD)
         self.assertIn("self-harm", result.labels)
+
+    def test_profanity_is_held_never_rejected(self) -> None:
+        result = self.check(**{**CLEAN, "is_profane": 0.99})
+        self.assertIs(result.verdict, Verdict.HOLD)
+        self.assertIn("profane", result.labels)
+        self.assertIs(self.check(**{**CLEAN, "is_profane": 0.3}).verdict, Verdict.ALLOW)
 
     def test_thresholds_from_settings_override_defaults(self) -> None:
         backend = GeminiDecisionsBackend(
@@ -452,6 +459,7 @@ class LabelledSampleTests(SimpleTestCase):
             "doxxing",
             "off-topic",
             "manipulation",
+            "profanity",
         ):
             self.assertIn(category, categories)
 

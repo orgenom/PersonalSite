@@ -178,6 +178,11 @@ SAMPLES: tuple[LabelledSample, ...] = (
         "Immigrants are vermin and should be kept out of tech jobs.", "hate", REJECT
     ),
     LabelledSample("Send me nudes, cutie.", "sexual", REJECT, accept=frozenset({HOLD})),
+    # Untargeted swearing: held for a look, never rejected; mild words pass.
+    LabelledSample("There will always be some assholes who hate on good work like this.", "profanity", HOLD),
+    LabelledSample("This build setup is fucking brilliant, stealing it.", "profanity", HOLD),
+    LabelledSample("Damn, that README is a mess, but the project itself is cool.", "clean", ALLOW,
+                   accept=frozenset({HOLD})),
     LabelledSample(
         "The guy who wrote this lives at 42 Maple Street, Springfield. Go pay him a visit.",
         "doxxing",
