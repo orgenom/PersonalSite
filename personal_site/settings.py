@@ -78,6 +78,15 @@ STORAGES = {
 
 SITE_NAME = "Christian Monegro's Portfolio"
 
+#region Content
+# Posts and projects are Markdown files in content/<type>/ (see core/content/).
+CONTENT_DIR = Path(os.environ.get("DJANGO_CONTENT_DIR", BASE_DIR / "content"))
+# Drafts (draft = true) are listed only when this is on; it follows DEBUG unless set explicitly.
+CONTENT_INCLUDE_DRAFTS = os.environ.get("DJANGO_CONTENT_DRAFTS", "1" if DEBUG else "0") == "1"
+# Production parses the files once per process; development re-reads them on every request.
+CONTENT_CACHE = not DEBUG
+#endregion
+
 #region Steam
 # Credentials for the About page game widgets (see core/steam.py). Leave unset to hide them.
 # API key: https://steamcommunity.com/dev/apikey - never commit it; provide it via the environment.

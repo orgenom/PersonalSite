@@ -42,14 +42,11 @@
     {# projects.js caps the height at --visible-items cards (set per screen size in base.css). #}
     <div class="projects__scroller" data-project-scroller role="region" aria-labelledby="projects-heading">
         <ul class="project-list" role="list">
-            {% include "core/components/project_list_item.html" with heading="Jasper Link" blurb="University-themed social media application, created at Manhattan College as part of my Senior Capstone project." thumbnail="core/svg/Manhattan_Jaspers_logo.svg" published_at="2023-05-23" tech_stack="javascript,react,node.js,firebase" repo_url="https://github.com/orgenom/JasperLink" %}
-
-            {% include "core/components/project_list_item.html" with heading="Jasper Link" blurb="University-themed social media application, created at Manhattan College as part of my Senior Capstone project." thumbnail="core/svg/Manhattan_Jaspers_logo.svg" published_at="2023-05-23" tech_stack="javascript,react,node.js,firebase" repo_url="https://github.com/orgenom/JasperLink" %}
-
-            {# TODO: dummy cards for previewing the "View Live" button, remove before shipping. #}
-            {% include "core/components/project_list_item.html" with heading="Dummy Live Project" blurb="Placeholder project with a live deployment, used to preview the View Live button." thumbnail="core/svg/svelte.svg" published_at="2026-11-01" tech_stack="svelte,typescript,vite,vercel" repo_url="https://github.com/orgenom" live_url="https://example.com" %}
-
-            {% include "core/components/project_list_item.html" with heading="Dummy API Dashboard" blurb="Another placeholder with a long description to check how two stacked buttons sit next to a multi-line blurb on wider screens and wrap on narrow ones." thumbnail="core/svg/fastapi.svg" published_at="2026-10-15" tech_stack="python,fastapi,postgresql,docker" repo_url="https://github.com/orgenom" live_url="https://example.org" %}
+            {% for project in projects %}
+                {% include "core/components/project_list_item.html" with heading=project.title blurb=project.summary thumbnail=project.thumbnail published_at=project.year tech_stack=project.stack_csv repo_url=project.repo_url live_url=project.live_url %}
+            {% empty %}
+                <li class="project-list__item"><p>No projects published yet.</p></li>
+            {% endfor %}
         </ul>
     </div>
 </section>

@@ -11,7 +11,7 @@
         <header class="project-card__head">
             <h3 class="project-card__title">{{ heading }}</h3>
             <div class="project-card__meta">
-                <p class="project-card__date">Published <time datetime="{{ published_at }}">{{ published_at }}</time></p>
+                {% if published_at %}<p class="project-card__date">Published <time datetime="{{ published_at }}">{{ published_at }}</time></p>{% endif %}
                 <div class="project-card__stack">
                     {% tech_stack_icons tech_stack css_class="project-card__tech" %}
                 </div>
@@ -29,11 +29,13 @@
                     <span class="visually-hidden">: {{ heading }} (opens in a new tab)</span>
                 </a>
             {% endif %}
+            {% if repo_url %}
             <a class="project-card__action btn hud" href="{{ repo_url }}" target="_blank" rel="noopener">
                 <img class="btn__icon" src="{% static 'core/svg/github.svg' %}" alt="" width="18" height="18">
                 <span>View on GitHub</span>
                 <span class="visually-hidden">: {{ heading }} (opens in a new tab)</span>
             </a>
+            {% endif %}
         </div>
     </article>
 </li>

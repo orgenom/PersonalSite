@@ -5,15 +5,19 @@ from typing import Any, Final
 from django.http import HttpRequest, HttpResponse
 from django.views.generic import TemplateView
 
+from .content import Project, get_store
+
 
 class HomePageView(TemplateView):
-    """Render the landing page with project and blog cards."""
+    """Render the landing page with the featured projects from ``content/projects/``."""
 
     template_name = "core/home.html"
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        """Add ``projects``: featured projects in list order."""
         context = super().get_context_data(**kwargs)
-        context["greeting"] = "Hello world!"
+        projects: list[Project] = get_store().all("projects")  # type: ignore[assignment]
+        context["projects"] = [project for project in projects if project.featured]
         return context
 
 
