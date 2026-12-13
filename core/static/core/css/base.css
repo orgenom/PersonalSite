@@ -282,7 +282,7 @@ a:hover {
 }
 
 .page {
-    margin-top: 56px;
+    margin-top: 20px;
 }
 
 /* Wide left column, narrow right column. */
@@ -304,17 +304,9 @@ a:hover {
 .site-header {
     position: relative;
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: center;
     gap: 24px;
-}
-
-.logo {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 20px;
-    letter-spacing: 0.12em;
-    padding: 8px 0;
 }
 
 .site-nav {
@@ -606,11 +598,33 @@ a.log-row:focus-visible .log-row__subject {
 }
 
 .hero__name {
-    font-family: var(--font-display);
-    font-size: clamp(44px, 6vw, 76px);
-    line-height: 0.98;
-    font-weight: 700;
-    letter-spacing: -0.01em;
+    margin: 6px 0 4px;
+}
+
+/* Figlet banner (components/name_banner.svg): first name in the text colour, last name in the accent. */
+.banner {
+    display: block;
+    width: min(100%, 560px);
+    height: auto;
+}
+
+.banner__blocks {
+    shape-rendering: crispEdges;
+}
+
+.banner__shadow {
+    fill: none;
+    stroke-width: 0.9;
+}
+
+.banner__line--1 {
+    fill: var(--fg);
+    stroke: var(--fg);
+}
+
+.banner__line--2 {
+    fill: var(--accent);
+    stroke: var(--accent);
 }
 
 .hero__tagline {
@@ -1118,7 +1132,7 @@ kbd {
     }
 
     .page {
-        margin-top: 28px;
+        margin-top: 12px;
     }
 
     .menu-toggle {
