@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from django import template
+from django.conf import settings
 from django.urls import reverse
 
 from core.content import Entry
@@ -40,6 +41,7 @@ def comment_dock(context: template.Context, target_type: str, entry: Entry) -> d
         "action": reverse("comments:thread", args=[target_type, entry.slug]),
         "state": state,
         "open": bool(state),
+        "auto_approve": settings.COMMENT_MODERATION.get("AUTO_APPROVE", False),
     }
 
 

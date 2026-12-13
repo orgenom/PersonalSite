@@ -8,6 +8,7 @@ from django.http import HttpRequest
 from django.utils.html import format_html
 
 from .models import Comment, Status
+from .services import recheck
 
 
 @admin.register(Comment)
@@ -18,7 +19,7 @@ class CommentAdmin(admin.ModelAdmin):
     list_filter = ("status", "kind", "moderation_verdict", "target_type")
     search_fields = ("body", "name", "target_slug", "author_reply")
     date_hierarchy = "created_at"
-    actions = ("approve", "reject")
+    actions = ("approve", "reject", "check_again")
     readonly_fields = ("target_type", "target_slug", "created_at", "replied_at", "moderation_verdict",
                        "moderation_reasons", "moderation_scores")
     fieldsets = (
@@ -52,3 +53,11 @@ class CommentAdmin(admin.ModelAdmin):
     def reject(self, request: HttpRequest, queryset: QuerySet[Comment]) -> None:
         """Hide the selected comments."""
         self.message_user(request, f"Rejected {queryset.update(status=Status.REJECTED)} comment(s).")
+
+    @admin.action(description="Check selected pending comments again")
+    def check_again(self, request: HttpRequest, queryset: QuerySet[Comment]) -> None:
+        """Run pending comments through moderation again, e.g. after the AI check was down."""
+        results = [recheck(comment).status for comment in queryset.filter(status=Status.PENDING)]
+        published = sum(1 for status in results if status == Status.APPROVED)
+        self.message_user(request, f"Checked {len(results)} comment(s): {published} published, "
+                                   f"{results.count(Status.REJECTED)} rejected, {results.count(Status.PENDING)} still held.")

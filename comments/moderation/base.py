@@ -74,6 +74,9 @@ class ModerationBackend(ABC):
     A backend is configured in ``settings.COMMENT_MODERATION["BACKENDS"]`` with its dotted path and an
     ``OPTIONS`` dict, which is passed to ``__init__`` as keyword arguments. Implement ``check``; override
     ``is_configured`` when the backend needs something (an API key) that may be missing.
+
+    Every backend accepts the ``required`` option. A required backend that is not configured holds every
+    comment instead of being skipped, so a missing API key can never publish comments unchecked.
     """
 
     #: Short name used in reasons and stored scores; defaults to the class name.
@@ -81,6 +84,7 @@ class ModerationBackend(ABC):
 
     def __init__(self, **options: Any) -> None:
         self.options = options
+        self.required: bool = bool(options.get("required", False))
         if not self.name:
             self.name = type(self).__name__
 

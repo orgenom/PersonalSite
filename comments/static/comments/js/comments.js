@@ -83,7 +83,10 @@
                 credentials: "same-origin",
             });
             const data = await response.json().catch(() => ({}));
-            if (response.ok) {
+            if (response.ok && data.published) {
+                // Published at once: reload with the dock open so the new comment shows in the list.
+                window.location.assign(`${window.location.pathname}?comment=posted#comments`);
+            } else if (response.ok) {
                 form.reset();
                 say(data.message || "Thanks. It shows up once approved.", "info");
             } else if (response.status === 429) {

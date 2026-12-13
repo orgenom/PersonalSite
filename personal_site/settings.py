@@ -130,19 +130,42 @@ RECENT_LOG_FILE = Path(os.environ.get("DJANGO_RECENT_LOG_FILE", BASE_DIR / "core
 #endregion
 
 #region Comments
-# Every comment is checked by these backends in order; the most severe verdict wins
-# (reject > hold > allow). Each entry is {"BACKEND": dotted path, "OPTIONS": kwargs}.
-# A backend that is not configured (e.g. no GEMINI_API_KEY) is skipped.
+# Every comment is checked by these backends in order, cheap local checks first; the most severe verdict
+# wins (reject > hold > allow) and a reject skips the rest. Each entry is {"BACKEND": dotted path,
+# "OPTIONS": kwargs}. A backend that is not configured is skipped, unless its options say "required",
+# in which case every comment is held until it is configured. A backend that fails holds the comment.
 COMMENT_MODERATION = {
     "BACKENDS": [
-        {"BACKEND": "comments.moderation.backends.heuristics.HeuristicBackend", "OPTIONS": {"max_links": 2}},
-        {"BACKEND": "comments.moderation.backends.gemini.GeminiDecisionsBackend", "OPTIONS": {}},
+        {"BACKEND": "comments.moderation.backends.duplicates.DuplicateBackend", "OPTIONS": {"window_hours": 24}},
+        {
+            "BACKEND": "comments.moderation.backends.heuristics.HeuristicBackend",
+            "OPTIONS": {"max_links": 2, "reject_links": 5, "banned_words": []},
+        },
+        {
+            "BACKEND": "comments.moderation.backends.gemini.GeminiDecisionsBackend",
+            # Per-rule thresholds override the defaults in comments/moderation/backends/gemini.py, e.g.
+            # {"is_spam": {"reject_at": 0.9, "hold_at": 0.5}}; None turns an action off.
+            "OPTIONS": {"required": True, "thresholds": {}},
+        },
     ],
-    # When True, comments every backend allows are published at once; otherwise all wait for admin approval.
-    "AUTO_APPROVE": os.environ.get("COMMENTS_AUTO_APPROVE", "0") == "1",
+    "STOP_ON_REJECT": True,
+    # When True, comments every backend allows are published at once; held ones wait for admin approval.
+    "AUTO_APPROVE": os.environ.get("COMMENTS_AUTO_APPROVE", "1") == "1",
 }
 # At most this many comments per visitor per window (seconds).
 COMMENT_RATE_LIMIT = (5, 60 * 60)
+#endregion
+
+#region Logging
+# Moderation decisions (one line per comment, with each backend's verdict and reasons) go to the console,
+# which is the container log in production (python scripts/remote.py logs).
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"plain": {"format": "{asctime} {levelname} {name}: {message}", "style": "{"}},
+    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "plain"}},
+    "loggers": {"comments": {"handlers": ["console"], "level": "INFO", "propagate": False}},
+}
 #endregion
 
 #region Steam
