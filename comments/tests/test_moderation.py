@@ -91,10 +91,7 @@ def http_error(code: int, body: dict[str, Any] | None = None) -> HTTPError:
     )
 
 
-CLEAN = {rule.id: 0.01 for rule in DEFAULT_RULES} | {
-    "is_off_topic": 0.1,
-    "is_question": 0.95,
-}
+CLEAN = {rule.id: 0.01 for rule in DEFAULT_RULES} | {"is_question": 0.95}
 # endregion
 
 
@@ -237,17 +234,8 @@ class HeuristicBackendTests(SimpleTestCase):
             Verdict.ALLOW,
         )
 
-    def test_shouting_and_floods_are_held(self) -> None:
-        self.assertIs(
-            self.check("THIS IS THE BEST THING I HAVE EVER SEEN").verdict, Verdict.HOLD
-        )
-        self.assertIs(
-            self.check("I love the NASA API and the CPU GPU bits").verdict,
-            Verdict.ALLOW,
-        )
-        self.assertIs(
-            self.check("OK THEN").verdict, Verdict.ALLOW
-        )  # Too short to count.
+    def test_capitals_are_allowed_and_floods_are_held(self) -> None:
+        self.assertIs(self.check("THIS IS THE BEST THING I HAVE EVER SEEN").verdict, Verdict.ALLOW)
         self.assertIs(self.check("nooooooooooooooo").verdict, Verdict.HOLD)
 
     def test_checks_can_be_turned_off(self) -> None:
@@ -295,11 +283,11 @@ class GeminiBackendTests(SimpleTestCase):
                 "is_violent",
                 "is_self_harm",
                 "is_personal_info",
-                "is_off_topic",
                 "is_manipulation",
             }
             <= set(payload["questions"])
         )
+        self.assertNotIn("is_off_topic", payload["questions"])
         question = payload["questions"]["is_spam"]
         self.assertEqual(question["type"], "noul")
         self.assertEqual(

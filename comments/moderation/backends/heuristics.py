@@ -1,5 +1,5 @@
-"""Local checks that need no network: links, link markup, banned words, contact details, shouting and
-character floods, plus a question-mark label.
+"""Local checks that need no network: links, link markup, banned words, contact details and character
+floods, plus a question-mark label.
 
 Each check is a small method returning a ``Finding`` or ``None``; ``CHECKS`` lists them in order, and the
 ``checks`` option can turn some off. To add one, write a ``check_<name>`` method and add its name.
@@ -61,8 +61,6 @@ class HeuristicBackend(ModerationBackend):
             after Unicode folding, so full-width or zero-width tricks don't hide them.
         hold_contact_details: Hold comments containing an email address or phone number (default True),
             so nobody's contact details are published without a look.
-        shouting_ratio: Hold comments with at least 20 letters of which this share is upper case
-            (default 0.7); ``None`` turns it off.
         label_questions: Label comments containing ``?`` as questions (default True). An AI backend's
             own question label is usually better; this is the fallback when none is configured.
         checks: Names of the checks to run (default all of ``CHECKS``).
@@ -75,7 +73,6 @@ class HeuristicBackend(ModerationBackend):
         "link_markup",
         "links",
         "contact_details",
-        "shouting",
         "character_flood",
     )
 
@@ -89,8 +86,6 @@ class HeuristicBackend(ModerationBackend):
         self.hold_contact_details: bool = bool(
             options.get("hold_contact_details", True)
         )
-        ratio = options.get("shouting_ratio", 0.7)
-        self.shouting_ratio: float | None = None if ratio is None else float(ratio)
         self.label_questions: bool = bool(options.get("label_questions", True))
         self.checks: tuple[str, ...] = tuple(options.get("checks", self.CHECKS))
         self._banned = (
@@ -168,18 +163,6 @@ class HeuristicBackend(ModerationBackend):
                 "contact-details",
             )
         return None
-
-    def check_shouting(self, submission: Submission) -> Finding | None:
-        """Hold comments written mostly in capitals."""
-        letters = [char for char in submission.body if char.isalpha()]
-        if self.shouting_ratio is None or len(letters) < 20:
-            return None
-        upper = sum(1 for char in letters if char.isupper()) / len(letters)
-        return (
-            Finding(Verdict.HOLD, f"{upper:.0%} capitals")
-            if upper >= self.shouting_ratio
-            else None
-        )
 
     def check_character_flood(self, submission: Submission) -> Finding | None:
         """Hold comments with one character repeated a dozen or more times in a row."""
