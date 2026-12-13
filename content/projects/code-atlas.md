@@ -5,6 +5,7 @@ year = 2026
 stack = ["Python", "Pydantic", "TypeScript", "Three.js", "Vite"]
 order = 10
 atlas = "code-atlas"
+status = "building"
 draft = true
 +++
 

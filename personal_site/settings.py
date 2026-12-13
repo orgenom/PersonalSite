@@ -126,8 +126,10 @@ CONTENT_CACHE = not DEBUG
 #endregion
 
 #region Code Atlas
-# Published atlas sites live in static/atlases/<slug>/ (see core/atlas.py); projects name one with `atlas = "<slug>"`.
+# Atlases are published by scripts/atlas.py into static/atlases/<slug>/, opened by one shared viewer in
+# static/atlases/_viewer/ (see core/atlas.py); projects name one with `atlas = "<slug>"`.
 ATLAS_STATIC_DIR = "atlases"
+ATLAS_VIEWER_DIR = "_viewer"
 #endregion
 
 #region Recent Log

@@ -1,12 +1,17 @@
-"""Tests for finding published Code Atlas sites and the project page's atlas panel."""
+"""Tests for finding published Code Atlas maps, the project page's atlas panel, and scripts/atlas.py."""
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import shutil
+import sys
 import tempfile
 from pathlib import Path
+from types import ModuleType
+from unittest import mock
 
+from django.conf import settings
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 
@@ -14,17 +19,27 @@ from core.atlas import find_atlas
 
 from .content_helpers import TemporaryContent
 
+SITE = {
+    "title": "Demo Atlas",
+    "atlas": "atlas/demo-0123456789.atlas.json",
+    "published_at": "2026-12-13T03:49:13Z",
+    "generated_at": "2026-12-12T15:08:41Z",
+    "sources": [{"id": "demo", "atlas": "ade459d31ee26d50981cd8d7df471ff9dcf52c10"}],
+}
+VIEWER_URL = "/static/atlases/_viewer/index.html"
+SITE_QUERY = "site=/static/atlases/demo/site.json"
+
 
 class AtlasTests(TestCase):
     #region Setup
     def setUp(self) -> None:
         self.static = Path(tempfile.mkdtemp())
+        viewer = self.static / "atlases" / "_viewer"
+        viewer.mkdir(parents=True)
+        (viewer / "index.html").write_text("<!doctype html><title>viewer</title>", encoding="utf-8")
         folder = self.static / "atlases" / "demo"
-        folder.mkdir(parents=True)
-        (folder / "index.html").write_text("<!doctype html><title>viewer</title>", encoding="utf-8")
-        (folder / "site.json").write_text(
-            json.dumps({"title": "Demo Atlas", "published_at": "2026-12-13T03:49:13Z"}), encoding="utf-8"
-        )
+        folder.mkdir()
+        (folder / "site.json").write_text(json.dumps(SITE), encoding="utf-8")
         self.override = override_settings(STATICFILES_DIRS=[self.static])
         self.override.enable()
 
@@ -34,12 +49,15 @@ class AtlasTests(TestCase):
     #endregion
 
     #region Lookup
-    def test_finds_published_site(self) -> None:
+    def test_finds_published_atlas_in_the_shared_viewer(self) -> None:
         atlas = find_atlas("demo")
         assert atlas is not None
-        self.assertEqual(atlas.url, "/static/atlases/demo/index.html")
+        self.assertEqual(atlas.url, f"{VIEWER_URL}?{SITE_QUERY}")
+        self.assertEqual(atlas.embed_url, f"{VIEWER_URL}?embed=1&{SITE_QUERY}")
         self.assertEqual(atlas.title, "Demo Atlas")
-        self.assertEqual(atlas.published_at.year, 2026)
+        assert atlas.published_at is not None and atlas.mapped_at is not None
+        self.assertEqual((atlas.published_at.day, atlas.mapped_at.day), (13, 12))
+        self.assertEqual(atlas.revision, "ade459d")
         self.assertEqual(atlas.poster_url, "")
 
     def test_poster_is_picked_up(self) -> None:
@@ -48,22 +66,38 @@ class AtlasTests(TestCase):
         assert atlas is not None
         self.assertEqual(atlas.poster_url, "/static/atlases/demo.jpg")
 
+    def test_needs_the_shared_viewer(self) -> None:
+        shutil.rmtree(self.static / "atlases" / "_viewer")
+        self.assertIsNone(find_atlas("demo"))
+
     def test_missing_or_unsafe_slugs(self) -> None:
-        for slug in ("", "nope", "../demo", "demo/../demo"):
+        for slug in ("", "nope", "../demo", "demo/../demo", "_viewer", ".hidden", "a\\b"):
             self.assertIsNone(find_atlas(slug), slug)
     #endregion
 
     #region Project page
     def test_project_page_shows_click_to_load_panel(self) -> None:
         with TemporaryContent() as content:
-            content.write("projects", "demo.md", 'title = "Demo"\natlas = "demo"')
+            content.write("projects", "demo.md", 'title = "Demo"\natlas = "demo"\nstatus = "building"')
             response = self.client.get(reverse("core:project-detail", args=["demo"]))
         self.assertContains(response, "atlas open demo")
-        self.assertContains(response, 'href="/static/atlases/demo/index.html"', count=2)
+        self.assertContains(response, f'href="{VIEWER_URL}?{SITE_QUERY}"', count=2)
+        self.assertContains(response, f'data-atlas-embed="{VIEWER_URL}?embed=1&amp;{SITE_QUERY}"')
         self.assertContains(response, 'data-hotkey="a"')
         self.assertContains(response, "core/js/atlas.js")
         self.assertNotContains(response, "<iframe")
         self.assertContains(response, "split--project")
+        self.assertContains(response, "<code>ade459d</code>")
+        self.assertContains(response, "Dec 12, 2026")
+        self.assertContains(response, '<span class="status status--building">building</span>')
+        self.assertContains(response, "the code has likely moved on")
+
+    def test_live_project_does_not_say_the_code_moved_on(self) -> None:
+        with TemporaryContent() as content:
+            content.write("projects", "demo.md", 'title = "Demo"\natlas = "demo"\nstatus = "live"')
+            response = self.client.get(reverse("core:project-detail", args=["demo"]))
+        self.assertContains(response, "status--live")
+        self.assertNotContains(response, "the code has likely moved on")
 
     def test_project_without_published_atlas_has_no_panel(self) -> None:
         with TemporaryContent() as content:
@@ -71,10 +105,88 @@ class AtlasTests(TestCase):
             response = self.client.get(reverse("core:project-detail", args=["other"]))
         self.assertNotContains(response, "data-atlas")
         self.assertNotContains(response, "core/js/atlas.js")
+
+    def test_project_list_shows_status_and_atlas_badges(self) -> None:
+        with TemporaryContent() as content:
+            content.write("projects", "demo.md", 'title = "Demo"\natlas = "demo"\nstatus = "prototype"')
+            response = self.client.get(reverse("core:project-list"))
+        self.assertContains(response, '<span class="status status--prototype">prototype</span>')
+        self.assertContains(response, '<span class="badge">atlas</span>')
     #endregion
 
 
+def load_script() -> ModuleType:
+    """Import scripts/atlas.py, which is a script and not a package module."""
+    path = Path(settings.BASE_DIR) / "scripts" / "atlas.py"
+    spec = importlib.util.spec_from_file_location("atlas_script", path)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["atlas_script"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
 class RepositoryAtlasTests(SimpleTestCase):
-    def test_code_atlas_site_is_committed(self) -> None:
-        """The Code Atlas project names an atlas that exists under static/atlases/."""
-        self.assertIsNotNone(find_atlas("code-atlas"))
+    def test_every_listed_atlas_is_published(self) -> None:
+        """Each atlas in atlases.toml has a published folder, and the Code Atlas project's one is among them."""
+        entries = load_script().read_manifest()
+        self.assertIn("code-atlas", entries)
+        for slug in entries:
+            self.assertIsNotNone(find_atlas(slug), slug)
+
+
+class AtlasScriptTests(SimpleTestCase):
+    """scripts/atlas.py: the manifest, and how a published site is split into viewer and hashed data."""
+
+    def setUp(self) -> None:
+        self.script = load_script()
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+
+    def test_manifest_rejects_unsafe_slugs_and_missing_fields(self) -> None:
+        manifest = self.tmp / "atlases.toml"
+        manifest.write_text('[atlas._viewer]\ntitle = "x"\nrepo = "."\natlas = "a.json"\nsource = "s"\n', encoding="utf-8")
+        with self.assertRaises(SystemExit):
+            self.script.read_manifest(manifest)
+        manifest.write_text('[atlas.demo]\ntitle = "x"\n', encoding="utf-8")
+        with self.assertRaisesRegex(SystemExit, "repo, atlas, source"):
+            self.script.read_manifest(manifest)
+
+    def test_unhashed_only_strips_a_content_tag(self) -> None:
+        self.assertEqual(self.script.unhashed("codeatlas-0123456789"), "codeatlas")
+        self.assertEqual(self.script.unhashed("great-adventure"), "great-adventure")
+        self.assertEqual(self.script.unhashed("great-adventure-0123456789"), "great-adventure")
+
+    def test_publish_splits_viewer_and_hashes_data(self) -> None:
+        """The viewer goes to _viewer/, the data to <slug>/ with one content tag in every data file name."""
+        script = self.script
+        work = self.tmp / "work"
+        work.mkdir()
+        site = work / "site"
+
+        def fake_publish(command: list[str], cwd: Path | None = None, env: dict[str, str] | None = None) -> str:
+            (site / "assets").mkdir(parents=True)
+            (site / "atlas").mkdir()
+            (site / "index.html").write_text("viewer", encoding="utf-8")
+            (site / "assets" / "main.js").write_text("js", encoding="utf-8")
+            (site / "gallery.html").write_text("not wanted", encoding="utf-8")
+            (site / "atlas" / "demo.atlas.json").write_text("{}", encoding="utf-8")
+            (site / "atlas" / "demo.overlay.json").write_text("{}", encoding="utf-8")
+            (site / "vocab.json").write_text("{}", encoding="utf-8")
+            published = {"atlas": "atlas/demo.atlas.json", "overlay": "atlas/demo.overlay.json", "vocab": "vocab.json"}
+            (site / "site.json").write_text(json.dumps(published), encoding="utf-8")
+            return ""
+
+        static = self.tmp / "static"
+        entry = script.Entry("demo", "Demo", ".", "demo.atlas.json", "demo")
+        with mock.patch.object(script, "run", fake_publish), mock.patch.object(script, "STATIC", static), mock.patch.object(script, "VIEWER", static / "_viewer"):
+            script.publish(entry, work / "demo.atlas.json", work, ["codeatlas"])
+
+        self.assertEqual(sorted(p.name for p in (static / "_viewer").iterdir()), ["assets", "index.html"])
+        written = json.loads((static / "demo" / "site.json").read_text(encoding="utf-8"))
+        tag = written["vocab"][len("vocab-") : -len(".json")]
+        self.assertEqual(len(tag), script.TAG_LENGTH)
+        self.assertEqual(written["atlas"], f"atlas/demo-{tag}.atlas.json")
+        self.assertEqual(written["overlay"], f"atlas/demo-{tag}.overlay.json")
+        for key in ("atlas", "overlay", "vocab"):
+            self.assertTrue((static / "demo" / written[key]).is_file(), key)

@@ -1,12 +1,12 @@
-"""Find Code Atlas sites published into ``static/atlases/``.
+"""Find Code Atlas maps published into ``static/atlases/``.
 
-An atlas is published by hand on a development machine::
+``scripts/atlas.py`` publishes them (see ``atlases.toml``)::
 
-    codeatlas publish <name>.atlas.json --out static/atlases/<slug>
+    static/atlases/_viewer/index.html    one copy of the viewer, shared by every atlas
+    static/atlases/<slug>/site.json      one atlas's data, which the viewer opens with ``?site=``
+    static/atlases/<slug>.jpg            optional still (or ``.png`` / ``.webp``) shown until it is opened
 
-and a project names it with ``atlas = "<slug>"`` in its front matter. An optional still image
-``static/atlases/<slug>.jpg`` (or ``.png`` / ``.webp``) is shown until a visitor opens the atlas.
-Nothing in the deploy rebuilds atlases.
+A project names one with ``atlas = "<slug>"`` in its front matter. Nothing in the deploy rebuilds atlases.
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ import logging
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import quote
 
 from django.conf import settings
 from django.contrib.staticfiles import finders
@@ -29,60 +30,89 @@ POSTER_EXTENSIONS = (".webp", ".jpg", ".png")
 #region Data definitions
 @dataclass(frozen=True, slots=True)
 class PublishedAtlas:
-    """A published atlas site the project page can embed.
+    """A published atlas the project page can embed.
 
     Attributes:
         slug: Folder name under ``static/atlases/``.
-        url: URL of the viewer's ``index.html``.
+        url: The shared viewer opened on this atlas, full screen.
+        embed_url: The same in embed mode (``?embed=1``): the map alone, for the panel's frame.
         poster_url: URL of the still image, or ``""`` when there is none.
         title: Site title from ``site.json`` (falls back to the slug).
-        published_at: When ``codeatlas publish`` wrote the site, if recorded.
+        published_at: When the atlas was last published.
+        mapped_at: When the exploration skill wrote the atlas, i.e. how old the map of the code is.
+        revision: Short commit id of the code the atlas describes (first source), or ``""``.
     """
 
     slug: str
     url: str
+    embed_url: str
     poster_url: str = ""
     title: str = ""
     published_at: datetime | None = None
+    mapped_at: datetime | None = None
+    revision: str = ""
 #endregion
 
 
 #region Lookup
-def _read_site(index_path: Path) -> dict[str, object]:
-    """Read the ``site.json`` that ``codeatlas publish`` writes beside ``index.html``; empty if unreadable."""
+def _read_site(path: str) -> dict[str, object]:
+    """Read a published ``site.json``; empty if unreadable."""
     try:
-        return json.loads((index_path.parent / "site.json").read_text(encoding="utf-8"))
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _when(site: dict[str, object], key: str, slug: str) -> datetime | None:
+    """Parse an ISO time from ``site.json``, or ``None`` when it is missing or unreadable."""
+    value = site.get(key)
+    if not isinstance(value, str):
+        return None
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        logger.warning("Atlas %s has an unreadable %s: %r", slug, key, value)
+        return None
+
+
+def _revision(site: dict[str, object]) -> str:
+    """The first source's mapped commit, shortened to seven characters."""
+    sources = site.get("sources")
+    if isinstance(sources, list) and sources and isinstance(sources[0], dict):
+        return str(sources[0].get("atlas") or "")[:7]
+    return ""
 
 
 def find_atlas(slug: str) -> PublishedAtlas | None:
-    """Return the published atlas for ``slug``, or ``None`` if its folder has no ``index.html``.
+    """Return the published atlas for ``slug``, or ``None`` if it or the shared viewer is missing.
 
     Args:
         slug: Folder name under ``ATLAS_STATIC_DIR`` (``atlases`` by default).
     """
-    if not slug or "/" in slug or slug.startswith("."):
+    if not slug or "/" in slug or "\\" in slug or slug.startswith((".", "_")):
         return None
     prefix = getattr(settings, "ATLAS_STATIC_DIR", "atlases")
-    index = finders.find(f"{prefix}/{slug}/index.html")
-    if not index:
+    viewer_dir = getattr(settings, "ATLAS_VIEWER_DIR", "_viewer")
+    site_path = finders.find(f"{prefix}/{slug}/site.json")
+    if not site_path or not finders.find(f"{prefix}/{viewer_dir}/index.html"):
         return None
-    site = _read_site(Path(index))
+    site = _read_site(str(site_path))
     poster = next(
         (f"{prefix}/{slug}{ext}" for ext in POSTER_EXTENSIONS if finders.find(f"{prefix}/{slug}{ext}")), ""
     )
-    published_at = None
-    if isinstance(site.get("published_at"), str):
-        try:
-            published_at = datetime.fromisoformat(str(site["published_at"]).replace("Z", "+00:00"))
-        except ValueError:
-            logger.warning("Atlas %s has an unreadable published_at: %r", slug, site["published_at"])
+    # Both go through static(), so in production they carry content hashes and a new publish is never
+    # read from a cache. The atlas files site.json names carry their own hashes (scripts/atlas.py).
+    viewer = static(f"{prefix}/{viewer_dir}/index.html")
+    site_query = f"site={quote(static(f'{prefix}/{slug}/site.json'), safe='/')}"
     return PublishedAtlas(
         slug=slug,
-        url=static(f"{prefix}/{slug}/index.html"),
+        url=f"{viewer}?{site_query}",
+        embed_url=f"{viewer}?embed=1&{site_query}",
         poster_url=static(poster) if poster else "",
         title=str(site.get("title") or slug),
-        published_at=published_at,
+        published_at=_when(site, "published_at", slug),
+        mapped_at=_when(site, "generated_at", slug),
+        revision=_revision(site),
     )
 #endregion
