@@ -184,13 +184,18 @@ class Command(BaseCommand):
         parser.add_argument(
             "--examples", type=int, default=5, help="Redacted misses to print per kind."
         )
+        parser.add_argument(
+            "--exclude", type=Path, action="append", default=[],
+            help="Results file whose comments must not be sampled (a held-out set); repeatable.",
+        )
 
     def handle(self, *args: Any, **options: Any) -> None:
         """Sample, moderate whatever is not in the results file yet, then report."""
         if not options["csv"].exists():
             raise CommandError(f"{options['csv']} not found")
+        excluded = {result["id"] for path in options["exclude"] for result in load_results(path)}
         rows = balanced_sample(
-            read_rows(options["csv"]),
+            [row for row in read_rows(options["csv"]) if row.id not in excluded],
             options["sample"],
             options["clean_share"],
             options["seed"],

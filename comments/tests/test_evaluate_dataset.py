@@ -103,3 +103,18 @@ class EvaluateDatasetTests(SimpleTestCase):
         self.assertIn("False-publish rate (abusive comments published): 0.0%", text)
         self.assertIn("False-reject rate (clean comments rejected):      100.0%", text)
         self.assertIn("Clean comments rejected", text)
+
+
+class HeldOutTests(SimpleTestCase):
+    def test_exclude_keeps_a_held_out_sample_disjoint(self) -> None:
+        directory = Path(tempfile.mkdtemp())
+        dataset = directory / "train.csv"
+        write_dataset(dataset, per_bucket=20)
+        first, second = directory / "first.jsonl", directory / "second.jsonl"
+        with mock.patch("comments.management.commands.evaluate_dataset.build_backends", return_value=[FixedBackend()]):
+            call_command("evaluate_dataset", str(dataset), "--sample", "12", "--out", str(first), stdout=io.StringIO())
+            call_command("evaluate_dataset", str(dataset), "--sample", "12", "--out", str(second),
+                         "--exclude", str(first), stdout=io.StringIO())
+        ids = lambda path: {json.loads(line)["id"] for line in path.open(encoding="utf-8")}  # noqa: E731
+        self.assertEqual(len(ids(second)), 12)
+        self.assertFalse(ids(first) & ids(second))
