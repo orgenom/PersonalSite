@@ -50,7 +50,7 @@
                 <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
             </div>
             <p class="dock__note" role="status" data-dock-status>
-                {% if state == "sent" %}Thanks. It shows up once approved.{% elif state == "slow" %}Too many messages for now. Try again later.{% elif state == "invalid" %}That message couldn't be sent. Check it and try again.{% else %}Shows up once approved. Questions get a reply.{% endif %}
+                {% if state == "posted" %}Posted.{% elif state == "sent" %}Thanks. It shows up once approved.{% elif state == "slow" %}Too many messages for now. Try again later.{% elif state == "invalid" %}That message couldn't be sent. Check it and try again.{% elif auto_approve %}Checked automatically before it shows up. Questions get a reply.{% else %}Shows up once approved. Questions get a reply.{% endif %}
             </p>
         </form>
     </div>

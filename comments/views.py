@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+
 from django.conf import settings
 from django.http import Http404, HttpRequest, HttpResponse, HttpResponseRedirect, JsonResponse
 from django.urls import reverse
@@ -11,6 +13,8 @@ from . import ratelimit
 from .forms import CommentForm
 from .models import Comment, Status
 from .services import approved_comments, find_target, submit_comment
+
+logger = logging.getLogger(__name__)
 
 #region Helpers
 DETAIL_URL_NAMES = {"posts": "core:post-detail", "projects": "core:project-detail"}
@@ -57,6 +61,7 @@ def comments(request: HttpRequest, target_type: str, slug: str) -> HttpResponse:
 
     limit, window = settings.COMMENT_RATE_LIMIT
     if not ratelimit.allow(request, "comments", limit, window):
+        logger.info("comment on %s/%s: DROPPED [rate limit, %d per %ds]", target_type, slug, limit, window)
         if _wants_json(request):
             return JsonResponse({"message": "Too many messages for now. Try again later."}, status=429)
         return _back_to_page(target_type, slug, "slow")
@@ -68,6 +73,7 @@ def comments(request: HttpRequest, target_type: str, slug: str) -> HttpResponse:
         return _back_to_page(target_type, slug, "invalid")
 
     if form.is_bot:
+        logger.info("comment on %s/%s: DROPPED [honeypot filled]", target_type, slug)
         comment_status = Status.PENDING  # Look like success; store nothing.
     else:
         comment_status = submit_comment(
@@ -77,5 +83,5 @@ def comments(request: HttpRequest, target_type: str, slug: str) -> HttpResponse:
     message = "Posted." if comment_status == Status.APPROVED else "Thanks. It shows up once approved."
     if _wants_json(request):
         return JsonResponse({"message": message, "published": comment_status == Status.APPROVED}, status=201)
-    return _back_to_page(target_type, slug, "sent")
+    return _back_to_page(target_type, slug, "posted" if comment_status == Status.APPROVED else "sent")
 #endregion

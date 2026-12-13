@@ -2,16 +2,20 @@
 
 from __future__ import annotations
 
+import io
 from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
+from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from comments.models import Comment, Kind, Status
-from comments.moderation import ModerationResult, Moderator, Verdict
+from comments.moderation import ModerationError, ModerationResult, Moderator, Verdict
+from comments.moderation.backends.duplicates import DuplicateBackend
 from comments.moderation.backends.heuristics import HeuristicBackend
+from comments.services import recheck, was_unchecked
 from core.tests.content_helpers import TemporaryContent
 
 from .test_moderation import FixedBackend
@@ -46,6 +50,7 @@ class CommentTestCase(TestCase):
 
 #region Submitting
 class SubmitTests(CommentTestCase):
+    @override_settings(COMMENT_MODERATION={"BACKENDS": [], "AUTO_APPROVE": False})
     def test_json_submit_is_held_for_approval(self) -> None:
         response = self.client.post(self.url(), {"body": "How does it work?", "name": "Ada"}, **JSON)
         self.assertEqual(response.status_code, 201)
@@ -59,6 +64,27 @@ class SubmitTests(CommentTestCase):
         response = self.client.post(self.url("projects", "demo"), {"body": "Great project"}, **JSON)
         self.assertTrue(response.json()["published"])
         self.assertEqual(Comment.objects.get().status, Status.APPROVED)
+
+    @override_settings(COMMENT_MODERATION={"BACKENDS": [], "AUTO_APPROVE": True})
+    def test_held_comment_waits_even_with_auto_approve(self) -> None:
+        holding = Moderator([FixedBackend(ModerationResult(Verdict.HOLD, ("doubt",)))])
+        with mock.patch("comments.services.get_moderator", return_value=holding):
+            response = self.client.post(self.url(), {"body": "Hmm"}, **JSON)
+        self.assertFalse(response.json()["published"])
+        self.assertEqual(Comment.objects.get().status, Status.PENDING)
+
+    def test_duplicate_text_is_rejected(self) -> None:
+        duplicates = Moderator([DuplicateBackend()])
+        body = "Check out my amazing course on building portfolios"
+        with mock.patch("comments.services.get_moderator", return_value=duplicates):
+            self.client.post(self.url(), {"body": body}, **JSON)
+            self.client.post(self.url("projects", "demo"), {"body": "  CHECK out my amazing course on building portfolios "}, **JSON)
+            self.client.post(self.url(), {"body": "thanks!"}, **JSON)
+            self.client.post(self.url(), {"body": "thanks!"}, **JSON)
+        statuses = list(Comment.objects.order_by("pk").values_list("status", flat=True))
+        self.assertEqual(statuses[1], Status.REJECTED)
+        self.assertNotEqual(statuses[0], Status.REJECTED)
+        self.assertNotIn(Status.REJECTED, statuses[2:])  # Short comments are never duplicates.
 
     def test_rejected_comment_is_kept_hidden(self) -> None:
         rejecting = Moderator([FixedBackend(ModerationResult(Verdict.REJECT, ("abuse",)))])
@@ -84,9 +110,20 @@ class SubmitTests(CommentTestCase):
         codes = [self.client.post(self.url(), {"body": f"Note {n}"}, **JSON).status_code for n in range(3)]
         self.assertEqual(codes, [201, 201, 429])
 
+    @override_settings(COMMENT_MODERATION={"BACKENDS": [], "AUTO_APPROVE": False})
     def test_form_post_without_javascript_redirects_back(self) -> None:
         response = self.client.post(self.url(), {"body": "Plain post"})
         self.assertRedirects(response, "/posts/hello/?comment=sent#comments", fetch_redirect_response=False)
+
+    @override_settings(COMMENT_MODERATION={"BACKENDS": [], "AUTO_APPROVE": True})
+    def test_published_form_post_says_posted(self) -> None:
+        response = self.client.post(self.url(), {"body": "Plain post"})
+        self.assertRedirects(response, "/posts/hello/?comment=posted#comments", fetch_redirect_response=False)
+
+    def test_dropped_submissions_are_logged(self) -> None:
+        with self.assertLogs("comments.views", "INFO") as logs:
+            self.client.post(self.url(), {"body": "Hi there", "website": "http://bot"}, **JSON)
+        self.assertIn("honeypot", logs.output[0])
 
     def test_unknown_page_or_type_is_404(self) -> None:
         self.assertEqual(self.client.post(self.url("posts", "missing"), {"body": "Hi"}).status_code, 404)
@@ -95,6 +132,54 @@ class SubmitTests(CommentTestCase):
     def test_csrf_is_enforced(self) -> None:
         client = self.client_class(enforce_csrf_checks=True)
         self.assertEqual(client.post(self.url(), {"body": "Hi there"}).status_code, 403)
+#endregion
+
+
+#region Re-checking
+@override_settings(COMMENT_MODERATION={"BACKENDS": [], "AUTO_APPROVE": True})
+class RecheckTests(CommentTestCase):
+    def submit(self, moderator: Moderator, body: str) -> Comment:
+        with mock.patch("comments.services.get_moderator", return_value=moderator), self.assertLogs("comments", "INFO"):
+            self.client.post(self.url(), {"body": body}, **JSON)
+        return Comment.objects.get(body=body)
+
+    def test_outage_holds_then_recheck_publishes(self) -> None:
+        down = Moderator([FixedBackend(error=ModerationError("HTTP 429"))])
+        failed = self.submit(down, "How does the map work?")
+        doubtful = self.submit(Moderator([FixedBackend(ModerationResult(Verdict.HOLD, ("is_off_topic",)))]), "Pizza?")
+        self.assertEqual((failed.status, doubtful.status), (Status.PENDING, Status.PENDING))
+        self.assertTrue(was_unchecked(failed))
+        self.assertFalse(was_unchecked(doubtful))
+
+        out = io.StringIO()
+        with mock.patch("comments.services.get_moderator", return_value=Moderator([FixedBackend()])), \
+                self.assertLogs("comments", "INFO"):
+            call_command("recheck_comments", stdout=out)
+        self.assertIn("Re-checked 1 comment(s): 1 published", out.getvalue())
+        failed.refresh_from_db()
+        doubtful.refresh_from_db()
+        self.assertEqual((failed.status, doubtful.status), (Status.APPROVED, Status.PENDING))
+        self.assertEqual(failed.moderation_reasons, [])
+
+    def test_recheck_skips_the_duplicate_check(self) -> None:
+        comment = self.add(status=Status.PENDING, body="A long enough comment to count as a duplicate")
+        moderator = Moderator([DuplicateBackend()])
+        with mock.patch("comments.services.get_moderator", return_value=moderator), self.assertLogs("comments", "INFO"):
+            self.assertEqual(recheck(comment).status, Status.APPROVED)
+
+    def test_admin_check_again_action(self) -> None:
+        user = get_user_model().objects.create_superuser("chris", password="pw-for-tests")
+        self.client.force_login(user)
+        pending = self.add(status=Status.PENDING, body="Waiting")
+        approved = self.add(body="Already up")
+        with mock.patch("comments.services.get_moderator",
+                        return_value=Moderator([FixedBackend(ModerationResult(Verdict.REJECT, ("spam",)))])), \
+                self.assertLogs("comments", "INFO"):
+            self.client.post(reverse("admin:comments_comment_changelist"),
+                             {"action": "check_again", "_selected_action": [pending.pk, approved.pk]})
+        pending.refresh_from_db()
+        approved.refresh_from_db()
+        self.assertEqual((pending.status, approved.status), (Status.REJECTED, Status.APPROVED))
 #endregion
 
 
