@@ -186,3 +186,6 @@ pyrightconfig.json
 
 # Recent Log, generated from git at deploy time by scripts/changelog.py
 core/data/changelog.json
+
+# Comments database (SQLite) and other runtime data
+/data/

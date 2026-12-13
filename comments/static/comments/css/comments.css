@@ -1,0 +1,238 @@
+/* Comment dock: a pill pinned bottom-right above the status bar that opens a sheet of comments. */
+
+/* #region Pill */
+.dock {
+    position: fixed;
+    right: var(--gutter);
+    bottom: calc(var(--status-height) + 16px);
+    z-index: 6;
+    font-family: var(--font-mono);
+    font-size: 13px;
+}
+
+.dock__pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    padding: 0 8px 0 14px;
+    list-style: none;
+    background: #0d0e14;
+    border: 1px solid var(--rule-strong);
+    color: var(--fg);
+    cursor: pointer;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.dock__pill::-webkit-details-marker {
+    display: none;
+}
+
+.dock__pill:hover,
+.dock[open] .dock__pill {
+    border-color: var(--accent);
+}
+
+.dock__icon {
+    width: 16px;
+    height: 16px;
+    color: var(--accent);
+    flex: none;
+}
+
+.dock__cta {
+    color: var(--muted);
+}
+
+.dock__key {
+    min-width: 22px;
+    padding: 2px 6px;
+    border: 1px solid var(--rule-strong);
+    color: var(--muted);
+    font: inherit;
+    font-size: 11px;
+    text-align: center;
+}
+/* #endregion */
+
+/* #region Sheet */
+.dock__sheet {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 10px);
+    width: min(380px, calc(100vw - 2 * var(--gutter)));
+    max-height: min(70vh, 560px);
+    display: flex;
+    flex-direction: column;
+    /* Opaque: page text behind the sheet would otherwise show through. */
+    background: #0d0e14;
+    border: 1px solid var(--rule-strong);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+.dock__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--rule);
+    color: var(--muted);
+}
+
+.dock__close {
+    padding: 2px 8px;
+    background: transparent;
+    border: 1px solid var(--rule-strong);
+    color: var(--muted);
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.dock__close:hover {
+    color: var(--fg);
+    border-color: var(--accent);
+}
+
+.dock__list {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-y: auto;
+}
+
+.dock__item {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--rule);
+}
+
+.dock__item--empty {
+    color: var(--muted);
+    font-family: var(--font-sans);
+    font-size: 14px;
+}
+
+.dock__meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+}
+
+.dock__name {
+    color: var(--fg);
+}
+
+.dock__kind {
+    margin-left: auto;
+}
+
+.dock__body {
+    margin: 6px 0 0;
+    color: var(--prose);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.dock__reply {
+    margin-top: 10px;
+    padding-left: 12px;
+    border-left: 2px solid var(--accent);
+}
+
+.dock__author {
+    color: var(--accent);
+}
+/* #endregion */
+
+/* #region Form */
+.dock__form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 14px 14px;
+}
+
+.dock__row {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+.dock__label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.dock__label--grow {
+    flex: 1;
+}
+
+.dock__form textarea,
+.dock__form input[type="text"] {
+    width: 100%;
+    padding: 8px 10px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--rule-strong);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    resize: vertical;
+}
+
+.dock__form textarea:focus,
+.dock__form input[type="text"]:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+.dock__send {
+    min-height: 38px;
+    font-size: 13px;
+}
+
+.dock__send[disabled] {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+.dock__note {
+    margin: 0;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.dock__note[data-tone="error"] {
+    color: var(--accent);
+}
+/* #endregion */
+
+/* #region Small screens */
+@media (max-width: 640px) {
+    .dock {
+        right: 12px;
+        bottom: calc(var(--status-height) + 12px);
+    }
+
+    .dock__cta {
+        display: none;
+    }
+
+    .dock__sheet {
+        width: calc(100vw - 24px);
+    }
+}
+/* #endregion */
+
+.post-entry__replies {
+    display: block;
+    margin-top: 4px;
+}

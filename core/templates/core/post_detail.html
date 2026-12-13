@@ -1,7 +1,10 @@
 {% extends "base.html" %}
+{% load static comment_tags %}
 
 {% block title %}{{ entry.title }} | {{ site_name }}{% endblock %}
 {% block description %}{{ entry.summary|default:site_tagline }}{% endblock %}
+
+{% block extra_head %}<link rel="stylesheet" href="{% static 'comments/css/comments.css' %}">{% endblock %}
 
 {% block content %}
 <!-- #region Post -->
@@ -21,6 +24,10 @@
 <!-- #endregion -->
 {% endblock %}
 
+{% block overlays %}{% comment_dock "posts" entry %}{% endblock %}
+
 {% block status_label %}post{% endblock %}
 {% block status_path %}~/posts/{{ entry.slug }}{% endblock %}
-{% block status_hints %}esc back{% if older %} · n next post{% endif %}{% if newer %} · p previous{% endif %}{% endblock %}
+{% block status_hints %}esc back · c comments{% if older %} · n next post{% endif %}{% if newer %} · p previous{% endif %}{% endblock %}
+
+{% block extra_scripts %}<script src="{% static 'comments/js/comments.js' %}" defer></script>{% endblock %}

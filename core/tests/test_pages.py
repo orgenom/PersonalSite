@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from django.test import SimpleTestCase
+from django.test import TestCase
 from django.urls import reverse
 
 from .content_helpers import TemporaryContent
 
 
-class ProjectPageTests(SimpleTestCase):
+class ProjectPageTests(TestCase):
     #region Projects
     def write_projects(self, content: TemporaryContent) -> None:
         content.write(
@@ -58,7 +58,7 @@ class ProjectPageTests(SimpleTestCase):
     #endregion
 
 
-class PostPageTests(SimpleTestCase):
+class PostPageTests(TestCase):
     #region Posts
     def write_posts(self, content: TemporaryContent) -> None:
         content.write("posts", "2026-01-01-first.md", 'title = "First"\ndate = 2026-01-01\ntags = ["django"]')

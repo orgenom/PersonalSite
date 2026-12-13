@@ -1,0 +1,57 @@
+{# Floating comment dock: a pill pinned bottom-right that opens a sheet. A <details> element, so it opens without JavaScript too. #}
+<details class="dock" id="comments" data-dock{% if open %} open{% endif %}>
+    <summary class="dock__pill" data-hotkey="c">
+        <svg class="dock__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
+        <span>{% if comments %}{{ comment_total }} comment{{ comment_total|pluralize }}{% if question_total %} · {{ question_total }} question{{ question_total|pluralize }}{% endif %}{% else %}no comments yet{% endif %}</span>
+        <span class="dock__cta">ask or comment</span>
+        <kbd class="dock__key">c</kbd>
+    </summary>
+
+    <div class="dock__sheet" role="region" aria-label="Comments and questions">
+        <div class="dock__head">
+            <span><span class="prompt__sigil">$</span> tail comments/{{ slug }}</span>
+            <button class="dock__close" type="button" data-dock-close aria-label="Close comments">esc</button>
+        </div>
+
+        <ol class="dock__list">
+            {% for comment in comments %}
+            <li class="dock__item">
+                <span class="dock__meta">
+                    <span class="dock__name">{{ comment.display_name }}</span>
+                    <time class="muted" datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|date:"M d" }}</time>
+                    <span class="badge{% if comment.kind != 'question' %} badge--quiet{% endif %} dock__kind">{{ comment.kind }}</span>
+                </span>
+                <p class="dock__body">{{ comment.body|linebreaksbr }}</p>
+                {% if comment.author_reply %}
+                <div class="dock__reply">
+                    <span class="dock__meta"><span class="dock__author">christian</span> <span class="muted">author{% if comment.replied_at %} · {{ comment.replied_at|date:"M d" }}{% endif %}</span></span>
+                    <p class="dock__body">{{ comment.author_reply|linebreaksbr }}</p>
+                </div>
+                {% endif %}
+            </li>
+            {% empty %}
+            <li class="dock__item dock__item--empty">Be the first to ask a question or leave a comment.</li>
+            {% endfor %}
+        </ol>
+
+        <form class="dock__form" method="post" action="{{ action }}" data-dock-form>
+            {% csrf_token %}
+            <label class="dock__label">Your message
+                <textarea name="body" rows="2" maxlength="2000" required placeholder="Ask a question or leave a comment"></textarea>
+            </label>
+            <div class="dock__row">
+                <label class="dock__label dock__label--grow">Name (optional)
+                    <input type="text" name="name" maxlength="80" autocomplete="name">
+                </label>
+                <button class="button cut dock__send" type="submit">send ⏎</button>
+            </div>
+            {# Honeypot: hidden from people, filled in by bots. #}
+            <div class="visually-hidden" aria-hidden="true">
+                <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+            </div>
+            <p class="dock__note" role="status" data-dock-status>
+                {% if state == "sent" %}Thanks. It shows up once approved.{% elif state == "slow" %}Too many messages for now. Try again later.{% elif state == "invalid" %}That message couldn't be sent. Check it and try again.{% else %}Shows up once approved. Questions get a reply.{% endif %}
+            </p>
+        </form>
+    </div>
+</details>

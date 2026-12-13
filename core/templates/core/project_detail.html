@@ -1,7 +1,10 @@
 {% extends "base.html" %}
+{% load static comment_tags %}
 
 {% block title %}{{ entry.title }} | {{ site_name }}{% endblock %}
 {% block description %}{{ entry.summary|default:site_tagline }}{% endblock %}
+
+{% block extra_head %}<link rel="stylesheet" href="{% static 'comments/css/comments.css' %}">{% endblock %}
 
 {% block content %}
 <div class="{% if atlas %}split split--project{% else %}single{% endif %}">
@@ -32,8 +35,13 @@
 </div>
 {% endblock %}
 
+{% block overlays %}{% comment_dock "projects" entry %}{% endblock %}
+
 {% block status_label %}project{% endblock %}
 {% block status_path %}~/projects/{{ entry.slug }}{% endblock %}
-{% block status_hints %}esc back{% if atlas %} · a atlas{% endif %}{% endblock %}
+{% block status_hints %}esc back · c comments{% if atlas %} · a atlas{% endif %}{% endblock %}
 
-{% block extra_scripts %}{% if atlas %}{% load static %}<script src="{% static 'core/js/atlas.js' %}" defer></script>{% endif %}{% endblock %}
+{% block extra_scripts %}
+{% if atlas %}<script src="{% static 'core/js/atlas.js' %}" defer></script>{% endif %}
+<script src="{% static 'comments/js/comments.js' %}" defer></script>
+{% endblock %}

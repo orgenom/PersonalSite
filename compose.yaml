@@ -18,5 +18,13 @@ services:
       DJANGO_DEBUG: "0"
       DJANGO_ALLOWED_HOSTS: "christianmonegro.com,www.christianmonegro.com,localhost,127.0.0.1"
       GUNICORN_CMD_ARGS: "--workers 3 --access-logfile -"
+      # SQLite (comments, admin users) lives on the site-data volume so it survives rebuilds.
+      DJANGO_DATA_DIR: "/app/data"
+      DJANGO_CSRF_TRUSTED_ORIGINS: "https://christianmonegro.com,https://www.christianmonegro.com"
+    volumes:
+      - site-data:/app/data
     ports:
       - "127.0.0.1:9000:9000"
+
+volumes:
+  site-data:
