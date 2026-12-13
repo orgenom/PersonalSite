@@ -23,6 +23,9 @@ class HomePageTests(SimpleTestCase):
         self.assertContains(response, f'href="{reverse("core:about")}"')
         self.assertContains(response, f'href="{reverse("core:resume-pdf")}"')
         self.assertContains(response, '<span class="status-bar__label">home</span>', html=True)
+        self.assertContains(response, 'data-hotkey="h" aria-current="page">home</a>')
+        about = self.client.get(reverse("core:about"))
+        self.assertContains(about, 'href="/" data-hotkey="h">home</a>')
 
     def test_about_page_shows_existing_introduction(self) -> None:
         """About keeps the introduction and photo, and marks itself current in the nav."""
