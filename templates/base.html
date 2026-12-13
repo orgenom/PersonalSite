@@ -25,6 +25,7 @@
             <a class="logo" href="{% url 'core:home' %}" aria-label="Christian Monegro, home">CM</a>
             <nav class="site-nav" aria-label="Main">
                 <div class="site-nav__links" id="site-nav-links">
+                    <a class="site-nav__link" href="{% url 'core:home' %}" data-hotkey="h"{% if url_name == "home" %} aria-current="page"{% endif %}>home</a>
                     <a class="site-nav__link" href="{% url 'core:project-list' %}"{% if url_name == "project-list" or url_name == "project-detail" %} aria-current="page"{% endif %}>projects</a>
                     <a class="site-nav__link" href="{% url 'core:post-list' %}"{% if url_name == "post-list" or url_name == "post-detail" %} aria-current="page"{% endif %}>posts</a>
                     <a class="site-nav__link" href="{% url 'core:about' %}"{% if url_name == "about" %} aria-current="page"{% endif %}>about</a>
