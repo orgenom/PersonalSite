@@ -1,0 +1,4890 @@
+{
+  "$schema": "https://codeatlas.dev/schema/atlas/v0.2/atlas.schema.json",
+  "atlas_version": "0.2.0",
+  "meta": {
+    "title": "PersonalSite",
+    "generated_at": "2026-12-13T17:29:07Z",
+    "generator": {
+      "name": "codeatlas-skill",
+      "version": "0.2.0",
+      "profile": "claude"
+    }
+  },
+  "extensions": [
+    {
+      "pack": "core",
+      "version": "0.1"
+    }
+  ],
+  "sources": [
+    {
+      "id": "personalsite",
+      "kind": "git",
+      "name": "PersonalSite",
+      "url": "https://github.com/orgenom/PersonalSite",
+      "revision": "dfa5e98",
+      "url_template": "{url}/blob/{revision}/{path}#L{start}-L{end}",
+      "ignore": [
+        "static/atlases/**",
+        "content/**",
+        "*.md",
+        "LICENSE",
+        ".vscode/**",
+        ".gitignore",
+        ".dockerignore",
+        "core/static/core/svg/**",
+        "core/static/core/images/**",
+        "core/static/core/uml/**"
+      ],
+      "depth": "package",
+      "commands": [
+        {
+          "does": "setup",
+          "cmd": "python -m venv .venv && pip install -r requirements.txt && python manage.py migrate"
+        },
+        {
+          "does": "run",
+          "cmd": "python manage.py runserver"
+        },
+        {
+          "does": "test",
+          "cmd": "python manage.py test"
+        },
+        {
+          "does": "deploy",
+          "cmd": "python scripts/remote.py",
+          "note": "Deploys the current branch over SSH and rebuilds the Docker container."
+        }
+      ],
+      "needs": [
+        "python>=3.12",
+        "docker"
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "personalsite",
+      "kind": "repository",
+      "name": "PersonalSite",
+      "tech": [
+        "python",
+        "django"
+      ],
+      "summary": "Christian Monegro's personal site: a Django app that serves projects and posts written in Markdown, with moderated comments.",
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "manage.py"
+        },
+        {
+          "source": "personalsite",
+          "path": "requirements.txt"
+        },
+        {
+          "source": "personalsite",
+          "path": ".env.example"
+        },
+        {
+          "source": "personalsite",
+          "path": "static/.gitkeep"
+        }
+      ],
+      "layout": {
+        "importance": 1
+      },
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "One small Django project rather than a static site generator, so posts and projects can take moderated comments.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "comments/models.py",
+              "lines": [
+                26,
+                31
+              ],
+              "x-quote": "class Comment(models.Model):"
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Agents keep changes minimal, use type hints and docstrings, mark code sections with #region comments and run python manage.py test.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "AGENTS.md",
+              "lines": [
+                5,
+                11
+              ],
+              "x-quote": "Run python manage.py test before finishing a task"
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "No README or other documentation is created or updated without asking first.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "AGENTS.md",
+              "lines": [
+                12,
+                15
+              ],
+              "x-quote": "Do not create or update README."
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Deploys go through scripts/remote.py from the current branch; there is no CI deploy.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "CLAUDE.md",
+              "lines": [
+                8,
+                8
+              ],
+              "x-quote": "Deploy with `python scripts/remote.py`"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 44
+      },
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/visitor",
+      "kind": "actor",
+      "name": "Visitor",
+      "parent": "personalsite",
+      "summary": "Someone reading the site in a browser, who may leave a comment on a post or project.",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Visitors never sign in: comments carry only an optional name, and no email or IP address is stored.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "comments/models.py",
+              "lines": [
+                30,
+                31
+              ],
+              "x-quote": "foreign key, because posts and projects are Markdown files"
+            }
+          ]
+        }
+      ],
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/owner",
+      "kind": "actor",
+      "name": "Site owner",
+      "parent": "personalsite",
+      "summary": "The author: writes the Markdown content, reviews held comments in the admin, deploys and refreshes atlases.",
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "The owner writes content as Markdown files in the repository, so publishing a post is a commit and a deploy.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "core/content/__init__.py",
+              "lines": [
+                1,
+                1
+              ],
+              "x-quote": "\"\"\"Posts and projects stored as Markdown files with TOML front matter."
+            }
+          ]
+        }
+      ],
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/web",
+      "kind": "interface",
+      "name": "Website (HTTP)",
+      "parent": "personalsite",
+      "summary": "The public pages and the comments endpoint, routed by the project URLconf and served by gunicorn behind a Cloudflare tunnel.",
+      "tech": [
+        "http"
+      ],
+      "layout": {
+        "importance": 1
+      },
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "personal_site/urls.py",
+          "lines": [
+            7,
+            11
+          ],
+          "x-quote": "urlpatterns = ["
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Bound to 127.0.0.1:9000 only, because Docker-published ports bypass ufw; cloudflared carries public traffic in.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "compose.yaml",
+              "lines": [
+                5,
+                6
+              ],
+              "x-quote": "Published on localhost only"
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "The site stays on port 9000 in Docker.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "AGENTS.md",
+              "lines": [
+                3,
+                3
+              ],
+              "x-quote": "keep Docker port 9000."
+            }
+          ]
+        }
+      ],
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/admin",
+      "kind": "interface",
+      "name": "Admin site",
+      "parent": "personalsite",
+      "summary": "Django admin at a configurable path, where held and rejected comments are reviewed.",
+      "tech": [
+        "django"
+      ],
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "personal_site/settings.py",
+          "lines": [
+            94,
+            94
+          ],
+          "x-quote": "ADMIN_PATH = os.environ.get("
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "The admin path comes from DJANGO_ADMIN_PATH so production need not expose it at the usual /admin/.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "personal_site/settings.py",
+              "lines": [
+                94,
+                94
+              ],
+              "x-quote": "ADMIN_PATH = os.environ.get("
+            }
+          ]
+        }
+      ],
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/config",
+      "kind": "package",
+      "name": "personal_site",
+      "parent": "personalsite",
+      "summary": "Django project package: settings read from the environment, the root URLconf, and the WSGI/ASGI entry modules.",
+      "tech": [
+        "python",
+        "django"
+      ],
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "personal_site"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Every deployment difference is an environment variable read here, so one image runs locally and in production.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "personal_site/settings.py",
+              "lines": [
+                24,
+                24
+              ],
+              "x-quote": "DEBUG = os.environ.get(\"DJANGO_DEBUG\", \"1\") == \"1\""
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "With DEBUG off the site refuses to start without a real DJANGO_SECRET_KEY.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "personal_site/settings.py",
+              "lines": [
+                26,
+                26
+              ],
+              "x-quote": "if not DEBUG and SECRET_KEY in (\"\", INSECURE_SECRET_KEY):"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 187
+      },
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/core",
+      "kind": "package",
+      "name": "core",
+      "parent": "personalsite",
+      "summary": "The site app: page views, the Markdown content store, the Recent Log, atlas lookup and every page template.",
+      "tech": [
+        "python",
+        "django"
+      ],
+      "layout": {
+        "importance": 1
+      },
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "core/__init__.py"
+        },
+        {
+          "source": "personalsite",
+          "path": "core/apps.py"
+        },
+        {
+          "source": "personalsite",
+          "path": "core/admin.py"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Holds everything that is not comments: pages, content, the log and atlases, so the comments app can stay pluggable."
+        }
+      ],
+      "metrics": {
+        "loc": 6
+      },
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/comments",
+      "kind": "package",
+      "name": "comments",
+      "parent": "personalsite",
+      "summary": "Comments and questions on posts and projects, moderated before they appear.",
+      "tech": [
+        "python",
+        "django"
+      ],
+      "layout": {
+        "importance": 0.8
+      },
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "comments/__init__.py"
+        },
+        {
+          "source": "personalsite",
+          "path": "comments/apps.py"
+        },
+        {
+          "source": "personalsite",
+          "path": "comments/admin.py"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "A separate app so moderation, storage and the dock can be read and tested apart from the pages they sit on.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "personal_site/settings.py",
+              "lines": [
+                32,
+                32
+              ],
+              "x-quote": "INSTALLED_APPS = ["
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 57
+      },
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/scripts",
+      "kind": "package",
+      "name": "scripts",
+      "parent": "personalsite",
+      "summary": "Developer scripts run outside the site: deploy, Recent Log, atlas publishing and the name banner.",
+      "tech": [
+        "python"
+      ],
+      "tags": [
+        "tooling"
+      ],
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "scripts"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Tasks that need git, SSH or other tools the container lacks run from the owner's machine or the host instead of the site."
+        }
+      ],
+      "metrics": {
+        "loc": 700
+      },
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/deploy",
+      "kind": "package",
+      "name": "container",
+      "parent": "personalsite",
+      "summary": "Dockerfile and compose file: one gunicorn container on localhost:9000 with SQLite on a named volume.",
+      "tech": [
+        "docker",
+        "compose"
+      ],
+      "tags": [
+        "tooling"
+      ],
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "Dockerfile"
+        },
+        {
+          "source": "personalsite",
+          "path": "compose.yaml"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "One container with SQLite on a named volume keeps the site to a single service on one host.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "compose.yaml",
+              "lines": [
+                21,
+                21
+              ],
+              "x-quote": "# SQLite (comments, admin users) lives on the site-data volume so it survives rebuilds."
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Changes to the Docker files mean running collectstatic and updating the README.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "AGENTS.md",
+              "lines": [
+                7,
+                7
+              ],
+              "x-quote": "If touching Docker, run collectstatic and update README."
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 49
+      },
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/data",
+      "kind": "cluster",
+      "name": "Files and data",
+      "parent": "personalsite",
+      "summary": "What the site reads and writes outside its code: the database, the Markdown content, the Recent Log and published atlases.",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Kept apart from the code so the reader sees what survives a rebuild (the volume) and what ships in the image."
+        }
+      ],
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/outside",
+      "kind": "cluster",
+      "name": "Outside services",
+      "parent": "personalsite",
+      "summary": "Services and tools outside the repository that the site or its scripts talk to.",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Grouped so the map shows every way the site or its scripts leave the repository."
+        }
+      ],
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/core/pages",
+      "kind": "module",
+      "name": "views and urls",
+      "parent": "personalsite/core",
+      "summary": "Home, about, project and post list/detail pages, the Recent Log page and a placeholder resume PDF.",
+      "tech": [
+        "python",
+        "django"
+      ],
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "core/views.py"
+        },
+        {
+          "source": "personalsite",
+          "path": "core/urls.py"
+        },
+        {
+          "source": "personalsite",
+          "path": "core/context_processors.py"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Projects and posts share ContentListView and ContentDetailView; subclasses only name the content type and template.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "core/views.py",
+              "lines": [
+                45,
+                52
+              ],
+              "x-quote": "class ContentListView(TemplateView):"
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "resume.pdf is a generated placeholder page, not a real resume yet.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "core/views.py",
+              "lines": [
+                121,
+                121
+              ],
+              "x-quote": "def _build_resume_pdf() -> bytes:"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 183
+      },
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/core/content",
+      "kind": "package",
+      "name": "content",
+      "parent": "personalsite/core",
+      "summary": "Loads Markdown files with TOML front matter into typed Project and Post entries, cached once per process.",
+      "tech": [
+        "python",
+        "markdown"
+      ],
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "core/content"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Content lives in Markdown with TOML front matter so a post is a file in git, not a database row.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "core/content/__init__.py",
+              "lines": [
+                1,
+                1
+              ],
+              "x-quote": "\"\"\"Posts and projects stored as Markdown files with TOML front matter."
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "A new kind of content is a subclass of Entry registered with register(ContentType(...)).",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "core/content/__init__.py",
+              "lines": [
+                13,
+                13
+              ],
+              "x-quote": "Add a new kind of content by subclassing"
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Two files may not share a slug; the store raises ContentError and the page fails to load.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "core/content/store.py",
+              "lines": [
+                82,
+                83
+              ],
+              "x-quote": "if entry.slug in seen:"
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "In production the store is built once per process, so content changes need a restart (a deploy) to show.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "core/content/store.py",
+              "lines": [
+                129,
+                130
+              ],
+              "x-quote": "The store is built once per process"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 456
+      },
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/core/atlas",
+      "kind": "module",
+      "name": "atlas.py",
+      "parent": "personalsite/core",
+      "summary": "Finds a published Code Atlas for a project slug and builds the viewer, embed and poster URLs.",
+      "tech": [
+        "python",
+        "django"
+      ],
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "core/atlas.py"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Atlas URLs go through static() so each publish gets new hashed URLs and browsers never mix old and new files.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "core/atlas.py",
+              "lines": [
+                104,
+                104
+              ],
+              "x-quote": "# Both go through static(), so in production they carry content hashes"
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "An atlas only shows when both its site.json and the shared viewer exist under static/atlases.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "core/atlas.py",
+              "lines": [
+                98,
+                98
+              ],
+              "x-quote": "if not site_path or not finders.find(f\"{prefix}/{viewer_dir}/index.html\"):"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 97
+      },
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/core/changelog",
+      "kind": "module",
+      "name": "changelog.py",
+      "parent": "personalsite/core",
+      "summary": "Reads the Recent Log JSON written at deploy time into LogEntry rows for the home and log pages.",
+      "tech": [
+        "python"
+      ],
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "core/changelog.py"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "The log is a JSON file because the container has no git to read history from at run time.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "scripts/remote.py",
+              "lines": [
+                31,
+                31
+              ],
+              "x-quote": "# The container has no git, so the Recent Log is written on the host before the image is built."
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "A missing or unreadable file gives an empty log rather than an error.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "core/changelog.py",
+              "lines": [
+                67,
+                68
+              ],
+              "x-quote": "def recent_log(limit: int | None = None) -> list[LogEntry]:"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 74
+      },
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/core/steam",
+      "kind": "module",
+      "name": "steam.py",
+      "parent": "personalsite/core",
+      "summary": "Client for the Steam Web API that picks recently and most played games for widgets.",
+      "tech": [
+        "python"
+      ],
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "core/steam.py"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Written for game widgets on the About page.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "core/steam.py",
+              "lines": [
+                1,
+                1
+              ],
+              "x-quote": "\"\"\"Steam Web API client and data definitions for the About page game widgets.\"\"\""
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "No view or template calls it today: only its tests do, so the Steam settings have no visible effect."
+        }
+      ],
+      "metrics": {
+        "loc": 248
+      },
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/core/storage",
+      "kind": "module",
+      "name": "storage.py",
+      "parent": "personalsite/core",
+      "summary": "WhiteNoise compressed manifest storage that puts content hashes in static names and falls back to the plain name.",
+      "tech": [
+        "python",
+        "whitenoise"
+      ],
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "core/storage.py"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Hashed static names stop a browser or Cloudflare from serving an old stylesheet against new HTML after a deploy.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "core/storage.py",
+              "lines": [
+                3,
+                5
+              ],
+              "x-quote": "Static URLs used to stay the same across deploys"
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "A file missing from the manifest falls back to its plain name instead of failing, so a typo shows up as a 404, not a build error.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "core/storage.py",
+              "lines": [
+                27,
+                27
+              ],
+              "x-quote": "def stored_name(self, name: str) -> str:"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 32
+      },
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/core/ui",
+      "kind": "package",
+      "name": "templates and static",
+      "parent": "personalsite/core",
+      "summary": "The terminal-style page templates, tech icon tags, stylesheet and the browser scripts for shortcuts and atlas frames.",
+      "tech": [
+        "html",
+        "django-templates",
+        "css",
+        "javascript"
+      ],
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "templates"
+        },
+        {
+          "source": "personalsite",
+          "path": "core/templates"
+        },
+        {
+          "source": "personalsite",
+          "path": "core/templatetags"
+        },
+        {
+          "source": "personalsite",
+          "path": "core/static"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "The pages share one terminal-style base template with the space backdrop and keyboard shortcuts.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "templates/base.html",
+              "lines": [
+                62,
+                62
+              ],
+              "x-quote": "<script src=\"{% static 'core/js/orbit.js' %}\" defer></script>"
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "JavaScript lives in files under core/static, never inline in templates.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "AGENTS.md",
+              "lines": [
+                4,
+                4
+              ],
+              "x-quote": "Prefer external JS in core/static, no inline scripts."
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Shortcuts are declared in markup with data-hotkey and data-row, so a page adds its own without touching orbit.js.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "core/static/core/js/orbit.js",
+              "lines": [
+                4,
+                7
+              ],
+              "x-quote": "Shortcuts are declared in markup"
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "The atlas panel shows when the project was mapped and its status, warning that the code has likely moved on unless live or archived.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "core/templates/core/components/atlas_panel.html",
+              "lines": [
+                22,
+                22
+              ],
+              "x-quote": "<p class=\"atlas__stamp\">"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 1868
+      },
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/core/tests",
+      "kind": "package",
+      "name": "core tests",
+      "parent": "personalsite/core",
+      "summary": "Django test cases for pages, content loading, the Recent Log, atlases, storage, Steam and tech icons.",
+      "tech": [
+        "python",
+        "django"
+      ],
+      "tags": [
+        "tests"
+      ],
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "core/tests"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Django TestCase suites run with python manage.py test, the check agents run before finishing.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "AGENTS.md",
+              "lines": [
+                5,
+                5
+              ],
+              "x-quote": "Run python manage.py test before finishing a task"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 898
+      },
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/comments/endpoint",
+      "kind": "module",
+      "name": "views, urls and form",
+      "parent": "personalsite/comments",
+      "summary": "The comments endpoint: lists approved comments as JSON and takes new ones behind a rate limit and a honeypot form.",
+      "tech": [
+        "python",
+        "django"
+      ],
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "comments/views.py"
+        },
+        {
+          "source": "personalsite",
+          "path": "comments/urls.py"
+        },
+        {
+          "source": "personalsite",
+          "path": "comments/forms.py"
+        },
+        {
+          "source": "personalsite",
+          "path": "comments/ratelimit.py"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "One URL serves both: GET lists approved comments as JSON, POST submits; plain form posts are redirected back.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "comments/views.py",
+              "lines": [
+                49,
+                53
+              ],
+              "x-quote": "def comments(request: HttpRequest, target_type: str, slug: str) -> HttpResponse:"
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "At most 5 comments per visitor per hour; the visitor's address is hashed with the secret key.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "personal_site/settings.py",
+              "lines": [
+                168,
+                168
+              ],
+              "x-quote": "COMMENT_RATE_LIMIT = (5, 60 * 60)"
+            },
+            {
+              "source": "personalsite",
+              "path": "comments/ratelimit.py",
+              "lines": [
+                15,
+                15
+              ],
+              "x-quote": "The address is hashed with the secret key"
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "The rate limit uses the in-memory cache, so each gunicorn worker counts separately and three workers allow three times as many.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "comments/ratelimit.py",
+              "lines": [
+                24,
+                24
+              ],
+              "x-quote": "Note: with the default in-memory cache each gunicorn worker counts separately"
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "A filled honeypot field looks like success to the sender, but nothing is stored.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "comments/views.py",
+              "lines": [
+                75,
+                77
+              ],
+              "x-quote": "if form.is_bot:"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 120
+      },
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/comments/services",
+      "kind": "module",
+      "name": "services.py",
+      "parent": "personalsite/comments",
+      "summary": "Finds the commented page, runs moderation, saves the comment with its verdict, and re-checks held ones.",
+      "tech": [
+        "python",
+        "django"
+      ],
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "comments/services.py"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Keeps the rules about verdicts and status in one place, shared by the view and the recheck command."
+        },
+        {
+          "aspect": "rule",
+          "text": "Rejected comments are saved hidden so false positives can be found in the admin.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "comments/services.py",
+              "lines": [
+                58,
+                58
+              ],
+              "x-quote": "Rejected comments are saved too (hidden)"
+            }
+          ]
+        }
+      ],
+      "lifecycle": {
+        "of": "a comment",
+        "states": [
+          {
+            "id": "pending",
+            "name": "Pending",
+            "initial": true,
+            "summary": "Saved and hidden until approved."
+          },
+          {
+            "id": "approved",
+            "name": "Approved",
+            "final": true,
+            "summary": "Shown on the page."
+          },
+          {
+            "id": "rejected",
+            "name": "Rejected",
+            "final": true,
+            "summary": "Saved hidden, for finding false positives."
+          }
+        ],
+        "transitions": [
+          {
+            "from": "pending",
+            "to": "approved",
+            "trigger": "Moderation allows it.",
+            "guard": "COMMENTS_AUTO_APPROVE is on.",
+            "evidence": [
+              {
+                "source": "personalsite",
+                "path": "comments/services.py",
+                "lines": [
+                  38,
+                  38
+                ],
+                "x-quote": "if verdict is Verdict.ALLOW and settings.COMMENT_MODERATION.get(\"AUTO_APPROVE\", False):"
+              }
+            ]
+          },
+          {
+            "from": "pending",
+            "to": "rejected",
+            "trigger": "A moderation backend rejects it.",
+            "evidence": [
+              {
+                "source": "personalsite",
+                "path": "comments/services.py",
+                "lines": [
+                  36,
+                  37
+                ],
+                "x-quote": "if verdict is Verdict.REJECT:"
+              }
+            ]
+          },
+          {
+            "from": "pending",
+            "to": "approved",
+            "trigger": "The owner approves it in the admin.",
+            "evidence": [
+              {
+                "source": "personalsite",
+                "path": "comments/admin.py",
+                "lines": [
+                  14,
+                  14
+                ],
+                "x-quote": "@admin.register(Comment)"
+              }
+            ]
+          }
+        ]
+      },
+      "metrics": {
+        "loc": 103
+      },
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/comments/model",
+      "kind": "module",
+      "name": "Comment model",
+      "parent": "personalsite/comments",
+      "summary": "The one Comment table: page, kind, name, body, status and the moderation verdict, reasons and scores.",
+      "tech": [
+        "python",
+        "django"
+      ],
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "comments/models.py"
+        },
+        {
+          "source": "personalsite",
+          "path": "comments/migrations"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "A comment points at its page by content type and slug, not a foreign key, because pages are Markdown files.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "comments/models.py",
+              "lines": [
+                29,
+                29
+              ],
+              "x-quote": "The target is stored as the content type name and slug"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 138
+      },
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ],
+      "tags": [
+        "user-text"
+      ]
+    },
+    {
+      "id": "personalsite/comments/moderation",
+      "kind": "package",
+      "name": "moderation",
+      "parent": "personalsite/comments",
+      "summary": "A pipeline that runs a comment through backends in order and keeps the strictest verdict.",
+      "tech": [
+        "python"
+      ],
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "comments/moderation"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Cheap local checks run before the paid API, and a reject skips the rest.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "comments/moderation/pipeline.py",
+              "lines": [
+                75,
+                77
+              ],
+              "x-quote": "Fail-safe rules: a backend that raises is treated as a hold"
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "A backend that fails or a required one that is not configured gives a hold, never an allow.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "comments/moderation/pipeline.py",
+              "lines": [
+                75,
+                75
+              ],
+              "x-quote": "Fail-safe rules: a backend that raises is treated as a hold"
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "The comment text is never logged; only the page, verdicts and reasons are.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "comments/moderation/pipeline.py",
+              "lines": [
+                162,
+                162
+              ],
+              "x-quote": "The comment text is not logged"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 1043
+      },
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/comments/commands",
+      "kind": "package",
+      "name": "management commands",
+      "parent": "personalsite/comments",
+      "summary": "recheck_comments for held comments, and two commands that score moderation against labelled samples.",
+      "tech": [
+        "python",
+        "django"
+      ],
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "comments/management"
+        }
+      ],
+      "tags": [
+        "entry-point"
+      ],
+      "notes": [
+        {
+          "aspect": "when",
+          "text": "recheck_comments is safe to run from cron every 15 minutes; the evaluate commands are run by hand and call Gemini for real.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "comments/management/commands/recheck_comments.py",
+              "lines": [
+                5,
+                5
+              ],
+              "x-quote": "Safe to run on a schedule"
+            },
+            {
+              "source": "personalsite",
+              "path": "comments/management/commands/evaluate_moderation.py",
+              "lines": [
+                5,
+                5
+              ],
+              "x-quote": "This calls the configured backends for real"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 462
+      },
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/comments/dock",
+      "kind": "package",
+      "name": "comment dock",
+      "parent": "personalsite/comments",
+      "summary": "The floating comment pill on post and project pages: template tag, template, styles and the script that posts with fetch.",
+      "tech": [
+        "html",
+        "django-templates",
+        "css",
+        "javascript"
+      ],
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "comments/templatetags"
+        },
+        {
+          "source": "personalsite",
+          "path": "comments/templates"
+        },
+        {
+          "source": "personalsite",
+          "path": "comments/static"
+        }
+      ],
+      "tags": [
+        "entry-point"
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Without JavaScript the dock still works: details opens on click and the form posts normally.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "comments/static/comments/js/comments.js",
+              "lines": [
+                4,
+                5
+              ],
+              "x-quote": "Without JavaScript the dock still works"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 403
+      },
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/comments/tests",
+      "kind": "package",
+      "name": "comments tests",
+      "parent": "personalsite/comments",
+      "summary": "Tests for the endpoint, the moderation pipeline and backends, and the dataset evaluation command.",
+      "tech": [
+        "python",
+        "django"
+      ],
+      "tags": [
+        "tests"
+      ],
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "comments/tests"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Most moderation tests replace the Gemini call, so the suite runs without an API key."
+        }
+      ],
+      "metrics": {
+        "loc": 742
+      },
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/scripts/remote",
+      "kind": "module",
+      "name": "remote.py",
+      "parent": "personalsite/scripts",
+      "summary": "Deploys the current branch to the host over SSH: pull, write the Recent Log, rebuild the container, migrate.",
+      "tech": [
+        "python",
+        "ssh",
+        "docker"
+      ],
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "scripts/remote.py"
+        }
+      ],
+      "tags": [
+        "entry-point"
+      ],
+      "notes": [
+        {
+          "aspect": "when",
+          "text": "Run by hand to deploy; presets also clean-rebuild, restart, stop, show status, follow logs or open a shell.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "CLAUDE.md",
+              "lines": [
+                8,
+                8
+              ],
+              "x-quote": "Run `python scripts/remote.py --help` for the other presets"
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "The host's .env must exist; --env uploads it, and the deploy stops without it.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "scripts/remote.py",
+              "lines": [
+                30,
+                30
+              ],
+              "x-quote": "\"check-env\": \"(test -f .env || (echo 'missing .env on remote; rerun with --env' >&2; exit 1))\""
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 121
+      },
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/scripts/changelog",
+      "kind": "module",
+      "name": "changelog.py",
+      "parent": "personalsite/scripts",
+      "summary": "Turns feat, fix and style commits from git log into the Recent Log JSON file.",
+      "tech": [
+        "python",
+        "git"
+      ],
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "scripts/changelog.py"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Keeps only commits whose subject starts with feat:, fix: or style:, scopes included.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "scripts/changelog.py",
+              "lines": [
+                4,
+                4
+              ],
+              "x-quote": "Keeps only commits whose subject starts with one of the given conventional-commit types"
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "If it fails on the host the deploy carries on and the log keeps its last copy.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "scripts/remote.py",
+              "lines": [
+                32,
+                32
+              ],
+              "x-quote": "\"changelog\": \"(python3 scripts/changelog.py || echo 'changelog: skipped"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 92
+      },
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/scripts/atlas",
+      "kind": "module",
+      "name": "atlas.py",
+      "parent": "personalsite/scripts",
+      "summary": "Refreshes or re-maps the Code Atlases listed in atlases.toml and publishes them into static/atlases.",
+      "tech": [
+        "python"
+      ],
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "scripts/atlas.py"
+        },
+        {
+          "source": "personalsite",
+          "path": "atlases.toml"
+        }
+      ],
+      "tags": [
+        "entry-point"
+      ],
+      "notes": [
+        {
+          "aspect": "when",
+          "text": "Run by hand: refresh republishes an atlas when CodeAtlas or the atlas changes; remap maps the repository again first.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "scripts/atlas.py",
+              "lines": [
+                405,
+                405
+              ],
+              "x-quote": "def main("
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Remap runs claude -p without ANTHROPIC_API_KEY, so it spends the owner's Claude subscription, not API credit.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "scripts/atlas.py",
+              "lines": [
+                381,
+                381
+              ],
+              "x-quote": "env.pop(\"ANTHROPIC_API_KEY\", None) # so Claude Code uses the signed-in subscription"
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Only repositories listed in atlases.toml are published; an atlas exposes a repository's structure.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "atlases.toml",
+              "lines": [
+                10,
+                10
+              ],
+              "x-quote": "[atlas.code-atlas]"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 380
+      },
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/scripts/banner",
+      "kind": "module",
+      "name": "make_banner.py",
+      "parent": "personalsite/scripts",
+      "summary": "Draws the home page name as a figlet ASCII-art banner in SVG shapes.",
+      "tech": [
+        "python"
+      ],
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "scripts/make_banner.py"
+        }
+      ],
+      "tags": [
+        "minor-entry"
+      ],
+      "notes": [
+        {
+          "aspect": "when",
+          "text": "Run by hand when the home page name changes; its SVG output is committed and pyfiglet is not a site dependency.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "scripts/make_banner.py",
+              "lines": [
+                7,
+                9
+              ],
+              "x-quote": "Usage (pyfiglet is only needed here, not by the site):"
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "The banner is drawn as shapes because the web fonts lack figlet's block characters and fallbacks do not line up.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "scripts/make_banner.py",
+              "lines": [
+                3,
+                4
+              ],
+              "x-quote": "The banner is drawn as shapes rather than text"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 120
+      },
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/sqlite",
+      "kind": "datastore",
+      "name": "SQLite database",
+      "parent": "personalsite/data",
+      "summary": "db.sqlite3 in DJANGO_DATA_DIR, on the site-data volume in production: comments, admin users and sessions.",
+      "tech": [
+        "sqlite"
+      ],
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "personal_site/settings.py",
+          "lines": [
+            79,
+            84
+          ],
+          "x-quote": "DATA_DIR = Path(os.environ.get(\"DJANGO_DATA_DIR\""
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "risk",
+          "text": "Outside Docker the database defaults to data/ in the repository, which is gitignored.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "personal_site/settings.py",
+              "lines": [
+                79,
+                79
+              ],
+              "x-quote": "DATA_DIR = Path(os.environ.get(\"DJANGO_DATA_DIR\", BASE_DIR / \"data\"))"
+            }
+          ]
+        }
+      ],
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/content",
+      "kind": "datastore",
+      "name": "content/ Markdown",
+      "parent": "personalsite/data",
+      "summary": "One Markdown file per project or post, with TOML front matter, in the repository's content folder.",
+      "tech": [
+        "markdown",
+        "toml"
+      ],
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "personal_site/settings.py",
+          "lines": [
+            121,
+            121
+          ],
+          "x-quote": "CONTENT_DIR = Path(os.environ.get("
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "rule",
+          "text": "Drafts are listed only when DJANGO_CONTENT_DRAFTS is on, which is the default with DEBUG.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "personal_site/settings.py",
+              "lines": [
+                123,
+                123
+              ],
+              "x-quote": "CONTENT_INCLUDE_DRAFTS = os.environ.get("
+            }
+          ]
+        }
+      ],
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/recent-log",
+      "kind": "artifact",
+      "name": "changelog.json",
+      "parent": "personalsite/data",
+      "summary": "core/data/changelog.json: the Recent Log entries, written from git on the host before each image build.",
+      "tech": [
+        "json"
+      ],
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "personal_site/settings.py",
+          "lines": [
+            137,
+            137
+          ],
+          "x-quote": "RECENT_LOG_FILE = Path("
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "when",
+          "text": "Rewritten on the host at every deploy, just before the image is built.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "scripts/remote.py",
+              "lines": [
+                32,
+                32
+              ],
+              "x-quote": "\"changelog\": \"(python3 scripts/changelog.py"
+            }
+          ]
+        }
+      ],
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/atlases",
+      "kind": "asset_set",
+      "name": "static/atlases",
+      "parent": "personalsite/data",
+      "summary": "One shared viewer build in _viewer/ and one folder of content-hashed atlas data per project, plus a poster image each.",
+      "tech": [
+        "json",
+        "javascript"
+      ],
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "personal_site/settings.py",
+          "lines": [
+            131,
+            132
+          ],
+          "x-quote": "ATLAS_STATIC_DIR = \"atlases\""
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Data files carry a content hash in their names; site.json points at them and the viewer is shared by every atlas.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "scripts/atlas.py",
+              "lines": [
+                227,
+                227
+              ],
+              "x-quote": "def publish(entry: Entry, atlas: Path, work: Path, codeatlas: list[str]) -> None:"
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Written only by scripts/atlas.py; hand edits are lost at the next refresh.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "scripts/atlas.py",
+              "lines": [
+                257,
+                257
+              ],
+              "x-quote": "replace_dir(data_tmp, STATIC / entry.slug)"
+            }
+          ]
+        }
+      ],
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/gemini",
+      "kind": "external_service",
+      "name": "Gemini Decisions API",
+      "parent": "personalsite/outside",
+      "origin": "external",
+      "summary": "Google's classification API, asked whether a comment is spam, abuse or fine.",
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Called by URL with the GEMINI_API_KEY from the environment; without it comments are held.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "comments/moderation/backends/gemini.py",
+              "lines": [
+                30,
+                30
+              ],
+              "x-quote": "DEFAULT_ENDPOINT: Final[str] = ("
+            }
+          ]
+        }
+      ],
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/steam-api",
+      "kind": "external_service",
+      "name": "Steam Web API",
+      "parent": "personalsite/outside",
+      "origin": "external",
+      "summary": "Valve's API for a player's recently played and owned games.",
+      "notes": [
+        {
+          "aspect": "rule",
+          "text": "The API key comes from STEAM_API_KEY in the environment and is never committed.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "personal_site/settings.py",
+              "lines": [
+                185,
+                185
+              ],
+              "x-quote": "# API key: https://steamcommunity.com/dev/apikey - never commit it"
+            }
+          ]
+        }
+      ],
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/host",
+      "kind": "external_service",
+      "name": "Deploy host",
+      "parent": "personalsite/outside",
+      "origin": "external",
+      "summary": "The machine that runs the container, reached over SSH; cloudflared forwards public traffic to its port 9000.",
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "The host keeps its own clone under ~/Workspaces/PersonalSite and its own .env.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "scripts/remote.py",
+              "lines": [
+                26,
+                26
+              ],
+              "x-quote": "REMOTE_DIR = f\"Workspaces/{PROJECT}\""
+            }
+          ]
+        }
+      ],
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/codeatlas-cli",
+      "kind": "external_service",
+      "name": "CodeAtlas and Claude Code",
+      "parent": "personalsite/outside",
+      "origin": "external",
+      "summary": "The codeatlas command (publish, history) and, for re-mapping, the claude command running on the owner's subscription.",
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Found as codeatlas on PATH or through the CODEATLAS variable; claude is needed only for remap.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "scripts/atlas.py",
+              "lines": [
+                382,
+                382
+              ],
+              "x-quote": "command = [\"claude\", \"-p\", prompt,"
+            }
+          ]
+        }
+      ],
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/github",
+      "kind": "external_service",
+      "name": "GitHub",
+      "parent": "personalsite/outside",
+      "origin": "external",
+      "summary": "Hosts the repository; the deploy host pulls from it and Recent Log entries link to its commits.",
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Recent Log entries link to commits through RECENT_LOG_COMMIT_URL.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "personal_site/settings.py",
+              "lines": [
+                139,
+                139
+              ],
+              "x-quote": "RECENT_LOG_COMMIT_URL = os.environ.get("
+            }
+          ]
+        }
+      ],
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/comments/backends",
+      "kind": "package",
+      "name": "backends",
+      "parent": "personalsite/comments/moderation",
+      "summary": "The three checks: recent duplicates, local heuristics (links, contact details, floods) and the Gemini Decisions API.",
+      "tech": [
+        "python"
+      ],
+      "source": [
+        {
+          "source": "personalsite",
+          "path": "comments/moderation/backends"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Gemini is the only required backend; server errors are retried before the call counts as failed.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "personal_site/settings.py",
+              "lines": [
+                160,
+                160
+              ],
+              "x-quote": "\"OPTIONS\": {\"required\": True, \"thresholds\": {}},"
+            },
+            {
+              "source": "personalsite",
+              "path": "comments/moderation/backends/gemini.py",
+              "lines": [
+                278,
+                278
+              ],
+              "x-quote": "\"\"\"Send the request, retrying server errors, and return the decoded response."
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 568
+      },
+      "owners": [
+        {
+          "team": "site-owner",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "personalsite/comments-tests-verifies-comments-moderation",
+      "kind": "verifies",
+      "from": "personalsite/comments/tests",
+      "to": "personalsite/comments/moderation",
+      "weight": 6,
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "comments/tests/test_comments.py",
+          "lines": [
+            15,
+            15
+          ],
+          "note": "names comments/moderation/__init__.py"
+        },
+        {
+          "source": "personalsite",
+          "path": "comments/tests/test_evaluate_dataset.py",
+          "lines": [
+            21,
+            21
+          ],
+          "note": "names comments/moderation/__init__.py"
+        },
+        {
+          "source": "personalsite",
+          "path": "comments/tests/test_moderation.py",
+          "lines": [
+            15,
+            15
+          ],
+          "note": "names comments/moderation/__init__.py"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/comments-tests-verifies-comments-backends",
+      "kind": "verifies",
+      "from": "personalsite/comments/tests",
+      "to": "personalsite/comments/backends",
+      "weight": 4,
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "comments/tests/test_comments.py",
+          "lines": [
+            16,
+            16
+          ],
+          "note": "names comments/moderation/backends/duplicates.py"
+        },
+        {
+          "source": "personalsite",
+          "path": "comments/tests/test_moderation.py",
+          "lines": [
+            23,
+            23
+          ],
+          "note": "names comments/moderation/backends/gemini.py"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/core-tests-verifies-core-content",
+      "kind": "verifies",
+      "from": "personalsite/core/tests",
+      "to": "personalsite/core/content",
+      "weight": 4,
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "core/tests/content_helpers.py",
+          "lines": [
+            11,
+            11
+          ],
+          "note": "names core/content/__init__.py"
+        },
+        {
+          "source": "personalsite",
+          "path": "core/tests/test_content.py",
+          "lines": [
+            11,
+            11
+          ],
+          "note": "names core/content/__init__.py"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/comments-commands-uses-comments-moderation",
+      "kind": "depends_on",
+      "from": "personalsite/comments/commands",
+      "to": "personalsite/comments/moderation",
+      "weight": 3,
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "comments/management/commands/evaluate_dataset.py",
+          "lines": [
+            33,
+            33
+          ],
+          "note": "names comments/moderation/__init__.py"
+        },
+        {
+          "source": "personalsite",
+          "path": "comments/management/commands/evaluate_moderation.py",
+          "lines": [
+            17,
+            17
+          ],
+          "note": "names comments/moderation/__init__.py"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/comments-commands-uses-comments-backends",
+      "kind": "depends_on",
+      "from": "personalsite/comments/commands",
+      "to": "personalsite/comments/backends",
+      "weight": 2,
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "comments/management/commands/evaluate_dataset.py",
+          "lines": [
+            34,
+            34
+          ],
+          "note": "names comments/moderation/backends/duplicates.py"
+        },
+        {
+          "source": "personalsite",
+          "path": "comments/management/commands/evaluate_moderation.py",
+          "lines": [
+            18,
+            18
+          ],
+          "note": "names comments/moderation/backends/duplicates.py"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/comments-endpoint-uses-comments-model",
+      "kind": "depends_on",
+      "from": "personalsite/comments/endpoint",
+      "to": "personalsite/comments/model",
+      "weight": 2,
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "comments/forms.py",
+          "lines": [
+            7,
+            7
+          ],
+          "note": "names comments/models.py"
+        },
+        {
+          "source": "personalsite",
+          "path": "comments/views.py",
+          "lines": [
+            14,
+            14
+          ],
+          "note": "names comments/models.py"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/comments-backends-uses-comments-model",
+      "kind": "depends_on",
+      "from": "personalsite/comments/backends",
+      "to": "personalsite/comments/model",
+      "weight": 1,
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "comments/moderation/backends/duplicates.py",
+          "lines": [
+            37,
+            37
+          ],
+          "note": "names comments/models.py"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/comments-commands-uses-comments-model",
+      "kind": "depends_on",
+      "from": "personalsite/comments/commands",
+      "to": "personalsite/comments/model",
+      "weight": 1,
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "comments/management/commands/recheck_comments.py",
+          "lines": [
+            16,
+            16
+          ],
+          "note": "names comments/models.py"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/comments-commands-uses-comments-services",
+      "kind": "depends_on",
+      "from": "personalsite/comments/commands",
+      "to": "personalsite/comments/services",
+      "weight": 1,
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "comments/management/commands/recheck_comments.py",
+          "lines": [
+            17,
+            17
+          ],
+          "note": "names comments/services.py"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/comments-dock-uses-comments-model",
+      "kind": "depends_on",
+      "from": "personalsite/comments/dock",
+      "to": "personalsite/comments/model",
+      "weight": 1,
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "comments/templatetags/comment_tags.py",
+          "lines": [
+            13,
+            13
+          ],
+          "note": "names comments/models.py"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/comments-dock-uses-comments-services",
+      "kind": "depends_on",
+      "from": "personalsite/comments/dock",
+      "to": "personalsite/comments/services",
+      "weight": 1,
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "comments/templatetags/comment_tags.py",
+          "lines": [
+            14,
+            14
+          ],
+          "note": "names comments/services.py"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/comments-dock-uses-core-content",
+      "kind": "depends_on",
+      "from": "personalsite/comments/dock",
+      "to": "personalsite/core/content",
+      "weight": 1,
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "comments/templatetags/comment_tags.py",
+          "lines": [
+            11,
+            11
+          ],
+          "note": "names core/content/__init__.py"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/comments-endpoint-uses-comments-services",
+      "kind": "depends_on",
+      "from": "personalsite/comments/endpoint",
+      "to": "personalsite/comments/services",
+      "weight": 1,
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "comments/views.py",
+          "lines": [
+            15,
+            15
+          ],
+          "note": "names comments/services.py"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/comments-services-uses-comments-model",
+      "kind": "depends_on",
+      "from": "personalsite/comments/services",
+      "to": "personalsite/comments/model",
+      "weight": 1,
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "comments/services.py",
+          "lines": [
+            9,
+            9
+          ],
+          "note": "names comments/models.py"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/comments-services-uses-comments-moderation",
+      "kind": "depends_on",
+      "from": "personalsite/comments/services",
+      "to": "personalsite/comments/moderation",
+      "weight": 1,
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "comments/services.py",
+          "lines": [
+            10,
+            10
+          ],
+          "note": "names comments/moderation/__init__.py"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/comments-services-uses-core-content",
+      "kind": "depends_on",
+      "from": "personalsite/comments/services",
+      "to": "personalsite/core/content",
+      "weight": 1,
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "comments/services.py",
+          "lines": [
+            7,
+            7
+          ],
+          "note": "names core/content/__init__.py"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/comments-tests-verifies-comments-commands",
+      "kind": "verifies",
+      "from": "personalsite/comments/tests",
+      "to": "personalsite/comments/commands",
+      "weight": 1,
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "comments/tests/test_evaluate_dataset.py",
+          "lines": [
+            15,
+            15
+          ],
+          "note": "names comments/management/commands/evaluate_dataset.py"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/comments-tests-verifies-comments-model",
+      "kind": "verifies",
+      "from": "personalsite/comments/tests",
+      "to": "personalsite/comments/model",
+      "weight": 1,
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "comments/tests/test_comments.py",
+          "lines": [
+            14,
+            14
+          ],
+          "note": "names comments/models.py"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/comments-tests-verifies-comments-services",
+      "kind": "verifies",
+      "from": "personalsite/comments/tests",
+      "to": "personalsite/comments/services",
+      "weight": 1,
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "comments/tests/test_comments.py",
+          "lines": [
+            18,
+            18
+          ],
+          "note": "names comments/services.py"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/comments-tests-uses-core-tests",
+      "kind": "depends_on",
+      "from": "personalsite/comments/tests",
+      "to": "personalsite/core/tests",
+      "weight": 1,
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "comments/tests/test_comments.py",
+          "lines": [
+            19,
+            19
+          ],
+          "note": "names core/tests/content_helpers.py"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/core-pages-uses-core-atlas",
+      "kind": "depends_on",
+      "from": "personalsite/core/pages",
+      "to": "personalsite/core/atlas",
+      "weight": 1,
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "core/views.py",
+          "lines": [
+            8,
+            8
+          ],
+          "note": "names core/atlas.py"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/core-pages-uses-core-changelog",
+      "kind": "depends_on",
+      "from": "personalsite/core/pages",
+      "to": "personalsite/core/changelog",
+      "weight": 1,
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "core/views.py",
+          "lines": [
+            9,
+            9
+          ],
+          "note": "names core/changelog.py"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/core-pages-uses-core-content",
+      "kind": "depends_on",
+      "from": "personalsite/core/pages",
+      "to": "personalsite/core/content",
+      "weight": 1,
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "core/views.py",
+          "lines": [
+            10,
+            10
+          ],
+          "note": "names core/content/__init__.py"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/core-tests-verifies-core-atlas",
+      "kind": "verifies",
+      "from": "personalsite/core/tests",
+      "to": "personalsite/core/atlas",
+      "weight": 1,
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "core/tests/test_atlas.py",
+          "lines": [
+            18,
+            18
+          ],
+          "note": "names core/atlas.py"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/core-tests-verifies-core-changelog",
+      "kind": "verifies",
+      "from": "personalsite/core/tests",
+      "to": "personalsite/core/changelog",
+      "weight": 1,
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "core/tests/test_changelog.py",
+          "lines": [
+            17,
+            17
+          ],
+          "note": "names core/changelog.py"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/core-tests-verifies-core-steam",
+      "kind": "verifies",
+      "from": "personalsite/core/tests",
+      "to": "personalsite/core/steam",
+      "weight": 1,
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "core/tests/test_steam.py",
+          "lines": [
+            16,
+            16
+          ],
+          "note": "names core/steam.py"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/core-tests-verifies-core-storage",
+      "kind": "verifies",
+      "from": "personalsite/core/tests",
+      "to": "personalsite/core/storage",
+      "weight": 1,
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "core/tests/test_storage.py",
+          "lines": [
+            12,
+            12
+          ],
+          "note": "names core/storage.py"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/visitor-web",
+      "kind": "calls",
+      "from": "personalsite/visitor",
+      "to": "personalsite/web",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "compose.yaml",
+          "note": "published on localhost; cloudflared forwards public traffic here",
+          "lines": [
+            27,
+            27
+          ],
+          "x-quote": "- \"127.0.0.1:9000:9000\""
+        },
+        {
+          "source": "personalsite",
+          "path": "compose.yaml",
+          "lines": [
+            5,
+            6
+          ],
+          "x-quote": "Published on localhost only"
+        }
+      ],
+      "label": "HTTPS"
+    },
+    {
+      "id": "personalsite/web-pages",
+      "kind": "calls",
+      "from": "personalsite/web",
+      "to": "personalsite/core/pages",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "personal_site/urls.py",
+          "lines": [
+            10,
+            10
+          ],
+          "x-quote": "path(\"\", include(\"core.urls\""
+        }
+      ],
+      "label": "routes"
+    },
+    {
+      "id": "personalsite/web-endpoint",
+      "kind": "calls",
+      "from": "personalsite/web",
+      "to": "personalsite/comments/endpoint",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "personal_site/urls.py",
+          "lines": [
+            9,
+            9
+          ],
+          "x-quote": "path(\"comments/\", include(\"comments.urls\"))"
+        }
+      ],
+      "label": "routes"
+    },
+    {
+      "id": "personalsite/owner-admin",
+      "kind": "calls",
+      "from": "personalsite/owner",
+      "to": "personalsite/admin",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "personal_site/urls.py",
+          "lines": [
+            8,
+            8
+          ],
+          "x-quote": "path(settings.ADMIN_PATH, admin.site.urls)"
+        }
+      ],
+      "label": "browser"
+    },
+    {
+      "id": "personalsite/admin-comments",
+      "kind": "calls",
+      "from": "personalsite/admin",
+      "to": "personalsite/comments",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "comments/admin.py",
+          "lines": [
+            14,
+            14
+          ],
+          "x-quote": "@admin.register(Comment)"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/pages-ui",
+      "kind": "loads",
+      "from": "personalsite/core/pages",
+      "to": "personalsite/core/ui",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "core/views.py",
+          "lines": [
+            97,
+            97
+          ],
+          "x-quote": "template_name = \"core/project_detail.html\""
+        }
+      ],
+      "label": "templates"
+    },
+    {
+      "id": "personalsite/ui-dock",
+      "kind": "depends_on",
+      "from": "personalsite/core/ui",
+      "to": "personalsite/comments/dock",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "core/templates/core/project_detail.html",
+          "lines": [
+            38,
+            38
+          ],
+          "x-quote": "{% comment_dock \"projects\" entry %}"
+        },
+        {
+          "source": "personalsite",
+          "path": "core/templates/core/post_detail.html",
+          "lines": [
+            27,
+            27
+          ],
+          "x-quote": "{% comment_dock \"posts\" entry %}"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Deliberate two-way meeting: core pages host the comment dock through its template tag, and comments looks pages up in core's content store.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "comments/services.py",
+              "lines": [
+                7,
+                7
+              ],
+              "x-quote": "from core.content import Entry, get_store"
+            },
+            {
+              "source": "personalsite",
+              "path": "core/templates/core/post_detail.html",
+              "lines": [
+                27,
+                27
+              ],
+              "x-quote": "{% comment_dock \"posts\" entry %}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "personalsite/dock-endpoint",
+      "kind": "calls",
+      "from": "personalsite/comments/dock",
+      "to": "personalsite/comments/endpoint",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "comments/static/comments/js/comments.js",
+          "lines": [
+            79,
+            79
+          ],
+          "x-quote": "const response = await fetch(form.action, {"
+        }
+      ],
+      "label": "fetch"
+    },
+    {
+      "id": "personalsite/ui-atlases",
+      "kind": "loads",
+      "from": "personalsite/core/ui",
+      "to": "personalsite/atlases",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "core/static/core/js/atlas.js",
+          "lines": [
+            59,
+            59
+          ],
+          "x-quote": "const src = view ? `${embed}#${view}` : embed;"
+        }
+      ],
+      "label": "iframe"
+    },
+    {
+      "id": "personalsite/atlas-atlases",
+      "kind": "reads",
+      "from": "personalsite/core/atlas",
+      "to": "personalsite/atlases",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "core/atlas.py",
+          "lines": [
+            97,
+            97
+          ],
+          "x-quote": "site_path = finders.find(f\"{prefix}/{slug}/site.json\")"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/content-files",
+      "kind": "reads",
+      "from": "personalsite/core/content",
+      "to": "personalsite/content",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "core/content/store.py",
+          "lines": [
+            79,
+            80
+          ],
+          "x-quote": "for path in sorted(folder.glob(\"*.md\"))"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/changelog-reads-log",
+      "kind": "reads",
+      "from": "personalsite/core/changelog",
+      "to": "personalsite/recent-log",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "core/changelog.py",
+          "lines": [
+            75,
+            75
+          ],
+          "x-quote": "path = Path(settings.RECENT_LOG_FILE)"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/changelog-github",
+      "kind": "calls",
+      "from": "personalsite/core/changelog",
+      "to": "personalsite/github",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "core/changelog.py",
+          "lines": [
+            39,
+            39
+          ],
+          "x-quote": "template = getattr(settings, \"RECENT_LOG_COMMIT_URL\", \"\")"
+        }
+      ],
+      "label": "link"
+    },
+    {
+      "id": "personalsite/steam-api",
+      "kind": "calls",
+      "from": "personalsite/core/steam",
+      "to": "personalsite/steam-api",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "core/steam.py",
+          "lines": [
+            138,
+            138
+          ],
+          "x-quote": "class SteamClient:"
+        }
+      ],
+      "label": "HTTPS"
+    },
+    {
+      "id": "personalsite/config-storage",
+      "kind": "depends_on",
+      "from": "personalsite/config",
+      "to": "personalsite/core/storage",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "personal_site/settings.py",
+          "lines": [
+            111,
+            111
+          ],
+          "x-quote": "\"BACKEND\": \"core.storage.HashedStaticFilesStorage\""
+        }
+      ]
+    },
+    {
+      "id": "personalsite/config-backends",
+      "kind": "depends_on",
+      "from": "personalsite/config",
+      "to": "personalsite/comments/backends",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "personal_site/settings.py",
+          "lines": [
+            149,
+            168
+          ],
+          "x-quote": "COMMENT_MODERATION = {"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Backends are named as dotted paths in settings and built with import_string, so adding a check is a settings change.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "comments/moderation/pipeline.py",
+              "lines": [
+                175,
+                181
+              ],
+              "x-quote": "def build_backends("
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "personalsite/moderation-backends",
+      "kind": "depends_on",
+      "from": "personalsite/comments/moderation",
+      "to": "personalsite/comments/backends",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "comments/moderation/pipeline.py",
+          "lines": [
+            179,
+            179
+          ],
+          "x-quote": "backend_class = import_string(entry[\"BACKEND\"])"
+        }
+      ],
+      "label": "import_string"
+    },
+    {
+      "id": "personalsite/backends-extend",
+      "kind": "extends",
+      "from": "personalsite/comments/backends",
+      "to": "personalsite/comments/moderation",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "comments/moderation/backends/heuristics.py",
+          "lines": [
+            14,
+            14
+          ],
+          "x-quote": "from ..base import ModerationBackend"
+        },
+        {
+          "source": "personalsite",
+          "path": "comments/moderation/backends/duplicates.py",
+          "lines": [
+            10,
+            10
+          ],
+          "x-quote": "from ..base import ModerationBackend"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/backends-gemini",
+      "kind": "calls",
+      "from": "personalsite/comments/backends",
+      "to": "personalsite/gemini",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "comments/moderation/backends/gemini.py",
+          "lines": [
+            295,
+            295
+          ],
+          "x-quote": "with urlopen(request, timeout=self.timeout) as response:"
+        }
+      ],
+      "label": "HTTPS"
+    },
+    {
+      "id": "personalsite/model-writes",
+      "kind": "writes",
+      "from": "personalsite/comments/model",
+      "to": "personalsite/sqlite",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "comments/migrations/0001_initial.py",
+          "lines": [
+            14,
+            14
+          ],
+          "x-quote": "migrations.CreateModel("
+        }
+      ],
+      "label": "ORM"
+    },
+    {
+      "id": "personalsite/model-reads",
+      "kind": "reads",
+      "from": "personalsite/comments/model",
+      "to": "personalsite/sqlite",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "comments/models.py",
+          "lines": [
+            26,
+            26
+          ],
+          "x-quote": "class Comment(models.Model):"
+        }
+      ],
+      "label": "ORM"
+    },
+    {
+      "id": "personalsite/deploy-config",
+      "kind": "depends_on",
+      "from": "personalsite/deploy",
+      "to": "personalsite/config",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "Dockerfile",
+          "lines": [
+            30,
+            30
+          ],
+          "x-quote": "CMD [\"gunicorn\", \"personal_site.wsgi:application\""
+        }
+      ],
+      "label": "gunicorn"
+    },
+    {
+      "id": "personalsite/deploy-sqlite",
+      "kind": "writes",
+      "from": "personalsite/deploy",
+      "to": "personalsite/sqlite",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "compose.yaml",
+          "lines": [
+            25,
+            25
+          ],
+          "x-quote": "- site-data:/app/data"
+        }
+      ],
+      "label": "volume"
+    },
+    {
+      "id": "personalsite/owner-remote",
+      "kind": "calls",
+      "from": "personalsite/owner",
+      "to": "personalsite/scripts/remote",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "CLAUDE.md",
+          "lines": [
+            8,
+            8
+          ],
+          "x-quote": "Deploy with `python scripts/remote.py`"
+        }
+      ],
+      "label": "terminal"
+    },
+    {
+      "id": "personalsite/remote-github",
+      "kind": "calls",
+      "from": "personalsite/scripts/remote",
+      "to": "personalsite/github",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "scripts/remote.py",
+          "lines": [
+            120,
+            120
+          ],
+          "x-quote": "run([\"git\", \"-C\", str(ROOT), \"push\", \"origin\", branch], args.dry_run)"
+        }
+      ],
+      "label": "git push"
+    },
+    {
+      "id": "personalsite/remote-host",
+      "kind": "calls",
+      "from": "personalsite/scripts/remote",
+      "to": "personalsite/host",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "scripts/remote.py",
+          "lines": [
+            87,
+            87
+          ],
+          "x-quote": "run([\"ssh\", *flags, host, script], dry_run)"
+        }
+      ],
+      "label": "SSH"
+    },
+    {
+      "id": "personalsite/host-github",
+      "kind": "calls",
+      "from": "personalsite/host",
+      "to": "personalsite/github",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "scripts/remote.py",
+          "lines": [
+            29,
+            29
+          ],
+          "x-quote": "\"sync\": \"git fetch --prune origin"
+        }
+      ],
+      "label": "git pull"
+    },
+    {
+      "id": "personalsite/remote-changelog",
+      "kind": "calls",
+      "from": "personalsite/scripts/remote",
+      "to": "personalsite/scripts/changelog",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "scripts/remote.py",
+          "lines": [
+            32,
+            32
+          ],
+          "x-quote": "\"changelog\": \"(python3 scripts/changelog.py"
+        }
+      ],
+      "label": "on the host"
+    },
+    {
+      "id": "personalsite/changelog-writes-log",
+      "kind": "generates",
+      "from": "personalsite/scripts/changelog",
+      "to": "personalsite/recent-log",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "scripts/changelog.py",
+          "lines": [
+            26,
+            26
+          ],
+          "x-quote": "DEFAULT_OUT = ROOT / \"core\" / \"data\" / \"changelog.json\""
+        }
+      ]
+    },
+    {
+      "id": "personalsite/remote-deploy",
+      "kind": "calls",
+      "from": "personalsite/scripts/remote",
+      "to": "personalsite/deploy",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "scripts/remote.py",
+          "lines": [
+            33,
+            33
+          ],
+          "x-quote": "\"up\": \"docker compose up -d --build\""
+        }
+      ],
+      "label": "docker compose"
+    },
+    {
+      "id": "personalsite/remote-migrate",
+      "kind": "calls",
+      "from": "personalsite/scripts/remote",
+      "to": "personalsite/comments/model",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "scripts/remote.py",
+          "lines": [
+            35,
+            35
+          ],
+          "x-quote": "\"migrate\": f\"docker compose exec -T {SERVICE} python manage.py migrate --noinput\""
+        }
+      ],
+      "label": "migrate"
+    },
+    {
+      "id": "personalsite/deploy-image-log",
+      "kind": "consumes",
+      "from": "personalsite/deploy",
+      "to": "personalsite/recent-log",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "Dockerfile",
+          "lines": [
+            23,
+            23
+          ],
+          "x-quote": "COPY . ."
+        }
+      ]
+    },
+    {
+      "id": "personalsite/owner-atlas",
+      "kind": "calls",
+      "from": "personalsite/owner",
+      "to": "personalsite/scripts/atlas",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "scripts/atlas.py",
+          "lines": [
+            405,
+            405
+          ],
+          "x-quote": "def main("
+        }
+      ],
+      "label": "terminal"
+    },
+    {
+      "id": "personalsite/atlas-cli",
+      "kind": "calls",
+      "from": "personalsite/scripts/atlas",
+      "to": "personalsite/codeatlas-cli",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "scripts/atlas.py",
+          "lines": [
+            230,
+            230
+          ],
+          "x-quote": "run([*codeatlas, \"publish\", str(atlas), \"--out\", str(site_dir), \"--title\", entry.title])"
+        },
+        {
+          "source": "personalsite",
+          "path": "scripts/atlas.py",
+          "lines": [
+            382,
+            382
+          ],
+          "x-quote": "command = [\"claude\", \"-p\", prompt,"
+        }
+      ],
+      "label": "subprocess"
+    },
+    {
+      "id": "personalsite/atlas-publishes",
+      "kind": "generates",
+      "from": "personalsite/scripts/atlas",
+      "to": "personalsite/atlases",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "scripts/atlas.py",
+          "lines": [
+            257,
+            257
+          ],
+          "x-quote": "replace_dir(data_tmp, STATIC / entry.slug)"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/owner-commands",
+      "kind": "calls",
+      "from": "personalsite/owner",
+      "to": "personalsite/comments/commands",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "comments/management/commands/recheck_comments.py",
+          "lines": [
+            3,
+            3
+          ],
+          "x-quote": "Usage: ``python manage.py recheck_comments"
+        }
+      ],
+      "label": "manage.py"
+    },
+    {
+      "id": "personalsite/banner-ui",
+      "kind": "generates",
+      "from": "personalsite/scripts/banner",
+      "to": "personalsite/core/ui",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "scripts/make_banner.py",
+          "lines": [
+            9,
+            9
+          ],
+          "x-quote": "python scripts/make_banner.py Christian Monegro > core/templates/core/components/name_banner.svg"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/owner-content",
+      "kind": "writes",
+      "from": "personalsite/owner",
+      "to": "personalsite/content",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "content/posts/2026-12-13-writing-posts.md",
+          "note": "the post that explains how to write one"
+        }
+      ],
+      "label": "editor"
+    },
+    {
+      "id": "personalsite/visitor-dock",
+      "kind": "calls",
+      "from": "personalsite/visitor",
+      "to": "personalsite/comments/dock",
+      "label": "click",
+      "evidence": [
+        {
+          "source": "personalsite",
+          "path": "comments/static/comments/js/comments.js",
+          "lines": [
+            2,
+            2
+          ],
+          "x-quote": "Comment dock: sends the form without leaving the page"
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "process/personalsite-gunicorn",
+      "kind": "process",
+      "name": "gunicorn workers",
+      "summary": "The Django app as gunicorn serves it, three workers in production.",
+      "members": [
+        "personalsite/config",
+        "personalsite/core/pages",
+        "personalsite/core/content",
+        "personalsite/core/atlas",
+        "personalsite/core/changelog",
+        "personalsite/core/steam",
+        "personalsite/core/storage",
+        "personalsite/comments/endpoint",
+        "personalsite/comments/services",
+        "personalsite/comments/model",
+        "personalsite/comments/moderation"
+      ]
+    },
+    {
+      "id": "container/personalsite-web",
+      "kind": "container",
+      "name": "web container",
+      "summary": "The compose service web: the app, its static files and the database volume.",
+      "members": [
+        "personalsite/config",
+        "personalsite/core",
+        "personalsite/comments",
+        "personalsite/sqlite",
+        "personalsite/recent-log",
+        "personalsite/atlases"
+      ]
+    },
+    {
+      "id": "stack/personalsite-compose",
+      "kind": "stack",
+      "name": "compose.yaml",
+      "order": 0,
+      "summary": "Started with docker compose up -d --build: one web service on 127.0.0.1:9000.",
+      "members": [
+        "personalsite/deploy",
+        "personalsite/config",
+        "personalsite/sqlite"
+      ]
+    },
+    {
+      "id": "domain/personalsite-atlases",
+      "kind": "domain",
+      "name": "Code Atlases",
+      "summary": "Publishing project atlases and showing them on project pages.",
+      "members": [
+        "personalsite/scripts/atlas",
+        "personalsite/atlases",
+        "personalsite/core/atlas",
+        "personalsite/codeatlas-cli"
+      ]
+    },
+    {
+      "id": "domain/personalsite-recent-log",
+      "kind": "domain",
+      "name": "Recent Log",
+      "summary": "Site changes from git, written at deploy and listed on the home and log pages.",
+      "members": [
+        "personalsite/scripts/changelog",
+        "personalsite/recent-log",
+        "personalsite/core/changelog"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "personalsite/project-page",
+      "name": "A visitor opens a project page",
+      "trigger": "A visitor follows a link to /projects/<slug>/.",
+      "summary": "The project's Markdown becomes a README-style page, with its Code Atlas panel when one is published.",
+      "steps": [
+        {
+          "at": "personalsite/web",
+          "caption": "GET /projects/<slug>/ arrives and the core URLconf routes it.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "core/urls.py",
+              "lines": [
+                38,
+                38
+              ],
+              "x-quote": "path(\"projects/<slug:slug>/\""
+            }
+          ],
+          "via": "personalsite/visitor-web"
+        },
+        {
+          "at": "personalsite/core/pages",
+          "caption": "ProjectDetailView looks the slug up; unknown slugs and drafts are a 404.",
+          "via": "personalsite/web-pages",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "core/views.py",
+              "lines": [
+                78,
+                80
+              ],
+              "x-quote": "entry = store.get(self.entry_type, kwargs[\"slug\"])"
+            }
+          ]
+        },
+        {
+          "at": "personalsite/core/content",
+          "caption": "The store returns the entry, loaded once per process from Markdown.",
+          "via": "personalsite/core-pages-uses-core-content",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "core/content/store.py",
+              "lines": [
+                126,
+                138
+              ],
+              "x-quote": "def get_store() -> ContentStore:"
+            }
+          ]
+        },
+        {
+          "at": "personalsite/content",
+          "caption": "Each *.md file is split into TOML front matter and a Markdown body.",
+          "via": "personalsite/content-files",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "core/content/store.py",
+              "lines": [
+                79,
+                81
+              ],
+              "x-quote": "for path in sorted(folder.glob(\"*.md\"))"
+            }
+          ],
+          "carries": "front matter + body"
+        },
+        {
+          "at": "personalsite/core/atlas",
+          "caption": "find_atlas checks for the project's site.json and the shared viewer.",
+          "via": "personalsite/core-pages-uses-core-atlas",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "core/views.py",
+              "lines": [
+                102,
+                102
+              ],
+              "x-quote": "context[\"atlas\"] = find_atlas(context[\"entry\"].atlas)"
+            }
+          ]
+        },
+        {
+          "at": "personalsite/atlases",
+          "caption": "The site.json, viewer and poster URLs are built through static(), so they carry hashes.",
+          "via": "personalsite/atlas-atlases",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "core/atlas.py",
+              "lines": [
+                106,
+                112
+              ],
+              "x-quote": "viewer = static(f\"{prefix}/{viewer_dir}/index.html\")"
+            }
+          ],
+          "condition": "Only when the project names an atlas."
+        },
+        {
+          "at": "personalsite/core/ui",
+          "caption": "project_detail.html renders the page, the atlas panel with its age stamp, and the comment pill.",
+          "via": "personalsite/pages-ui",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "core/templates/core/components/atlas_panel.html",
+              "lines": [
+                2,
+                2
+              ],
+              "x-quote": "data-atlas-embed"
+            }
+          ]
+        },
+        {
+          "at": "personalsite/atlases",
+          "caption": "Clicking the poster swaps it for an iframe of the viewer in embed mode.",
+          "via": "personalsite/ui-atlases",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "core/static/core/js/atlas.js",
+              "lines": [
+                58,
+                59
+              ],
+              "x-quote": "function show(view) {"
+            }
+          ],
+          "condition": "Only when the visitor clicks and the browser has WebGL."
+        }
+      ]
+    },
+    {
+      "id": "personalsite/leave-comment",
+      "name": "A visitor leaves a comment",
+      "trigger": "A visitor writes in the comment pill on a post or project and presses send.",
+      "summary": "Every comment is moderated before it is stored; nothing is published unless the checks allow it.",
+      "steps": [
+        {
+          "at": "personalsite/comments/dock",
+          "caption": "The dock's script posts the form with fetch and asks for JSON.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "comments/static/comments/js/comments.js",
+              "lines": [
+                79,
+                79
+              ],
+              "x-quote": "const response = await fetch(form.action, {"
+            }
+          ],
+          "via": "personalsite/visitor-dock"
+        },
+        {
+          "at": "personalsite/comments/endpoint",
+          "caption": "The view counts the visitor against the rate limit, then validates the form.",
+          "via": "personalsite/dock-endpoint",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "comments/views.py",
+              "lines": [
+                62,
+                69
+              ],
+              "x-quote": "limit, window = settings.COMMENT_RATE_LIMIT"
+            }
+          ]
+        },
+        {
+          "at": "personalsite/comments/services",
+          "caption": "submit_comment sends the text, the page's title and summary to the moderator.",
+          "via": "personalsite/comments-endpoint-uses-comments-services",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "comments/services.py",
+              "lines": [
+                43,
+                52
+              ],
+              "x-quote": "def moderate(target_type: str, target: Entry, body: str, name: str = \"\") -> ModerationOutcome:"
+            }
+          ],
+          "condition": "Unless the honeypot field was filled."
+        },
+        {
+          "at": "personalsite/comments/moderation",
+          "caption": "The Moderator runs the backends in order and keeps the strictest verdict.",
+          "via": "personalsite/comments-services-uses-comments-moderation",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "comments/moderation/pipeline.py",
+              "lines": [
+                90,
+                112
+              ],
+              "x-quote": "def review(self, submission: Submission) -> ModerationOutcome:"
+            }
+          ]
+        },
+        {
+          "at": "personalsite/comments/backends",
+          "caption": "Duplicates and heuristics check the text locally first.",
+          "via": "personalsite/moderation-backends",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "personal_site/settings.py",
+              "lines": [
+                149,
+                168
+              ],
+              "x-quote": "COMMENT_MODERATION = {"
+            }
+          ]
+        },
+        {
+          "at": "personalsite/gemini",
+          "caption": "Gemini classifies the comment; an outage or missing key becomes a hold.",
+          "via": "personalsite/backends-gemini",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "comments/moderation/backends/gemini.py",
+              "lines": [
+                295,
+                295
+              ],
+              "x-quote": "with urlopen(request, timeout=self.timeout) as response:"
+            }
+          ],
+          "condition": "Skipped once a local check has rejected."
+        },
+        {
+          "at": "personalsite/comments/model",
+          "caption": "The comment is created with its status, verdict, reasons and scores.",
+          "via": "personalsite/comments-services-uses-comments-model",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "comments/services.py",
+              "lines": [
+                71,
+                80
+              ],
+              "x-quote": "return Comment.objects.create("
+            }
+          ],
+          "carries": "verdict + reasons",
+          "state": {
+            "to": "pending",
+            "of": "personalsite/comments/services"
+          }
+        },
+        {
+          "at": "personalsite/sqlite",
+          "caption": "The row lands in SQLite; the visitor sees Posted or Thanks.",
+          "via": "personalsite/model-writes",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "comments/views.py",
+              "lines": [
+                83,
+                83
+              ],
+              "x-quote": "message = \"Posted.\" if comment_status == Status.APPROVED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "personalsite/recheck",
+      "name": "Held comments are checked again",
+      "trigger": "The owner, or a cron job on the host, runs manage.py recheck_comments.",
+      "summary": "Comments held because a backend failed go through moderation again; held-for-content ones stay held.",
+      "steps": [
+        {
+          "at": "personalsite/comments/commands",
+          "caption": "The command selects pending comments that a failure held, not their content.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "comments/management/commands/recheck_comments.py",
+              "lines": [
+                5,
+                6
+              ],
+              "x-quote": "Safe to run on a schedule"
+            }
+          ],
+          "via": "personalsite/owner-commands"
+        },
+        {
+          "at": "personalsite/comments/services",
+          "caption": "recheck rebuilds the moderator without the duplicate check.",
+          "via": "personalsite/comments-commands-uses-comments-services",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "comments/services.py",
+              "lines": [
+                114,
+                115
+              ],
+              "x-quote": "if not duplicates:"
+            }
+          ]
+        },
+        {
+          "at": "personalsite/comments/moderation",
+          "caption": "The Moderator reviews the stored text again.",
+          "via": "personalsite/comments-services-uses-comments-moderation",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "comments/services.py",
+              "lines": [
+                116,
+                117
+              ],
+              "x-quote": "outcome = moderator.review(Submission("
+            }
+          ]
+        },
+        {
+          "at": "personalsite/gemini",
+          "caption": "Gemini gets another chance to classify it.",
+          "via": "personalsite/backends-gemini",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "comments/moderation/backends/gemini.py",
+              "lines": [
+                316,
+                316
+              ],
+              "x-quote": "def check(self, submission: Submission) -> ModerationResult:"
+            }
+          ]
+        },
+        {
+          "at": "personalsite/sqlite",
+          "caption": "The comment's status and verdict are updated in place.",
+          "via": "personalsite/model-writes",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "comments/services.py",
+              "lines": [
+                98,
+                98
+              ],
+              "x-quote": "def recheck(comment: Comment, *, duplicates: bool = False) -> Comment:"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "personalsite/review-held",
+      "name": "The owner reviews held comments",
+      "trigger": "The owner signs in to the admin at DJANGO_ADMIN_PATH.",
+      "steps": [
+        {
+          "at": "personalsite/admin",
+          "caption": "The admin lists comments with their status and moderation reasons.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "personal_site/urls.py",
+              "lines": [
+                8,
+                8
+              ],
+              "x-quote": "path(settings.ADMIN_PATH, admin.site.urls)"
+            }
+          ],
+          "via": "personalsite/owner-admin"
+        },
+        {
+          "at": "personalsite/comments",
+          "caption": "CommentAdmin shows held and rejected comments for approval or deletion.",
+          "via": "personalsite/admin-comments",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "comments/admin.py",
+              "lines": [
+                14,
+                14
+              ],
+              "x-quote": "@admin.register(Comment)"
+            }
+          ]
+        },
+        {
+          "at": "personalsite/sqlite",
+          "caption": "An approved comment's status changes and it appears on the page.",
+          "via": "personalsite/model-writes",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "comments/models.py",
+              "lines": [
+                9,
+                9
+              ],
+              "x-quote": "class Status(models.TextChoices):"
+            }
+          ],
+          "state": {
+            "to": "approved",
+            "of": "personalsite/comments/services"
+          }
+        }
+      ]
+    },
+    {
+      "id": "personalsite/deploy",
+      "name": "The site is deployed",
+      "trigger": "The owner runs python scripts/remote.py on their machine.",
+      "summary": "Manual deploy over SSH: the host pulls the branch, writes the Recent Log from git, rebuilds and migrates.",
+      "steps": [
+        {
+          "at": "personalsite/scripts/remote",
+          "caption": "The script picks the current branch and the preset's steps.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "scripts/remote.py",
+              "lines": [
+                47,
+                49
+              ],
+              "x-quote": "PRESETS: dict[str, tuple[list[str], str]] = {"
+            }
+          ],
+          "via": "personalsite/owner-remote"
+        },
+        {
+          "at": "personalsite/github",
+          "caption": "The branch is pushed first.",
+          "via": "personalsite/remote-github",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "scripts/remote.py",
+              "lines": [
+                119,
+                119
+              ],
+              "x-quote": "if args.push:"
+            }
+          ],
+          "condition": "Only with --push."
+        },
+        {
+          "at": "personalsite/host",
+          "caption": "One SSH session runs the steps in the host's clone.",
+          "via": "personalsite/remote-host",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "scripts/remote.py",
+              "lines": [
+                138,
+                138
+              ],
+              "x-quote": "ssh(args.host, script, args.dry_run, tty=bool(INTERACTIVE & set(steps)))"
+            }
+          ]
+        },
+        {
+          "at": "personalsite/github",
+          "caption": "The host fetches and fast-forwards to the branch.",
+          "via": "personalsite/host-github",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "scripts/remote.py",
+              "lines": [
+                29,
+                29
+              ],
+              "x-quote": "\"sync\": \"git fetch --prune origin"
+            }
+          ]
+        },
+        {
+          "at": "personalsite/scripts/changelog",
+          "caption": "changelog.py runs on the host, because the container has no git.",
+          "via": "personalsite/remote-changelog",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "scripts/remote.py",
+              "lines": [
+                31,
+                31
+              ],
+              "x-quote": "# The container has no git, so the Recent Log is written on the host before the image is built."
+            }
+          ]
+        },
+        {
+          "at": "personalsite/recent-log",
+          "caption": "feat, fix and style commits are written to changelog.json.",
+          "via": "personalsite/changelog-writes-log",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "scripts/changelog.py",
+              "lines": [
+                27,
+                27
+              ],
+              "x-quote": "DEFAULT_TYPES = (\"feat\", \"fix\", \"style\")"
+            }
+          ],
+          "carries": "commit list"
+        },
+        {
+          "at": "personalsite/deploy",
+          "caption": "docker compose rebuilds the image, running collectstatic inside it.",
+          "via": "personalsite/remote-deploy",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "Dockerfile",
+              "lines": [
+                26,
+                26
+              ],
+              "x-quote": "RUN python manage.py collectstatic --noinput"
+            }
+          ]
+        },
+        {
+          "at": "personalsite/config",
+          "caption": "gunicorn starts the WSGI app on port 9000.",
+          "via": "personalsite/deploy-config",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "Dockerfile",
+              "lines": [
+                30,
+                30
+              ],
+              "x-quote": "CMD [\"gunicorn\", \"personal_site.wsgi:application\""
+            }
+          ]
+        },
+        {
+          "at": "personalsite/comments/model",
+          "caption": "Migrations run inside the running container.",
+          "via": "personalsite/remote-migrate",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "scripts/remote.py",
+              "lines": [
+                35,
+                35
+              ],
+              "x-quote": "\"migrate\": f\"docker compose exec -T {SERVICE} python manage.py migrate --noinput\""
+            }
+          ]
+        },
+        {
+          "at": "personalsite/sqlite",
+          "caption": "The schema on the site-data volume is brought up to date.",
+          "via": "personalsite/model-writes",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "compose.yaml",
+              "lines": [
+                25,
+                25
+              ],
+              "x-quote": "- site-data:/app/data"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "personalsite/refresh-atlas",
+      "name": "A project's atlas is refreshed",
+      "trigger": "The owner runs python scripts/atlas.py refresh (or remap) for a project in atlases.toml.",
+      "summary": "Refresh republishes an existing atlas; remap first has Claude Code map the repository again on the owner's subscription.",
+      "steps": [
+        {
+          "at": "personalsite/scripts/atlas",
+          "caption": "The script reads atlases.toml and finds each project's atlas in its workspace.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "scripts/atlas.py",
+              "lines": [
+                164,
+                164
+              ],
+              "x-quote": "def gather(entry: Entry, workspaces: Path, work: Path, history: bool, codeatlas: list[str]) -> Path:"
+            }
+          ],
+          "via": "personalsite/owner-atlas"
+        },
+        {
+          "at": "personalsite/codeatlas-cli",
+          "caption": "claude -p maps the repository again with the CodeAtlas skill.",
+          "via": "personalsite/atlas-cli",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "scripts/atlas.py",
+              "lines": [
+                382,
+                382
+              ],
+              "x-quote": "command = [\"claude\", \"-p\", prompt,"
+            }
+          ],
+          "condition": "Only for remap."
+        },
+        {
+          "at": "personalsite/codeatlas-cli",
+          "caption": "codeatlas history and publish build a site for the atlas.",
+          "via": "personalsite/atlas-cli",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "scripts/atlas.py",
+              "lines": [
+                230,
+                230
+              ],
+              "x-quote": "run([*codeatlas, \"publish\", str(atlas), \"--out\", str(site_dir), \"--title\", entry.title])"
+            }
+          ]
+        },
+        {
+          "at": "personalsite/atlases",
+          "caption": "The shared viewer and the content-hashed data are written to static/atlases.",
+          "via": "personalsite/atlas-publishes",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "scripts/atlas.py",
+              "lines": [
+                257,
+                257
+              ],
+              "x-quote": "replace_dir(data_tmp, STATIC / entry.slug)"
+            }
+          ],
+          "carries": "site.json + atlas data"
+        }
+      ]
+    },
+    {
+      "id": "personalsite/recent-log",
+      "name": "A visitor reads the Recent Log",
+      "trigger": "A visitor opens the home page or /log/.",
+      "steps": [
+        {
+          "at": "personalsite/web",
+          "caption": "GET /log/ arrives.",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "core/urls.py",
+              "lines": [
+                41,
+                41
+              ],
+              "x-quote": "path(\"log/\", views.RecentLogView.as_view(), name=\"log\")"
+            }
+          ],
+          "via": "personalsite/visitor-web"
+        },
+        {
+          "at": "personalsite/core/pages",
+          "caption": "RecentLogView asks for every entry, newest first.",
+          "via": "personalsite/web-pages",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "core/views.py",
+              "lines": [
+                40,
+                40
+              ],
+              "x-quote": "context[\"log\"] = recent_log()"
+            }
+          ]
+        },
+        {
+          "at": "personalsite/core/changelog",
+          "caption": "recent_log parses changelog.json and drops entries it cannot read.",
+          "via": "personalsite/core-pages-uses-core-changelog",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "core/changelog.py",
+              "lines": [
+                67,
+                67
+              ],
+              "x-quote": "def recent_log(limit: int | None = None) -> list[LogEntry]:"
+            }
+          ]
+        },
+        {
+          "at": "personalsite/recent-log",
+          "caption": "The file written at deploy time is read.",
+          "via": "personalsite/changelog-reads-log",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "core/changelog.py",
+              "lines": [
+                75,
+                75
+              ],
+              "x-quote": "path = Path(settings.RECENT_LOG_FILE)"
+            }
+          ]
+        },
+        {
+          "at": "personalsite/core/ui",
+          "caption": "log.html lists each change with a link to its commit.",
+          "via": "personalsite/pages-ui",
+          "evidence": [
+            {
+              "source": "personalsite",
+              "path": "core/views.py",
+              "lines": [
+                35,
+                35
+              ],
+              "x-quote": "template_name = \"core/log.html\""
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "id": "personalsite/visitor-reads-and-comments",
+      "name": "A visitor reads a project and asks a question",
+      "actor": "a visitor",
+      "summary": "From opening a project to a comment that waits for, or passes, moderation.",
+      "beats": [
+        {
+          "kind": "flow",
+          "flow": "personalsite/project-page"
+        },
+        {
+          "kind": "moment",
+          "caption": "The visitor reads the write-up and explores the atlas.",
+          "at": "personalsite/core/ui"
+        },
+        {
+          "kind": "flow",
+          "flow": "personalsite/leave-comment"
+        },
+        {
+          "kind": "choice",
+          "branches": [
+            {
+              "when": "if a backend failed and the comment was held",
+              "beats": [
+                {
+                  "kind": "flow",
+                  "flow": "personalsite/recheck"
+                }
+              ]
+            },
+            {
+              "when": "if it was held for its content",
+              "beats": [
+                {
+                  "kind": "flow",
+                  "flow": "personalsite/review-held"
+                }
+              ]
+            },
+            {
+              "when": "otherwise",
+              "beats": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "personalsite/owner-ships-update",
+      "name": "The owner ships a new post and a fresh atlas",
+      "actor": "the site owner",
+      "summary": "Write, refresh the atlas, deploy, and see the change in the Recent Log.",
+      "beats": [
+        {
+          "kind": "moment",
+          "caption": "The owner writes a Markdown file in content/ and commits it.",
+          "at": "personalsite/content"
+        },
+        {
+          "kind": "flow",
+          "flow": "personalsite/refresh-atlas",
+          "caption": "When the project's code has moved on, its atlas is refreshed."
+        },
+        {
+          "kind": "flow",
+          "flow": "personalsite/deploy"
+        },
+        {
+          "kind": "flow",
+          "flow": "personalsite/recent-log",
+          "caption": "The feat commit now shows in the Recent Log."
+        }
+      ]
+    }
+  ],
+  "teams": [
+    {
+      "id": "site-owner",
+      "name": "Site owner"
+    }
+  ],
+  "owner_rules": [
+    {
+      "origin": "proposed",
+      "source": "personalsite",
+      "entity": "personalsite",
+      "teams": [
+        "site-owner"
+      ],
+      "file": "personalsite.proposed.toml"
+    }
+  ],
+  "metric_defs": {
+    "loc": {
+      "label": "Lines of code",
+      "unit": "lines"
+    }
+  },
+  "styles": [
+    {
+      "match": {
+        "kind": [
+          "repository",
+          "package",
+          "module"
+        ]
+      },
+      "visual": {
+        "params": {
+          "height": {
+            "bind": "metrics.loc",
+            "scale": "log",
+            "range": [
+              0.4,
+              8
+            ]
+          }
+        }
+      }
+    },
+    {
+      "match": {
+        "kind": [
+          "repository",
+          "package",
+          "module"
+        ]
+      },
+      "visual": {
+        "params": {
+          "color": {
+            "bind": "tech.0",
+            "scale": "categorical"
+          }
+        }
+      }
+    },
+    {
+      "match": {
+        "kind": [
+          "package",
+          "module",
+          "symbol"
+        ],
+        "tags": "hub"
+      },
+      "visual": {
+        "shape": "hub"
+      }
+    },
+    {
+      "match": {
+        "kind": [
+          "package",
+          "module",
+          "symbol"
+        ],
+        "tags": "entry-point"
+      },
+      "visual": {
+        "shape": "beacon",
+        "params": {
+          "emphasis": 0.6,
+          "label": "always"
+        }
+      }
+    },
+    {
+      "match": {
+        "kind": [
+          "package",
+          "module",
+          "symbol"
+        ],
+        "tags": "minor-entry"
+      },
+      "visual": {
+        "shape": "beacon",
+        "params": {
+          "emphasis": 0.2,
+          "opacity": 0.7
+        }
+      }
+    },
+    {
+      "match": {
+        "kind": "interface"
+      },
+      "visual": {
+        "params": {
+          "emphasis": 0.6,
+          "label": "always"
+        }
+      }
+    },
+    {
+      "match": {
+        "tags": "standalone"
+      },
+      "visual": {
+        "params": {
+          "opacity": 0.6
+        }
+      }
+    },
+    {
+      "match": {
+        "origin": "generated"
+      },
+      "visual": {
+        "params": {
+          "surface": "hologram"
+        }
+      }
+    },
+    {
+      "match": {
+        "origin": "vendored"
+      },
+      "visual": {
+        "params": {
+          "opacity": 0.5
+        }
+      }
+    },
+    {
+      "match": {
+        "tags": "tests"
+      },
+      "visual": {
+        "params": {
+          "opacity": 0.45
+        }
+      }
+    },
+    {
+      "match": {
+        "tags": [
+          "tooling",
+          "ci"
+        ]
+      },
+      "visual": {
+        "params": {
+          "surface": "striped"
+        }
+      }
+    },
+    {
+      "match": {
+        "kind": "external_service"
+      },
+      "visual": {
+        "params": {
+          "color": "muted"
+        }
+      }
+    },
+    {
+      "applies_to": "relationships",
+      "match": {
+        "kind": "calls"
+      },
+      "visual": {
+        "params": {
+          "flow": "forward"
+        }
+      }
+    },
+    {
+      "applies_to": "relationships",
+      "match": {
+        "kind": "notifies"
+      },
+      "visual": {
+        "params": {
+          "color": "accent-4",
+          "flow": "forward"
+        }
+      }
+    },
+    {
+      "applies_to": "relationships",
+      "match": {
+        "kind": [
+          "reads",
+          "writes"
+        ]
+      },
+      "visual": {
+        "params": {
+          "color": "accent-3",
+          "flow": "forward"
+        }
+      }
+    },
+    {
+      "applies_to": "relationships",
+      "match": {
+        "kind": [
+          "publishes",
+          "consumes",
+          "generates"
+        ]
+      },
+      "visual": {
+        "params": {
+          "color": "accent-2",
+          "lift": 2
+        }
+      }
+    },
+    {
+      "applies_to": "groups",
+      "match": {
+        "kind": "layer"
+      },
+      "visual": {
+        "params": {
+          "color": "muted"
+        }
+      }
+    }
+  ],
+  "layout": {
+    "strategy": "circuit",
+    "seed": 7
+  },
+  "homes": [
+    {
+      "id": "page-component",
+      "for": "page component template",
+      "aliases": [
+        "component",
+        "partial",
+        "include"
+      ],
+      "where": "core/templates/core/components/",
+      "summary": "Pieces included by more than one page.",
+      "example": "core/templates/core/components/atlas_panel.html",
+      "status": "proposed",
+      "source": "personalsite",
+      "entity": "personalsite/core/ui",
+      "health": {
+        "files": 8,
+        "follow": 8,
+        "outliers": [],
+        "why": {}
+      }
+    },
+    {
+      "id": "moderation-backend",
+      "for": "comment moderation backend",
+      "aliases": [
+        "moderation check",
+        "spam filter"
+      ],
+      "where": "comments/moderation/backends/",
+      "summary": "Each check subclasses ModerationBackend and is named in COMMENT_MODERATION in settings.",
+      "example": "comments/moderation/backends/heuristics.py",
+      "status": "proposed",
+      "source": "personalsite",
+      "entity": "personalsite/comments/backends",
+      "health": {
+        "files": 4,
+        "follow": 4,
+        "outliers": [],
+        "why": {}
+      }
+    }
+  ],
+  "terms": [
+    {
+      "term": "Recent Log",
+      "means": "The list of site changes on the home and log pages, written from feat, fix and style commits.",
+      "maps": [
+        "personalsite/core/changelog",
+        "personalsite/recent-log",
+        "personalsite/scripts/changelog"
+      ],
+      "status": "proposed"
+    },
+    {
+      "term": "Dock",
+      "means": "The floating comment pill on post and project pages.",
+      "aliases": [
+        "comment pill"
+      ],
+      "maps": [
+        "personalsite/comments/dock"
+      ],
+      "status": "proposed"
+    }
+  ]
+}

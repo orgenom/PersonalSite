@@ -1,10 +1,10 @@
 {
   "site_version": 1,
   "title": "CodeAtlas",
-  "atlas": "atlas/codeatlas.atlas.json",
-  "vocab": "vocab.json",
-  "overlay": "atlas/codeatlas.overlay.json",
-  "published_at": "2026-12-13T03:49:13Z",
+  "atlas": "atlas/codeatlas-52a93631b0.atlas.json",
+  "vocab": "vocab-52a93631b0.json",
+  "overlay": "atlas/codeatlas-52a93631b0.overlay.json",
+  "published_at": "2026-12-13T17:30:15Z",
   "generated_at": "2026-12-12T15:08:41Z",
   "sources": [
     {

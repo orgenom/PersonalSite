@@ -1,11 +1,11 @@
-{# One project as a terminal row: "name/", summary, ATLAS badge, year. Expects `project` (core.content.Project). #}
+{# One project as a terminal row: "name/", summary, status and ATLAS badges, year. Expects `project` (core.content.Project). #}
 <li>
     <a class="row project-row" href="{% url 'core:project-detail' project.slug %}" data-row>
         <span class="project-row__text">
             <span class="project-row__name">{{ project.slug }}<span class="project-row__slash">/</span></span>
             <span class="project-row__summary">{{ project.summary }}</span>
         </span>
-        {% if project.atlas %}<span class="badge">atlas</span>{% else %}<span></span>{% endif %}
+        <span class="project-row__badges">{% if project.status %}<span class="status status--{{ project.status|slugify }}">{{ project.status }}</span>{% endif %}{% if project.atlas %}<span class="badge">atlas</span>{% endif %}</span>
         <span class="project-row__year">{{ project.year|default_if_none:"" }}</span>
         <span class="row__go" aria-hidden="true">→</span>
     </a>

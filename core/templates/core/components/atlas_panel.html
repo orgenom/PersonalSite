@@ -1,5 +1,5 @@
-{# The project's Code Atlas: a still image until opened, then the 3D viewer in a frame. Expects `atlas` (core.atlas.PublishedAtlas). #}
-<section class="block atlas" aria-labelledby="atlas-heading" data-atlas>
+{# The project's Code Atlas: a still image until opened, then the 3D viewer in embed mode in a frame. Expects `atlas` (core.atlas.PublishedAtlas) and `entry` (the project). #}
+<section class="block atlas" aria-labelledby="atlas-heading" data-atlas data-atlas-embed="{{ atlas.embed_url }}">
     <div class="prompt">
         <h2 class="prompt__command" id="atlas-heading"><span class="prompt__sigil">$</span> atlas open {{ atlas.slug }}</h2>
         <a href="{{ atlas.url }}" target="_blank" rel="noopener">full screen ↗<span class="visually-hidden"> (opens in a new tab)</span></a>
@@ -18,4 +18,7 @@
         <a class="button cut atlas__open" href="{{ atlas.url }}" target="_blank" rel="noopener" data-atlas-open data-hotkey="a">open atlas ▸</a>
     </div>
     <p class="atlas__hint" data-atlas-hint>The 3D viewer loads when you open it.</p>
+    {% if atlas.mapped_at or atlas.revision or entry.status %}
+    <p class="atlas__stamp">{% if atlas.mapped_at or atlas.revision %}mapped{% if atlas.mapped_at %} <time datetime="{{ atlas.mapped_at|date:'c' }}">{{ atlas.mapped_at|date:"M j, Y" }}</time>{% endif %}{% if atlas.revision %} at <code>{{ atlas.revision }}</code>{% endif %}{% endif %}{% if entry.status %}{% if atlas.mapped_at or atlas.revision %} · {% endif %}<span class="status status--{{ entry.status|slugify }}">{{ entry.status }}</span>{% if entry.status != "live" and entry.status != "archived" %}: the code has likely moved on{% endif %}{% endif %}</p>
+    {% endif %}
 </section>

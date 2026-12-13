@@ -1,0 +1,101 @@
+# Republishes the Code Atlases in atlases.toml when CodeAtlas cuts a release, and opens a pull request
+# with the result. Nothing is deployed: merge the pull request, then deploy as usual.
+#
+# Started by:
+#   - CodeAtlas's release workflow (a repository_dispatch of type codeatlas-release, with the tag), or
+#   - by hand from the Actions tab, optionally naming a CodeAtlas tag (default: the latest release).
+#
+# Needs one secret, CODEATLAS_READ_TOKEN: a fine-grained token with read access to the contents of
+# orgenom/codeatlas, which is private. It downloads the release wheel and the CodeAtlas showcase atlas.
+# Also needs "Allow GitHub Actions to create and approve pull requests" in this repository's settings.
+#
+# This refreshes atlases (new viewer, same map). Re-mapping a repository runs Claude Code and stays a
+# local step: python scripts/atlas.py remap <slug>.
+name: atlas refresh
+
+on:
+  repository_dispatch:
+    types: [codeatlas-release]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "CodeAtlas release tag (empty: the latest release)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: atlas-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ secrets.CODEATLAS_READ_TOKEN }}
+      CODEATLAS_REPO: orgenom/codeatlas
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Work out the CodeAtlas tag
+        env:
+          WANTED: ${{ github.event.client_payload.tag || inputs.tag }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Add the CODEATLAS_READ_TOKEN secret (read access to $CODEATLAS_REPO contents)."
+            exit 1
+          fi
+          tag="$WANTED"
+          if [ -z "$tag" ]; then
+            tag=$(gh release view --repo "$CODEATLAS_REPO" --json tagName --jq .tagName)
+          fi
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Install CodeAtlas from the release wheel
+        run: |
+          gh release download "$TAG" --repo "$CODEATLAS_REPO" --pattern 'codeatlas-*-py3-none-any.whl' --dir "$RUNNER_TEMP/wheel"
+          uv tool install "$RUNNER_TEMP"/wheel/codeatlas-*.whl
+          codeatlas --version
+
+      # The CodeAtlas repository uses SHA-256 object names, which actions/checkout cannot fetch yet.
+      - name: Check out CodeAtlas at the tag
+        run: |
+          mkdir -p "$RUNNER_TEMP/workspaces/CodeAtlas"
+          cd "$RUNNER_TEMP/workspaces/CodeAtlas"
+          git init -q --object-format=sha256 .
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${CODEATLAS_REPO}"
+          git fetch -q --depth=1 origin "refs/tags/$TAG"
+          git checkout -q FETCH_HEAD
+
+      - name: Install the poster renderer
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      # --no-history keeps each atlas's published history overlay: a shallow clone has too little to mine.
+      - name: Refresh every atlas
+        env:
+          ATLAS_WORKSPACES: ${{ runner.temp }}/workspaces
+        run: python scripts/atlas.py refresh --all --yes --no-history
+
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: atlas-refresh/${{ env.TAG }}
+          commit-message: "chore: refresh atlases for CodeAtlas ${{ env.TAG }}"
+          title: "Refresh atlases for CodeAtlas ${{ env.TAG }}"
+          body: |
+            Republished every atlas in `atlases.toml` with the CodeAtlas ${{ env.TAG }} viewer.
+
+            Check a project page with an atlas, then merge and deploy (`python scripts/remote.py`).
+          add-paths: static/atlases
+          delete-branch: true

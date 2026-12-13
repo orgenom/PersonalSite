@@ -1,0 +1,20 @@
+# Code Atlas maps published on the site. scripts/atlas.py reads this file; a project shows one
+# with `atlas = "<slug>"` in its front matter.
+#
+#   title   the title written into the published site.json
+#   repo    the mapped repository: "." for this one, else its folder under the workspaces folder
+#           (scripts/atlas.py --workspaces, default: this repository's parent folder)
+#   atlas   the atlas file inside that repository
+#   source  the source id the atlas gives that repository
+
+[atlas.code-atlas]
+title = "CodeAtlas"
+repo = "CodeAtlas"
+atlas = "src/codeatlas/showcase/codeatlas.atlas.json"
+source = "codeatlas"
+
+[atlas.personal-site]
+title = "PersonalSite"
+repo = "."
+atlas = ".codeatlas/personalsite.atlas.json"
+source = "personalsite"

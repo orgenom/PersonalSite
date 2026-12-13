@@ -194,6 +194,8 @@ class Project(Entry):
         order: Lower numbers list first; ties sort by title.
         atlas: Folder name of a published Code Atlas under ``static/atlases/``.
         thumbnail: Static path of an image for the project, e.g. ``core/svg/django.svg``.
+        status: Where the project stands, shown as a label when set, e.g. ``"building"``. Free text;
+            the intended words are live, building, prototype, paused and archived.
     """
 
     type_name: ClassVar[str] = "projects"
@@ -206,6 +208,7 @@ class Project(Entry):
     order: int = 100
     atlas: str = ""
     thumbnail: str = ""
+    status: str = ""
 
     @classmethod
     def clean_meta(cls, meta: dict[str, Any], source: str) -> dict[str, Any]:
@@ -216,7 +219,7 @@ class Project(Entry):
         for key in ("year", "order"):
             if key in meta and (not isinstance(meta[key], int) or isinstance(meta[key], bool)):
                 raise ContentError(f"{source}: '{key}' must be a whole number")
-        for key in ("repo_url", "live_url", "atlas", "thumbnail"):
+        for key in ("repo_url", "live_url", "atlas", "thumbnail", "status"):
             if key in meta and not isinstance(meta[key], str):
                 raise ContentError(f"{source}: '{key}' must be a string")
         if "featured" in meta and not isinstance(meta["featured"], bool):
