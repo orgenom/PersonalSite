@@ -144,6 +144,6 @@ class RepositoryContentTests(SimpleTestCase):
             content.write("projects", "hidden.md", 'title = "Hidden"\nfeatured = false')
             response = self.client.get(reverse("core:home"))
         self.assertContains(response, "demo<span")
-        self.assertContains(response, 'href="https://github.com/x/demo"')
+        self.assertContains(response, 'href="/projects/demo/"')
         self.assertNotContains(response, "Hidden")
     #endregion

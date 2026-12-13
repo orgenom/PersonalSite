@@ -25,12 +25,17 @@ def _page_paths(subdir: str, name_prefix: str) -> list:
     ]
 
 
-# To add a new project/blog page: drop a hand-written template into
-# templates/core/projects/ or templates/core/blogs/ - its URL is auto-detected below.
+# Projects and posts come from Markdown files in content/ (see core/content/).
+# A hand-written template in templates/core/projects/ or templates/core/blogs/ still gets its own URL,
+# and is listed first so it wins over a Markdown entry with the same slug.
 urlpatterns = [
     path("", views.HomePageView.as_view(), name="home"),
     path("about/", TemplateView.as_view(template_name="core/about.html"), name="about"),
     path("resume.pdf", views.resume_pdf, name="resume-pdf"),
     *_page_paths("projects", "project"),
     *_page_paths("blogs", "blog"),
+    path("projects/", views.ProjectListView.as_view(), name="project-list"),
+    path("projects/<slug:slug>/", views.ProjectDetailView.as_view(), name="project-detail"),
+    path("posts/", views.PostListView.as_view(), name="post-list"),
+    path("posts/<slug:slug>/", views.PostDetailView.as_view(), name="post-detail"),
 ]

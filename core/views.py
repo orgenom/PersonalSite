@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from typing import Any, Final
 
-from django.http import HttpRequest, HttpResponse
+from django.http import Http404, HttpRequest, HttpResponse
 from django.views.generic import TemplateView
 
-from .content import Project, get_store
+from .content import Entry, Project, get_store
 
 
 class HomePageView(TemplateView):
@@ -21,7 +21,79 @@ class HomePageView(TemplateView):
         projects: list[Project] = store.all("projects")  # type: ignore[assignment]
         context["projects"] = [project for project in projects if project.featured]
         context["posts"] = store.all("posts")[: self.latest_posts]
+        context["project_count"] = len(projects)
         return context
+
+
+#region Content pages
+class ContentListView(TemplateView):
+    """List every visible entry of one content type.
+
+    Subclasses set ``entry_type`` (a name registered in ``core.content``) and ``template_name``.
+    A ``?tag=`` query narrows the list to entries carrying that tag.
+    """
+
+    entry_type: str = ""
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        """Add ``entries``, ``tags`` (all tags of the type) and ``active_tag``."""
+        context = super().get_context_data(**kwargs)
+        store = get_store()
+        entries: list[Entry] = store.all(self.entry_type)
+        active_tag = self.request.GET.get("tag", "").strip().lower()
+        if active_tag:
+            entries = [entry for entry in entries if active_tag in entry.tags]
+        context.update(entries=entries, tags=store.tags(self.entry_type), active_tag=active_tag)
+        return context
+
+
+class ContentDetailView(TemplateView):
+    """Show one entry of a content type, looked up by the ``slug`` URL argument.
+
+    Subclasses set ``entry_type`` and ``template_name``. Unknown slugs and hidden drafts are 404s.
+    """
+
+    entry_type: str = ""
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        """Add ``entry`` plus ``newer`` and ``older``, its neighbours in list order."""
+        context = super().get_context_data(**kwargs)
+        store = get_store()
+        entry = store.get(self.entry_type, kwargs["slug"])
+        if entry is None:
+            raise Http404(f"No {self.entry_type} entry '{kwargs['slug']}'")
+        newer, older = store.neighbours(self.entry_type, entry.slug)
+        context.update(entry=entry, newer=newer, older=older)
+        return context
+
+
+class ProjectListView(ContentListView):
+    """All projects, featured or not."""
+
+    entry_type = "projects"
+    template_name = "core/project_list.html"
+
+
+class ProjectDetailView(ContentDetailView):
+    """A project's README-style page."""
+
+    entry_type = "projects"
+    template_name = "core/project_detail.html"
+
+
+class PostListView(ContentListView):
+    """All posts, newest first, filterable by tag."""
+
+    entry_type = "posts"
+    template_name = "core/post_list.html"
+
+
+class PostDetailView(ContentDetailView):
+    """One post."""
+
+    entry_type = "posts"
+    template_name = "core/post_detail.html"
+#endregion
 
 
 def _build_resume_pdf() -> bytes:

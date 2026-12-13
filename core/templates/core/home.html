@@ -13,7 +13,10 @@
 <div class="split home-sections">
     <!-- #region Projects -->
     <section class="block" id="projects" aria-labelledby="projects-heading">
-        <h2 class="prompt" id="projects-heading"><span><span class="prompt__sigil">$</span> ls projects/</span></h2>
+        <div class="prompt">
+            <h2 class="prompt__command" id="projects-heading"><span class="prompt__sigil">$</span> ls projects/</h2>
+            <a href="{% url 'core:project-list' %}">all {{ project_count }} →</a>
+        </div>
         <ul class="rows">
             {% for project in projects %}
                 {% include "core/components/project_list_item.html" %}
@@ -27,7 +30,10 @@
     <div class="stack">
         <!-- #region Posts -->
         <section class="block" id="posts" aria-labelledby="posts-heading">
-            <h2 class="prompt" id="posts-heading"><span><span class="prompt__sigil">$</span> ls posts/ | head -3</span></h2>
+            <div class="prompt">
+                <h2 class="prompt__command" id="posts-heading"><span class="prompt__sigil">$</span> ls posts/ | head -3</h2>
+                <a href="{% url 'core:post-list' %}">all →</a>
+            </div>
             <ul class="rows">
                 {% for post in posts %}
                     {% include "core/components/blog_list_item.html" %}

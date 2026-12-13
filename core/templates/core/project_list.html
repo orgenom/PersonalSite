@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Projects | {{ site_name }}{% endblock %}
+
+{% block content %}
+<!-- #region Projects -->
+<section class="block listing" aria-labelledby="projects-heading">
+    <p class="prompt"><span><span class="prompt__sigil">$</span> ls projects/</span></p>
+    <h1 class="page-title" id="projects-heading">Projects</h1>
+    <ul class="rows listing__rows">
+        {% for project in entries %}
+            {% include "core/components/project_list_item.html" %}
+        {% empty %}
+            <li class="empty">No projects published yet.</li>
+        {% endfor %}
+    </ul>
+</section>
+<!-- #endregion -->
+{% endblock %}
+
+{% block status_label %}projects{% endblock %}
+{% block status_path %}~/projects{% endblock %}
+{% block status_hints %}j/k move · enter open · r resume{% endblock %}
