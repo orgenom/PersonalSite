@@ -2,7 +2,7 @@
 
 The banner is drawn as shapes rather than text so it looks the same everywhere: the site's web
 fonts don't include the block and box-drawing characters figlet uses, and fallback fonts don't
-line up. Each word goes on its own line; shorter words are letter-spaced to the widest word.
+line up. Each word goes on its own line; shorter words are letter-spaced evenly to the widest word.
 
 Usage (pyfiglet is only needed here, not by the site):
     pip install pyfiglet
@@ -46,10 +46,18 @@ def box_path(char: str, x: float, y: float) -> str:
 
 # region Layout
 @dataclass(frozen=True)
-class Line:
-    """One word's figlet rows, already padded to the banner's width."""
+class Glyph:
+    """One letter's figlet rows and its left edge in SVG units."""
 
     rows: list[str]
+    x: float
+
+
+@dataclass(frozen=True)
+class Line:
+    """One word: its letters, already spaced to the banner's width."""
+
+    glyphs: list[Glyph]
     css_class: str
 
 
@@ -66,51 +74,52 @@ def render_word(word: str, font: str) -> list[list[str]]:
     return letters
 
 
-def join_letters(letters: list[list[str]], width: int) -> list[str]:
-    """Join letters left to right, spreading spare columns evenly between them to reach ``width``."""
-    height = max(len(rows) for rows in letters)
-    letters = [rows + [" " * len(rows[0])] * (height - len(rows)) for rows in letters]
-    spare = max(width - sum(len(rows[0]) for rows in letters), 0)
+def place_letters(letters: list[list[str]], width_units: float) -> list[Glyph]:
+    """Lay letters left to right, sharing the spare width equally between every pair of letters.
+
+    The gaps may be fractions of a column, so a word one column short of the widest still spreads
+    evenly instead of putting the whole column between two letters.
+    """
+    natural = sum(len(rows[0]) for rows in letters) * CELL_W
     gaps = len(letters) - 1
-    out = [""] * height
-    for index, rows in enumerate(letters):
-        for r in range(height):
-            out[r] += rows[r]
-        if index < gaps:
-            extra = spare // gaps + (1 if index < spare % gaps else 0)
-            for r in range(height):
-                out[r] += " " * extra
-    return out
+    gap = max(width_units - natural, 0) / gaps if gaps else 0
+    glyphs, x = [], 0.0
+    for rows in letters:
+        glyphs.append(Glyph(rows, round(x, 3)))
+        x += len(rows[0]) * CELL_W + gap
+    return glyphs
 
 
-def svg(lines: list[Line], gap_rows: int = 1) -> str:
+def svg(lines: list[Line], width_units: float, gap_rows: int = 1) -> str:
     """The banner as one SVG: merged rectangles for blocks, thin paths for the shadow lines."""
-    width = max(len(row) for line in lines for row in line.rows)
     parts: list[str] = []
     y_row = 0
     for line in lines:
         rects, paths = [], []
-        for r, row in enumerate(line.rows):
-            y = (y_row + r) * CELL_H
-            c = 0
-            while c < len(row):
-                if row[c] == "█":  # Merge a run of blocks into one rectangle.
-                    start = c
-                    while c < len(row) and row[c] == "█":
-                        c += 1
-                    rects.append(f'<rect x="{start * CELL_W}" y="{y}" width="{(c - start) * CELL_W}" height="{CELL_H}"/>')
-                    continue
-                if row[c] != " ":
-                    paths.append(box_path(row[c], c * CELL_W, y))
-                c += 1
+        height = max(len(glyph.rows) for glyph in line.glyphs)
+        for glyph in line.glyphs:
+            for r, row in enumerate(glyph.rows):
+                y = (y_row + r) * CELL_H
+                c = 0
+                while c < len(row):
+                    if row[c] == "█":  # Merge a run of blocks into one rectangle.
+                        start = c
+                        while c < len(row) and row[c] == "█":
+                            c += 1
+                        x = round(glyph.x + start * CELL_W, 3)
+                        rects.append(f'<rect x="{x:g}" y="{y}" width="{(c - start) * CELL_W}" height="{CELL_H}"/>')
+                        continue
+                    if row[c] != " ":
+                        paths.append(box_path(row[c], round(glyph.x + c * CELL_W, 3), y))
+                    c += 1
         parts.append(
             f'<g class="{line.css_class}"><g class="banner__blocks">{"".join(rects)}</g>'
             f'<path class="banner__shadow" d="{"".join(paths)}"/></g>'
         )
-        y_row += len(line.rows) + gap_rows
-    height = (y_row - gap_rows) * CELL_H
+        y_row += height + gap_rows
+    total_height = (y_row - gap_rows) * CELL_H
     return (
-        f'<svg class="banner" viewBox="0 0 {width * CELL_W} {height}" aria-hidden="true" focusable="false" '
+        f'<svg class="banner" viewBox="0 0 {width_units:g} {total_height}" aria-hidden="true" focusable="false" '
         f'xmlns="http://www.w3.org/2000/svg">{"".join(parts)}</svg>\n'
     )
 # endregion
@@ -123,10 +132,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--font", default="ansi_shadow", help="figlet font (default: ansi_shadow)")
     args = parser.parse_args(argv)
     words = [render_word(word, args.font) for word in args.words]
-    natural = [sum(len(rows[0]) for rows in letters) for letters in words]
-    width = max(natural)
-    lines = [Line(join_letters(letters, width), f"banner__line banner__line--{i + 1}") for i, letters in enumerate(words)]
-    sys.stdout.write(svg(lines))
+    width_units = max(sum(len(rows[0]) for rows in letters) for letters in words) * CELL_W
+    lines = [
+        Line(place_letters(letters, width_units), f"banner__line banner__line--{i + 1}")
+        for i, letters in enumerate(words)
+    ]
+    sys.stdout.write(svg(lines, width_units))
     return 0
 
 
