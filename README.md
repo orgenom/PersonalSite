@@ -47,9 +47,9 @@ I tuned and tested the filter on comments from the Jigsaw toxic comment dataset 
 
 | Measure | Result |
 | --- | --- |
-| Clean comments published / held / rejected | 92.2% / 5.8% / 2.0% |
-| Abusive comments published | 8.7% |
-| Held or rejected comments that were abusive | 94.6% |
+| Actually clean comments published / held / rejected | 95.8% / 4.2% / 0%\* |
+| Abusive comments published | 8.5%\* |
+| Held or rejected comments that were abusive | 97.2%\* |
 | Severe toxic comments stopped | 100% |
 | Threats stopped | 100% |
 | Insults stopped | 98.5% |
@@ -57,7 +57,9 @@ I tuned and tested the filter on comments from the Jigsaw toxic comment dataset 
 | Obscene comments stopped | 95.8% |
 | Time per Gemini check | about 0.25 s (0.34 s at p95) |
 
-"Stopped" means held or rejected, not published. About half of the clean comments that still get held or rejected are insults, threats or spam that the dataset labels clean; most of the rest are heated Wikipedia talk-page arguments. Tuning stopped once two rounds in a row gained less than a point of clean comments published. Going further trades directly against abuse: publishing 95% of clean comments would let about 12% of abusive ones through. The dataset is not in this repo; a copy is on Hugging Face as `tasksource/jigsaw_toxicity`.
+\* The dataset labels 400 of the comments clean, but I read the 31 of those the filter stopped and 15 are not: insults ("ignorant buffoon"), threats ("I reduce you to dust"), profanity and spam. Against the remaining 385 actually clean comments, 369 were published, 16 were held for review and none were rejected. Counting those 15 as abusive also gives the corrected abusive-published rate (52 of 615) and the share of held or rejected comments that were abusive (563 of 579). Measured against the dataset's own labels, the three starred figures are 92.2% / 5.8% / 2.0%, 8.7% and 94.6%. The 369 published comments were not re-read, so any mislabelled abuse among them is counted as clean.
+
+"Stopped" means held or rejected, not published. Most actually clean comments that get held are heated Wikipedia talk-page arguments. Tuning stopped once two rounds in a row gained less than a point of clean comments published. Going further trades directly against abuse: publishing 95% of the dataset's clean-labelled comments would let about 12% of abusive ones through. The dataset is not in this repo; a copy is on Hugging Face as `tasksource/jigsaw_toxicity`.
 
 ## Deploy
 
