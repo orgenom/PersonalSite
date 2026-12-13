@@ -1,7 +1,9 @@
 asgiref==3.10.0
 Django==6.1
 gunicorn==26.2.0
+Markdown==3.11.4
 packaging==25.0
+Pygments==2.21.0
 python-dotenv==1.2.4
 sqlparse==0.5.3
 whitenoise==6.12.0
