@@ -9,15 +9,18 @@ from .content import Project, get_store
 
 
 class HomePageView(TemplateView):
-    """Render the landing page with the featured projects from ``content/projects/``."""
+    """Render the landing page: featured projects and the latest posts from ``content/``."""
 
     template_name = "core/home.html"
+    latest_posts = 3
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
-        """Add ``projects``: featured projects in list order."""
+        """Add ``projects`` (featured, in list order) and ``posts`` (the newest ``latest_posts``)."""
         context = super().get_context_data(**kwargs)
-        projects: list[Project] = get_store().all("projects")  # type: ignore[assignment]
+        store = get_store()
+        projects: list[Project] = store.all("projects")  # type: ignore[assignment]
         context["projects"] = [project for project in projects if project.featured]
+        context["posts"] = store.all("posts")[: self.latest_posts]
         return context
 
 

@@ -1,41 +1,73 @@
 from django.test import SimpleTestCase
 from django.urls import reverse
 
+from .content_helpers import TemporaryContent
+
 
 class HomePageTests(SimpleTestCase):
-    # region About navigation
-    def test_home_page_has_compact_about_link(self) -> None:
-        """The hero links to About and the contact links without showing the biography."""
+    # region Orbit shell
+    def test_home_page_is_a_terminal_session(self) -> None:
+        """The hero is a whoami prompt with the name, tagline and contact links."""
         response = self.client.get(reverse("core:home"))
-        self.assertContains(response, 'class="site-header hero" data-hero')
-        self.assertContains(
-            response,
-            f'<a class="hero__more hud" href="{reverse("core:about")}" data-flip>',
-        )
-        self.assertContains(response, "More </span>About Me")
-        self.assertContains(response, 'class="profile-links hud"', count=1)
-        self.assertContains(response, "core/js/hero.js")
-        self.assertNotContains(response, 'class="intro__greeting"')
-        self.assertNotContains(
-            response, "I have a passion for knowledge and challenges"
-        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "$</span> whoami", html=False)
+        self.assertContains(response, '<h1 class="hero__name" id="hero-name">Christian Monegro</h1>', html=True)
+        self.assertContains(response, 'href="https://github.com/orgenom"')
+        self.assertContains(response, 'class="earth"')
+        self.assertContains(response, "core/js/orbit.js")
+        self.assertNotContains(response, "night-sky.js")
+
+    def test_shell_has_logo_nav_and_status_bar(self) -> None:
+        response = self.client.get(reverse("core:home"))
+        self.assertContains(response, '>CM</a>')
+        self.assertContains(response, f'href="{reverse("core:about")}"')
+        self.assertContains(response, f'href="{reverse("core:resume-pdf")}"')
+        self.assertContains(response, '<span class="status-bar__label">home</span>', html=True)
 
     def test_about_page_shows_existing_introduction(self) -> None:
-        """About preserves the current introduction, photo, and return link."""
+        """About keeps the introduction and photo, and marks itself current in the nav."""
         response = self.client.get(reverse("core:about"))
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "core/about.html")
         self.assertContains(response, "<h1", count=1)
-        self.assertContains(response, "About Me")
         self.assertContains(
             response,
             "Hey, Welcome to my personal website, where I share my projects and ideas. "
             "I have a passion for knowledge and challenges",
         )
         self.assertContains(response, "core/images/meanddad_crop.jpg")
-        self.assertContains(response, f'href="{reverse("core:home")}"')
-        self.assertContains(response, "<span>Back</span>", html=True)
+        self.assertContains(response, 'aria-current="page">about</a>')
+        self.assertContains(response, '<span class="status-bar__label">about</span>', html=True)
+    # endregion
 
+    # region Lists
+    def test_home_page_lists_projects_as_rows(self) -> None:
+        with TemporaryContent() as content:
+            content.write(
+                "projects", "demo.md",
+                'title = "Demo"\nsummary = "A demo"\nyear = 2024\natlas = "demo"\nrepo_url = "https://github.com/x/demo"',
+            )
+            content.write("projects", "plain.md", 'title = "Plain"')
+            response = self.client.get(reverse("core:home"))
+        self.assertContains(response, '<span class="project-row__name">demo<span class="project-row__slash">/</span></span>', html=True)
+        self.assertContains(response, "A demo")
+        self.assertContains(response, '<span class="badge">atlas</span>', count=1, html=True)
+        self.assertContains(response, 'href="https://github.com/x/demo"')
+
+    def test_home_page_shows_three_newest_posts(self) -> None:
+        with TemporaryContent() as content:
+            for day in range(1, 5):
+                content.write("posts", f"p{day}.md", f'title = "Post {day}"\ndate = 2026-01-0{day}')
+            response = self.client.get(reverse("core:home"))
+        self.assertContains(response, "Post 4")
+        self.assertContains(response, "Post 2")
+        self.assertNotContains(response, "Post 1")
+
+    def test_home_page_shows_empty_states(self):
+        with TemporaryContent():
+            response = self.client.get(reverse("core:home"))
+        self.assertContains(response, "No posts published yet.")
+        self.assertContains(response, "No projects published yet.")
     # endregion
 
     def test_resume_pdf(self):
@@ -44,42 +76,9 @@ class HomePageTests(SimpleTestCase):
         self.assertEqual(response["Content-Type"], "application/pdf")
         self.assertTrue(response.content.startswith(b"%PDF"))
 
-    def test_home_page_lists_projects(self):
-        """Project cards render and link straight to their GitHub repositories."""
-        response = self.client.get(reverse("core:home"))
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Jasper Link")
-        self.assertContains(response, 'class="project-card hud hud--panel"')
-        self.assertContains(response, 'href="https://github.com/orgenom/JasperLink"')
-        self.assertContains(response, "View on GitHub")
-        self.assertNotContains(response, "{% include")
+    def test_static_assets_exist(self):
+        """The shell's stylesheet and script are found by collectstatic."""
+        from django.contrib.staticfiles import finders
 
-    def test_project_card_live_button_only_when_live_url_given(self) -> None:
-        """A live_url adds a "View Live" button; cards without one keep only GitHub."""
-        from django.template.loader import render_to_string
-
-        base = {
-            "heading": "Demo",
-            "repo_url": "https://github.com/x/y",
-            "tech_stack": "",
-        }
-        with_live = render_to_string(
-            "core/components/project_list_item.html",
-            {**base, "live_url": "https://demo.example"},
-        )
-        without_live = render_to_string("core/components/project_list_item.html", base)
-
-        self.assertIn('href="https://demo.example"', with_live)
-        self.assertIn("View Live", with_live)
-        self.assertIn("project-card--live", with_live)
-        self.assertNotIn("View Live", without_live)
-        self.assertNotIn("project-card--live", without_live)
-
-    def test_home_page_shows_no_posts_placeholder(self):
-        response = self.client.get(reverse("core:home"))
-        self.assertContains(response, "No posts published yet.")
-
-    def test_static_stylesheet_is_served(self):
-        response = self.client.get("/static/core/css/base.css")
-        self.assertEqual(response.status_code, 200)
-        self.assertIn("text/css", response["Content-Type"])
+        for path in ("core/css/base.css", "core/js/orbit.js"):
+            self.assertIsNotNone(finders.find(path), path)
