@@ -27,7 +27,8 @@ EMAIL = re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b")
 PHONE = re.compile(
     r"(?:\+\d{1,3}[\s.-]?)?\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b|\+\d[\d\s().-]{8,}\d"
 )
-CHARACTER_FLOOD = re.compile(r"(\S)\1{11,}")
+# Letters, digits and ! or ? only: runs of ':' '=' '-' '*' are indentation and rules in plain text.
+CHARACTER_FLOOD = re.compile(r"([\w!?])\1{11,}")
 # endregion
 
 

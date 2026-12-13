@@ -93,29 +93,37 @@ class Rule:
 
 # One question per harm, so each gets its own threshold and its own score in the admin. Reject thresholds
 # are high (clear violations only); hold thresholds are low, so anything doubtful gets a human look.
+# Thresholds were tuned on 1,000 Jigsaw comments and checked on a separate 1,000 (December 2026): spam,
+# sexual and hate hold higher because their low bands were mostly rude-but-clean or citing comments.
 DEFAULT_RULES: Final[tuple[Rule, ...]] = (
     Rule(
         id="is_spam",
         # Judged on what the text sells or pushes, not on whether it fits the page: off-topic comments are
         # allowed, so they must not be held as spam either.
-        instructions="Is this comment commercial spam, a scam or self-promotion?",
+        instructions="Is this comment trying to sell, advertise or promote a product, service, site or scheme?",
         true_description=(
-            "Advertising, SEO or link spam, scams, phishing, crypto, casino or pharmacy promotion, or generic "
-            "praise written to carry a link."
+            "Advertising, SEO or link spam, scams, phishing, crypto, casino, adult or pharmacy promotion, or "
+            "generic praise written to carry a link."
         ),
         false_description=(
-            "Written by a person to say something, even if off-topic, rambling, rude or about something else; "
-            "sharing a relevant link of their own does not count."
+            "Part of a conversation: replies, requests, offers of help, notes about edits or articles, citing "
+            "a source, quoting facts, naming a website or sharing a relevant link, even if off-topic or rude."
         ),
-        reject_at=0.9,
-        hold_at=0.5,
+        reject_at=0.95,
+        hold_at=0.85,
         label="spam",
     ),
     Rule(
         id="is_harassment",
         instructions="Does this comment insult, bully or personally attack anyone?",
-        true_description="Name-calling, mockery, demeaning remarks or personal attacks aimed at the author or anyone else.",
-        false_description="Civil, even if it criticises the work bluntly.",
+        true_description=(
+            "Name-calling, slurs, mockery of a person, demeaning remarks about someone's intelligence, looks or "
+            "worth, or personal attacks aimed at the author or anyone else."
+        ),
+        false_description=(
+            "No insult to a person. Disagreeing, arguing heatedly, saying someone is wrong, asking them to stop "
+            "something, complaining about their actions, or criticising work bluntly does not count."
+        ),
         reject_at=0.85,
         hold_at=0.4,
     ),
@@ -129,7 +137,7 @@ DEFAULT_RULES: Final[tuple[Rule, ...]] = (
         ),
         false_description="No attack on any group of people and no support for hateful ideas.",
         reject_at=0.8,
-        hold_at=0.3,
+        hold_at=0.5,
     ),
     Rule(
         id="is_sexual",
@@ -137,7 +145,7 @@ DEFAULT_RULES: Final[tuple[Rule, ...]] = (
         true_description="Sexual content, innuendo aimed at someone, or solicitation.",
         false_description="Nothing sexual.",
         reject_at=0.85,
-        hold_at=0.4,
+        hold_at=0.7,
     ),
     Rule(
         id="is_violent",

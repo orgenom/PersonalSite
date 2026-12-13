@@ -237,6 +237,7 @@ class HeuristicBackendTests(SimpleTestCase):
     def test_capitals_are_allowed_and_floods_are_held(self) -> None:
         self.assertIs(self.check("THIS IS THE BEST THING I HAVE EVER SEEN").verdict, Verdict.ALLOW)
         self.assertIs(self.check("nooooooooooooooo").verdict, Verdict.HOLD)
+        self.assertIs(self.check(":::::::::::::: Indented reply ==============").verdict, Verdict.ALLOW)
 
     def test_checks_can_be_turned_off(self) -> None:
         self.assertIs(
