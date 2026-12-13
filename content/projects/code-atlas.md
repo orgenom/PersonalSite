@@ -4,6 +4,7 @@ summary = "Turns a codebase into an interactive 3D map in the browser."
 year = 2026
 stack = ["Python", "Pydantic", "TypeScript", "Three.js", "Vite"]
 order = 10
+atlas = "code-atlas"
 draft = true
 +++
 

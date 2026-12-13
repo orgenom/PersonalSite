@@ -5,6 +5,7 @@ from typing import Any, Final
 from django.http import Http404, HttpRequest, HttpResponse
 from django.views.generic import TemplateView
 
+from .atlas import find_atlas
 from .changelog import recent_log
 from .content import Entry, Project, get_store
 
@@ -90,10 +91,16 @@ class ProjectListView(ContentListView):
 
 
 class ProjectDetailView(ContentDetailView):
-    """A project's README-style page."""
+    """A project's README-style page, with its Code Atlas beside it when one is published."""
 
     entry_type = "projects"
     template_name = "core/project_detail.html"
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        """Add ``atlas``: the published atlas named by the project's ``atlas`` field, or ``None``."""
+        context = super().get_context_data(**kwargs)
+        context["atlas"] = find_atlas(context["entry"].atlas)
+        return context
 
 
 class PostListView(ContentListView):
