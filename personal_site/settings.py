@@ -133,6 +133,10 @@ ATLAS_STATIC_DIR = "atlases"
 #region Recent Log
 # Written from git history by scripts/changelog.py at deploy time (the container has no git).
 RECENT_LOG_FILE = Path(os.environ.get("DJANGO_RECENT_LOG_FILE", BASE_DIR / "core" / "data" / "changelog.json"))
+# Each entry links here, with {hash} replaced by its commit hash. Set it empty to show plain hashes.
+RECENT_LOG_COMMIT_URL = os.environ.get(
+    "DJANGO_RECENT_LOG_COMMIT_URL", "https://github.com/orgenom/PersonalSite/commit/{hash}"
+)
 #endregion
 
 #region Comments

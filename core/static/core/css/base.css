@@ -555,6 +555,16 @@ a:hover {
     color: var(--accent);
 }
 
+/* Linked rows keep their colours; the subject lights up on hover. */
+a.log-row {
+    color: var(--fg);
+}
+
+a.log-row:hover .log-row__subject,
+a.log-row:focus-visible .log-row__subject {
+    color: var(--accent);
+}
+
 .log-row__subject {
     white-space: nowrap;
     overflow: hidden;
