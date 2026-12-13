@@ -102,7 +102,8 @@ STORAGES = {
         "BACKEND": "django.core.files.storage.FileSystemStorage",
     },
     "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+        # Hashed file names, so each deploy gets new static URLs (see core/storage.py).
+        "BACKEND": "core.storage.HashedStaticFilesStorage",
     },
 }
 
