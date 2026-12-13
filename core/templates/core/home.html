@@ -43,6 +43,22 @@
             </ul>
         </section>
         <!-- #endregion -->
+
+        <!-- #region Recent Log -->
+        <section class="block block--tight" id="log" aria-labelledby="log-heading">
+            <div class="prompt">
+                <h2 class="prompt__command" id="log-heading"><span class="prompt__sigil">$</span> git log -3<span class="prompt__note">recent log</span></h2>
+                <a href="{% url 'core:log' %}">full log →</a>
+            </div>
+            <ul class="rows">
+                {% for change in log %}
+                    {% include "core/components/log_item.html" %}
+                {% empty %}
+                    <li class="log-row log-row--empty">No changes logged yet.</li>
+                {% endfor %}
+            </ul>
+        </section>
+        <!-- #endregion -->
     </div>
 </div>
 {% endblock %}

@@ -1,0 +1,6 @@
+{# One Recent Log line: short hash, subject, date. Expects `change` (core.changelog.LogEntry). #}
+<li class="log-row">
+    <span class="log-row__hash">{{ change.hash }}</span>
+    <span class="log-row__subject" title="{{ change.subject }}">{{ change.subject }}</span>
+    <time class="log-row__date" datetime="{{ change.date|date:'c' }}">{{ change.date|date:"M d" }}</time>
+</li>

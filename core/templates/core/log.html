@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Recent Log | {{ site_name }}{% endblock %}
+
+{% block content %}
+<!-- #region Log -->
+<section class="block listing" aria-labelledby="log-heading">
+    <p class="prompt"><span><span class="prompt__sigil">$</span> git log --oneline --grep="^feat\|^fix\|^style"</span></p>
+    <h1 class="page-title" id="log-heading">Recent Log</h1>
+    <p class="muted listing__lead">Changes to this site, from its commit history.</p>
+    <ul class="rows listing__rows log-table">
+        {% for change in log %}
+        <li class="log-row log-row--wide">
+            <span class="log-row__hash">{{ change.hash }}</span>
+            <span class="badge badge--quiet">{{ change.type }}{% if change.scope %}({{ change.scope }}){% endif %}</span>
+            <span class="log-row__subject">{{ change.subject }}</span>
+            <time class="log-row__date" datetime="{{ change.date|date:'c' }}">{{ change.date|date:"M d, Y" }}</time>
+        </li>
+        {% empty %}
+        <li class="empty">No changes logged yet.</li>
+        {% endfor %}
+    </ul>
+</section>
+<!-- #endregion -->
+{% endblock %}
+
+{% block status_label %}log{% endblock %}
+{% block status_path %}~/log{% endblock %}

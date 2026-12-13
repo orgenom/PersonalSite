@@ -89,6 +89,11 @@ CONTENT_INCLUDE_DRAFTS = os.environ.get("DJANGO_CONTENT_DRAFTS", "1" if DEBUG el
 CONTENT_CACHE = not DEBUG
 #endregion
 
+#region Recent Log
+# Written from git history by scripts/changelog.py at deploy time (the container has no git).
+RECENT_LOG_FILE = Path(os.environ.get("DJANGO_RECENT_LOG_FILE", BASE_DIR / "core" / "data" / "changelog.json"))
+#endregion
+
 #region Steam
 # Credentials for the About page game widgets (see core/steam.py). Leave unset to hide them.
 # API key: https://steamcommunity.com/dev/apikey - never commit it; provide it via the environment.
