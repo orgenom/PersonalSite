@@ -28,6 +28,8 @@ REMOTE_DIR = f"Workspaces/{PROJECT}"
 STEPS: dict[str, str] = {
     "sync": "git fetch --prune origin && git checkout {branch} && git pull --ff-only origin {branch}",
     "check-env": "(test -f .env || (echo 'missing .env on remote; rerun with --env' >&2; exit 1))",
+    # The container has no git, so the Recent Log is written on the host before the image is built.
+    "changelog": "(python3 scripts/changelog.py || echo 'changelog: skipped, the Recent Log keeps its last copy' >&2)",
     "up": "docker compose up -d --build",
     "build-nocache": "docker compose build --no-cache --pull",
     "recreate": "docker compose up -d --force-recreate",
@@ -41,9 +43,9 @@ STEPS: dict[str, str] = {
 }
 
 PRESETS: dict[str, tuple[list[str], str]] = {
-    "deploy": (["sync", "check-env", "up", "ps"], "pull branch, rebuild changed image, start"),
+    "deploy": (["sync", "check-env", "changelog", "up", "ps"], "pull branch, write the Recent Log, rebuild, start"),
     "clean": (
-        ["sync", "check-env", "build-nocache", "recreate", "prune", "ps"],
+        ["sync", "check-env", "changelog", "build-nocache", "recreate", "prune", "ps"],
         "pull branch, rebuild without cache, force-recreate, prune old images",
     ),
     "restart": (["restart", "ps"], "restart the container without rebuilding"),

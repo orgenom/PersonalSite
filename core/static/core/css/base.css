@@ -539,6 +539,55 @@ a:hover {
     color: var(--muted);
     white-space: nowrap;
 }
+
+/* Recent Log line: hash, subject, date. */
+.log-row {
+    display: grid;
+    grid-template-columns: 62px minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: baseline;
+    padding: 5px 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+}
+
+.log-row__hash {
+    color: var(--accent);
+}
+
+.log-row__subject {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.log-row__date {
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.log-row--empty {
+    display: block;
+    color: var(--muted);
+}
+
+.log-row--wide {
+    grid-template-columns: 62px 64px minmax(0, 1fr) auto;
+    gap: 16px;
+    padding: 11px 0;
+    border-top: 1px solid var(--rule);
+    font-size: 13px;
+}
+
+.log-row--wide .badge {
+    justify-self: start;
+}
+
+.log-row--wide .log-row__subject {
+    white-space: normal;
+    font-family: var(--font-sans);
+    font-size: 15px;
+}
 /* #endregion */
 
 /* #region Home */
@@ -575,6 +624,10 @@ a:hover {
 
 .home-sections {
     margin-top: 30px;
+}
+
+.block--tight {
+    gap: 6px;
 }
 /* #endregion */
 
@@ -626,6 +679,10 @@ a:hover {
 
 .listing__rows {
     margin-top: 10px;
+}
+
+.listing__lead {
+    font-size: 16px;
 }
 
 .meta {
@@ -1085,6 +1142,14 @@ kbd {
     .readme__row {
         grid-template-columns: minmax(0, 1fr);
         gap: 4px;
+    }
+
+    .log-row--wide {
+        grid-template-columns: 62px minmax(0, 1fr) auto;
+    }
+
+    .log-row--wide .badge {
+        display: none;
     }
 }
 

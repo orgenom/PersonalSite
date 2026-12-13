@@ -183,3 +183,6 @@ poetry.toml
 pyrightconfig.json
 
 # End of https://www.toptal.com/developers/gitignore/api/python
+
+# Recent Log, generated from git at deploy time by scripts/changelog.py
+core/data/changelog.json

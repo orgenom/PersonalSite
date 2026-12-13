@@ -5,6 +5,7 @@ from typing import Any, Final
 from django.http import Http404, HttpRequest, HttpResponse
 from django.views.generic import TemplateView
 
+from .changelog import recent_log
 from .content import Entry, Project, get_store
 
 
@@ -13,15 +14,29 @@ class HomePageView(TemplateView):
 
     template_name = "core/home.html"
     latest_posts = 3
+    latest_log = 3
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
-        """Add ``projects`` (featured, in list order) and ``posts`` (the newest ``latest_posts``)."""
+        """Add ``projects`` (featured, in list order), ``posts`` and ``log`` (the newest few of each)."""
         context = super().get_context_data(**kwargs)
         store = get_store()
         projects: list[Project] = store.all("projects")  # type: ignore[assignment]
         context["projects"] = [project for project in projects if project.featured]
         context["posts"] = store.all("posts")[: self.latest_posts]
         context["project_count"] = len(projects)
+        context["log"] = recent_log(self.latest_log)
+        return context
+
+
+class RecentLogView(TemplateView):
+    """The full Recent Log: every site change kept by ``scripts/changelog.py``."""
+
+    template_name = "core/log.html"
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        """Add ``log``, every entry newest first."""
+        context = super().get_context_data(**kwargs)
+        context["log"] = recent_log()
         return context
 
 
