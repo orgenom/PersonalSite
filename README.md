@@ -43,22 +43,21 @@ Set `draft = true` to keep an entry off the live site. See `content/posts/2026-1
 
 Every visitor comment goes through automatic checks before anyone sees it: a duplicate check, cheap local heuristics (link counts, banned words), then Google's Gemini Decisions API, which scores it against rules for spam, harassment, hate, violence, sexual content, self-harm, personal info, prompt manipulation and profanity. Each check returns allow, hold or reject, and the strictest verdict wins. Allowed comments publish at once, held ones wait for my approval in the admin, and rejected ones are never shown. If Gemini is unavailable or not configured, the comment is held. The checks are pluggable and set in `COMMENT_MODERATION` in `personal_site/settings.py`, with the code in `comments/moderation/`.
 
-I tested the filter on 1,000 labelled comments from the Jigsaw toxic comment dataset (400 clean, 600 abusive) with `python manage.py evaluate_dataset`:
+I tuned and tested the filter on comments from the Jigsaw toxic comment dataset with `python manage.py evaluate_dataset`. Thresholds and rule wording were tuned on one sample of 1,000 labelled comments (400 clean, 600 abusive). The results below are from a second, separate 1,000 that was never used for tuning (`--seed 7 --exclude` the first run's results):
 
 | Measure | Result |
 | --- | --- |
-| Abusive comments published | 7.2% |
-| Clean comments published / held / rejected | 87% / 10% / 3% |
+| Clean comments published / held / rejected | 92.2% / 5.8% / 2.0% |
+| Abusive comments published | 8.7% |
+| Held or rejected comments that were abusive | 94.6% |
 | Severe toxic comments stopped | 100% |
-| Threats stopped | 100%\* |
-| Identity hate stopped | 98.4%\* |
-| Insults stopped | 98.8% |
-| Obscene comments stopped | 96.4% |
-| Time per Gemini check | about 0.3 s (0.41 s at p95) |
+| Threats stopped | 100% |
+| Insults stopped | 98.5% |
+| Identity hate stopped | 98.3% |
+| Obscene comments stopped | 95.8% |
+| Time per Gemini check | about 0.25 s (0.34 s at p95) |
 
-\* From the first run, before the profanity rule was added and the hate rule widened. All other figures are from the final run.
-
-"Stopped" means held or rejected, not published. Most clean comments that get held or rejected are heated Wikipedia talk-page arguments that the dataset still labels clean. The dataset is not in this repo; a copy is on Hugging Face as `tasksource/jigsaw_toxicity`.
+"Stopped" means held or rejected, not published. About half of the clean comments that still get held or rejected are insults, threats or spam that the dataset labels clean; most of the rest are heated Wikipedia talk-page arguments. Tuning stopped once two rounds in a row gained less than a point of clean comments published. Going further trades directly against abuse: publishing 95% of clean comments would let about 12% of abusive ones through. The dataset is not in this repo; a copy is on Hugging Face as `tasksource/jigsaw_toxicity`.
 
 ## Deploy
 
