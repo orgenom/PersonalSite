@@ -1,0 +1,15 @@
+{
+  "site_version": 1,
+  "title": "PersonalSite",
+  "atlas": "atlas/personalsite-9570ba89e9.atlas.json",
+  "vocab": "vocab-9570ba89e9.json",
+  "overlay": "atlas/personalsite-9570ba89e9.overlay.json",
+  "published_at": "2026-12-13T17:30:22Z",
+  "generated_at": "2026-12-13T17:29:07Z",
+  "sources": [
+    {
+      "id": "personalsite",
+      "atlas": "dfa5e98"
+    }
+  ]
+}

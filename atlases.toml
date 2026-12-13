@@ -12,3 +12,9 @@ title = "CodeAtlas"
 repo = "CodeAtlas"
 atlas = "src/codeatlas/showcase/codeatlas.atlas.json"
 source = "codeatlas"
+
+[atlas.personal-site]
+title = "PersonalSite"
+repo = "."
+atlas = ".codeatlas/personalsite.atlas.json"
+source = "personalsite"
