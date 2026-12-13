@@ -1,0 +1,21 @@
+{# The project's Code Atlas: a still image until opened, then the 3D viewer in a frame. Expects `atlas` (core.atlas.PublishedAtlas). #}
+<section class="block atlas" aria-labelledby="atlas-heading" data-atlas>
+    <div class="prompt">
+        <h2 class="prompt__command" id="atlas-heading"><span class="prompt__sigil">$</span> atlas open {{ atlas.slug }}</h2>
+        <a href="{{ atlas.url }}" target="_blank" rel="noopener">full screen ↗<span class="visually-hidden"> (opens in a new tab)</span></a>
+    </div>
+    <div class="atlas__frame" data-atlas-frame>
+        {% if atlas.poster_url %}
+        <img class="atlas__poster" src="{{ atlas.poster_url }}" alt="Still of the {{ atlas.title }} atlas: the code's modules as a 3D map." loading="lazy">
+        {% else %}
+        <svg class="atlas__poster atlas__poster--drawn" role="img" aria-label="A map of the project's modules as linked nodes" viewBox="0 0 520 360">
+            <g stroke="rgba(244,236,232,0.28)" stroke-width="1.2" fill="none"><path d="M260 180 L130 100 M260 180 L390 90 M260 180 L150 280 M260 180 L390 270 M130 100 L50 160 M130 100 L85 40 M390 90 L470 140 M390 90 L445 35 M150 280 L60 315 M390 270 L470 315 M390 270 L305 330"/></g>
+            <g fill="#07080d" stroke="#ff5a4f" stroke-width="2"><circle cx="260" cy="180" r="30"/><circle cx="130" cy="100" r="18"/><circle cx="390" cy="90" r="20"/><circle cx="150" cy="280" r="16"/><circle cx="390" cy="270" r="19"/></g>
+            <g fill="rgba(244,236,232,0.45)"><circle cx="50" cy="160" r="6"/><circle cx="85" cy="40" r="5"/><circle cx="470" cy="140" r="6"/><circle cx="445" cy="35" r="5"/><circle cx="60" cy="315" r="5"/><circle cx="470" cy="315" r="6"/><circle cx="305" cy="330" r="5"/></g>
+        </svg>
+        {% endif %}
+        {# Without JavaScript this is a plain link to the full-screen viewer; atlas.js turns it into a click-to-load frame. #}
+        <a class="button cut atlas__open" href="{{ atlas.url }}" target="_blank" rel="noopener" data-atlas-open data-hotkey="a">open atlas ▸</a>
+    </div>
+    <p class="atlas__hint" data-atlas-hint>The 3D viewer loads when you open it.</p>
+</section>

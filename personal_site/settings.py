@@ -89,6 +89,11 @@ CONTENT_INCLUDE_DRAFTS = os.environ.get("DJANGO_CONTENT_DRAFTS", "1" if DEBUG el
 CONTENT_CACHE = not DEBUG
 #endregion
 
+#region Code Atlas
+# Published atlas sites live in static/atlases/<slug>/ (see core/atlas.py); projects name one with `atlas = "<slug>"`.
+ATLAS_STATIC_DIR = "atlases"
+#endregion
+
 #region Recent Log
 # Written from git history by scripts/changelog.py at deploy time (the container has no git).
 RECENT_LOG_FILE = Path(os.environ.get("DJANGO_RECENT_LOG_FILE", BASE_DIR / "core" / "data" / "changelog.json"))

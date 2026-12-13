@@ -4,7 +4,7 @@
 {% block description %}{{ entry.summary|default:site_tagline }}{% endblock %}
 
 {% block content %}
-<div class="{% if entry.atlas %}split split--project{% else %}single{% endif %}">
+<div class="{% if atlas %}split split--project{% else %}single{% endif %}">
     <!-- #region README -->
     <article class="block readme" aria-labelledby="project-title">
         <p class="prompt"><span><span class="prompt__sigil">$</span> cat <a href="{% url 'core:project-list' %}" data-hotkey="Escape">projects</a>/{{ entry.slug }}/README.md</span></p>
@@ -28,10 +28,12 @@
     </article>
     <!-- #endregion -->
 
-    {% block project_aside %}{% endblock %}
+    {% if atlas %}{% include "core/components/atlas_panel.html" %}{% endif %}
 </div>
 {% endblock %}
 
 {% block status_label %}project{% endblock %}
 {% block status_path %}~/projects/{{ entry.slug }}{% endblock %}
-{% block status_hints %}esc back{% if entry.atlas %} · a atlas{% endif %}{% endblock %}
+{% block status_hints %}esc back{% if atlas %} · a atlas{% endif %}{% endblock %}
+
+{% block extra_scripts %}{% if atlas %}{% load static %}<script src="{% static 'core/js/atlas.js' %}" defer></script>{% endif %}{% endblock %}
