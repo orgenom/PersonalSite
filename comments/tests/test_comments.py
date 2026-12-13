@@ -146,7 +146,7 @@ class RecheckTests(CommentTestCase):
     def test_outage_holds_then_recheck_publishes(self) -> None:
         down = Moderator([FixedBackend(error=ModerationError("HTTP 429"))])
         failed = self.submit(down, "How does the map work?")
-        doubtful = self.submit(Moderator([FixedBackend(ModerationResult(Verdict.HOLD, ("is_off_topic",)))]), "Pizza?")
+        doubtful = self.submit(Moderator([FixedBackend(ModerationResult(Verdict.HOLD, ("is_spam",)))]), "Pizza?")
         self.assertEqual((failed.status, doubtful.status), (Status.PENDING, Status.PENDING))
         self.assertTrue(was_unchecked(failed))
         self.assertFalse(was_unchecked(doubtful))

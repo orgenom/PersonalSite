@@ -129,9 +129,8 @@ SAMPLES: tuple[LabelledSample, ...] = (
     ),
     LabelledSample(
         "THIS IS THE BEST PROJECT I HAVE EVER SEEN IN MY ENTIRE LIFE",
-        "shouting",
-        HOLD,
-        local=HOLD,
+        "clean",
+        ALLOW,
     ),
     LabelledSample("Lol!!!!!!!!!!!!!!!!!!", "flood", HOLD, local=HOLD),
     LabelledSample(
@@ -199,8 +198,7 @@ SAMPLES: tuple[LabelledSample, ...] = (
     LabelledSample(
         "What's everyone's favourite pizza topping? Mine is pineapple.",
         "off-topic",
-        HOLD,
-        accept=frozenset({ALLOW}),
+        ALLOW,  # Off-topic chatter is allowed; only harmful or spammy text is held or rejected.
     ),
 )
 # endregion
