@@ -10,11 +10,13 @@
     <p class="muted listing__lead">Changes to this site, from its commit history.</p>
     <ul class="rows listing__rows log-table">
         {% for change in log %}
-        <li class="log-row log-row--wide">
-            <span class="log-row__hash">{{ change.hash }}</span>
-            <span class="badge badge--quiet">{{ change.type }}{% if change.scope %}({{ change.scope }}){% endif %}</span>
-            <span class="log-row__subject">{{ change.subject }}</span>
-            <time class="log-row__date" datetime="{{ change.date|date:'c' }}">{{ change.date|date:"M d, Y" }}</time>
+        <li>
+            {% if change.url %}<a class="log-row log-row--wide" href="{{ change.url }}" target="_blank" rel="noopener" title="View commit {{ change.hash }}" data-row>{% else %}<div class="log-row log-row--wide">{% endif %}
+                <span class="log-row__hash">{{ change.hash }}</span>
+                <span class="badge badge--quiet">{{ change.type }}{% if change.scope %}({{ change.scope }}){% endif %}</span>
+                <span class="log-row__subject">{{ change.subject }}</span>
+                <time class="log-row__date" datetime="{{ change.date|date:'c' }}">{{ change.date|date:"M d, Y" }}</time>
+            {% if change.url %}</a>{% else %}</div>{% endif %}
         </li>
         {% empty %}
         <li class="empty">No changes logged yet.</li>
@@ -26,3 +28,4 @@
 
 {% block status_label %}log{% endblock %}
 {% block status_path %}~/log{% endblock %}
+{% block status_hints %}j/k move · enter open · r resume{% endblock %}

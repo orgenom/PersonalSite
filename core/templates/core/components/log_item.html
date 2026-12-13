@@ -1,6 +1,8 @@
-{# One Recent Log line: short hash, subject, date. Expects `change` (core.changelog.LogEntry). #}
-<li class="log-row">
-    <span class="log-row__hash">{{ change.hash }}</span>
-    <span class="log-row__subject" title="{{ change.subject }}">{{ change.subject }}</span>
-    <time class="log-row__date" datetime="{{ change.date|date:'c' }}">{{ change.date|date:"M d" }}</time>
+{# One Recent Log line: short hash, subject, date, linking to the commit when a URL is configured. Expects `change` (core.changelog.LogEntry). #}
+<li>
+    {% if change.url %}<a class="log-row" href="{{ change.url }}" target="_blank" rel="noopener" title="View commit {{ change.hash }}" data-row>{% else %}<div class="log-row">{% endif %}
+        <span class="log-row__hash">{{ change.hash }}</span>
+        <span class="log-row__subject">{{ change.subject }}</span>
+        <time class="log-row__date" datetime="{{ change.date|date:'c' }}">{{ change.date|date:"M d" }}</time>
+    {% if change.url %}</a>{% else %}</div>{% endif %}
 </li>

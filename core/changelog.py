@@ -20,7 +20,7 @@ class LogEntry:
     """One commit shown in the Recent Log.
 
     Attributes:
-        hash: Abbreviated commit hash, shown as plain text (the repository is private).
+        hash: Abbreviated commit hash.
         date: Committer date.
         type: Conventional-commit type, e.g. ``"feat"``.
         scope: Optional scope from ``type(scope):``, empty when absent.
@@ -32,6 +32,12 @@ class LogEntry:
     type: str
     scope: str
     subject: str
+
+    @property
+    def url(self) -> str:
+        """Link to the commit from ``RECENT_LOG_COMMIT_URL``, or ``""`` when that setting is empty."""
+        template = getattr(settings, "RECENT_LOG_COMMIT_URL", "")
+        return template.format(hash=self.hash) if template else ""
 #endregion
 
 

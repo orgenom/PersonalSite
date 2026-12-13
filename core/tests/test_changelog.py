@@ -105,6 +105,21 @@ class RecentLogPageTests(SimpleTestCase):
         self.assertContains(response, "Change number 4")
         self.assertContains(response, '<span class="status-bar__label">log</span>', html=True)
 
+    def test_entries_link_to_their_commits(self) -> None:
+        write_log(self.path, self.entries(2))
+        commit = "https://github.com/orgenom/PersonalSite/commit/abc0000"
+        self.assertEqual(recent_log()[0].url, commit)
+        self.assertContains(self.client.get(reverse("core:home")), f'href="{commit}"')
+        self.assertContains(self.client.get(reverse("core:log")), f'href="{commit}"')
+
+    def test_empty_commit_url_shows_plain_hashes(self) -> None:
+        write_log(self.path, self.entries(1))
+        with override_settings(RECENT_LOG_COMMIT_URL=""):
+            self.assertEqual(recent_log()[0].url, "")
+            response = self.client.get(reverse("core:log"))
+        self.assertContains(response, "abc0000")
+        self.assertNotContains(response, "/commit/")
+
     def test_malformed_entries_are_skipped(self) -> None:
         write_log(self.path, [{"hash": "x"}, *self.entries(1)])
         self.assertEqual([e.hash for e in recent_log()], ["abc0000"])
