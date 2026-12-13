@@ -52,7 +52,7 @@ class HomePageTests(SimpleTestCase):
         self.assertContains(response, '<span class="project-row__name">demo<span class="project-row__slash">/</span></span>', html=True)
         self.assertContains(response, "A demo")
         self.assertContains(response, '<span class="badge">atlas</span>', count=1, html=True)
-        self.assertContains(response, 'href="https://github.com/x/demo"')
+        self.assertContains(response, 'href="/projects/demo/"')
 
     def test_home_page_shows_three_newest_posts(self) -> None:
         with TemporaryContent() as content:

@@ -1,7 +1,6 @@
 {# One project as a terminal row: "name/", summary, ATLAS badge, year. Expects `project` (core.content.Project). #}
-{% with href=project.live_url|default:project.repo_url %}
 <li>
-    {% if href %}<a class="row project-row" href="{{ href }}" target="_blank" rel="noopener" data-row>{% else %}<div class="row project-row">{% endif %}
+    <a class="row project-row" href="{% url 'core:project-detail' project.slug %}" data-row>
         <span class="project-row__text">
             <span class="project-row__name">{{ project.slug }}<span class="project-row__slash">/</span></span>
             <span class="project-row__summary">{{ project.summary }}</span>
@@ -9,6 +8,5 @@
         {% if project.atlas %}<span class="badge">atlas</span>{% else %}<span></span>{% endif %}
         <span class="project-row__year">{{ project.year|default_if_none:"" }}</span>
         <span class="row__go" aria-hidden="true">→</span>
-    {% if href %}</a>{% else %}</div>{% endif %}
+    </a>
 </li>
-{% endwith %}

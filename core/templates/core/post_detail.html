@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}{{ entry.title }} | {{ site_name }}{% endblock %}
+{% block description %}{{ entry.summary|default:site_tagline }}{% endblock %}
+
+{% block content %}
+<!-- #region Post -->
+<article class="block article" aria-labelledby="post-title">
+    <p class="prompt"><span><span class="prompt__sigil">$</span> cat <a href="{% url 'core:post-list' %}" data-hotkey="Escape">posts</a>/{{ entry.slug }}.md</span></p>
+    <h1 class="article__title" id="post-title">{{ entry.title }}</h1>
+    <p class="meta meta--line"><time datetime="{{ entry.date|date:'Y-m-d' }}">{{ entry.date|date:"M d, Y" }}</time> · {{ entry.reading_minutes }} min read{% for tag in entry.tags %} · <a href="{% url 'core:post-list' %}?tag={{ tag|urlencode }}">#{{ tag }}</a>{% endfor %}</p>
+    <div class="prose article__body">{{ entry.html|safe }}</div>
+
+    {% if newer or older %}
+    <nav class="pager" aria-label="More posts">
+        {% if older %}<a class="pager__link" href="{% url 'core:post-detail' older.slug %}" data-hotkey="n"><span class="muted">next ↓</span> {{ older.title }}</a>{% endif %}
+        {% if newer %}<a class="pager__link" href="{% url 'core:post-detail' newer.slug %}" data-hotkey="p"><span class="muted">prev ↑</span> {{ newer.title }}</a>{% endif %}
+    </nav>
+    {% endif %}
+</article>
+<!-- #endregion -->
+{% endblock %}
+
+{% block status_label %}post{% endblock %}
+{% block status_path %}~/posts/{{ entry.slug }}{% endblock %}
+{% block status_hints %}esc back{% if older %} · n next post{% endif %}{% if newer %} · p previous{% endif %}{% endblock %}

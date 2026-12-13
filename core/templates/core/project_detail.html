@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}{{ entry.title }} | {{ site_name }}{% endblock %}
+{% block description %}{{ entry.summary|default:site_tagline }}{% endblock %}
+
+{% block content %}
+<div class="{% if entry.atlas %}split split--project{% else %}single{% endif %}">
+    <!-- #region README -->
+    <article class="block readme" aria-labelledby="project-title">
+        <p class="prompt"><span><span class="prompt__sigil">$</span> cat <a href="{% url 'core:project-list' %}" data-hotkey="Escape">projects</a>/{{ entry.slug }}/README.md</span></p>
+        <h1 class="page-title" id="project-title">{{ entry.title }}</h1>
+        <div class="meta">
+            {% if entry.stack or entry.year %}<span>{{ entry.stack|join:" · " }}{% if entry.stack and entry.year %} · {% endif %}{{ entry.year|default_if_none:"" }}</span>{% endif %}
+            {% if entry.repo_url %}<a href="{{ entry.repo_url }}" target="_blank" rel="noopener">source ↗</a>{% endif %}
+            {% if entry.live_url %}<a href="{{ entry.live_url }}" target="_blank" rel="noopener">live ↗</a>{% endif %}
+        </div>
+        {% if entry.intro_html %}<div class="prose">{{ entry.intro_html|safe }}</div>{% endif %}
+        {% if entry.sections %}
+        <dl class="readme__rows">
+            {% for section in entry.sections %}
+            <div class="readme__row">
+                <dt class="readme__label">{{ section.title|lower }}</dt>
+                <dd class="readme__body prose">{{ section.html|safe }}</dd>
+            </div>
+            {% endfor %}
+        </dl>
+        {% endif %}
+    </article>
+    <!-- #endregion -->
+
+    {% block project_aside %}{% endblock %}
+</div>
+{% endblock %}
+
+{% block status_label %}project{% endblock %}
+{% block status_path %}~/projects/{{ entry.slug }}{% endblock %}
+{% block status_hints %}esc back{% if entry.atlas %} · a atlas{% endif %}{% endblock %}

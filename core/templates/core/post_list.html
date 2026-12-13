@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Posts | {{ site_name }}{% endblock %}
+
+{% block content %}
+<!-- #region Posts -->
+<section class="block listing" aria-labelledby="posts-heading">
+    <p class="prompt"><span><span class="prompt__sigil">$</span> ls posts/ --sort=date{% if active_tag %} | grep '#{{ active_tag }}'{% endif %}</span></p>
+    <h1 class="page-title" id="posts-heading">Posts</h1>
+    {% if tags %}
+    <nav class="tabs" aria-label="Filter posts by tag">
+        <a class="tabs__link" href="{% url 'core:post-list' %}"{% if not active_tag %} aria-current="page"{% endif %}>all</a>
+        {% for tag in tags %}
+        <a class="tabs__link" href="{% url 'core:post-list' %}?tag={{ tag|urlencode }}"{% if tag == active_tag %} aria-current="page"{% endif %}>#{{ tag }}</a>
+        {% endfor %}
+    </nav>
+    {% endif %}
+    <ul class="rows listing__rows">
+        {% for post in entries %}
+        <li>
+            <a class="row post-entry" href="{% url 'core:post-detail' post.slug %}" data-row>
+                <time class="post-entry__date" datetime="{{ post.date|date:'Y-m-d' }}">{{ post.date|date:"M d, Y" }}</time>
+                <span class="post-entry__text">
+                    <span class="post-entry__title">{{ post.title }}</span>
+                    {% if post.summary %}<span class="post-entry__summary">{{ post.summary }}</span>{% endif %}
+                </span>
+                <span class="post-entry__meta">{% for tag in post.tags %}#{{ tag }}{% if not forloop.last %} {% endif %}{% endfor %}</span>
+                <span class="row__go" aria-hidden="true">→</span>
+            </a>
+        </li>
+        {% empty %}
+        <li class="empty">No posts published yet.</li>
+        {% endfor %}
+    </ul>
+</section>
+<!-- #endregion -->
+{% endblock %}
+
+{% block status_label %}posts{% endblock %}
+{% block status_path %}~/posts{% endblock %}
+{% block status_hints %}j/k move · enter open · r resume{% endblock %}

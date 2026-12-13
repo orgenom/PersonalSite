@@ -1,7 +1,7 @@
 {# One post as a compact row: title and date. Expects `post` (core.content.Post). #}
 <li>
-    <div class="row post-row">
+    <a class="row post-row" href="{% url 'core:post-detail' post.slug %}" data-row>
         <span class="post-row__title">{{ post.title }}</span>
         <time class="post-row__date" datetime="{{ post.date|date:'Y-m-d' }}">{{ post.date|date:"M d" }}</time>
-    </div>
+    </a>
 </li>
