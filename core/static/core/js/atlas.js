@@ -25,6 +25,21 @@
     const STORY_PREFIX = "story=";
     const HINT = "drag to move · scroll to zoom · click a part to read it · double-click to expand";
     const STORY_HINT = "click a chapter to jump to it · drag to move · scroll to zoom · double-click to expand";
+    /** On a touch screen one finger scrolls the page and two move the map (the viewer's embed touch choice "two"). */
+    const TOUCH_HINT = "two fingers to move, pinch or turn the map · tap a part to read it";
+    const TOUCH_STORY_HINT = `tap a chapter to jump to it · ${TOUCH_HINT}`;
+
+    /**
+     * The line under the open map, in touch words on a touch screen.
+     * @param {boolean} stories Whether the log beside the map lists stories.
+     * @returns {string}
+     */
+    function hintFor(stories) {
+        if (matchMedia("(pointer: coarse)").matches) {
+            return stories ? TOUCH_STORY_HINT : TOUCH_HINT;
+        }
+        return stories ? STORY_HINT : HINT;
+    }
 
     // #region Helpers
     /**
@@ -101,6 +116,23 @@
         let play = null;
         /** @type {HTMLElement | null} */
         let summary = null;
+        /** The chapter being read, said once: what a compact log (a phone) shows instead of the whole list. */
+        const now = make("div", "atlas__now");
+        /**
+         * Show or hide the whole list in a compact log, where it opens over the map.
+         * @param {boolean} [open]
+         */
+        function toggleList(open) {
+            const on = open ?? !log.classList.contains("is-list");
+            log.classList.toggle("is-list", on);
+            log.querySelectorAll("[data-atlas-list-toggle]").forEach((button) => button.setAttribute("aria-expanded", String(on)));
+        }
+        const pick = make("button", "atlas__log-pick", `◆ ${ids.length} stor${ids.length === 1 ? "y" : "ies"} · pick one ▾`);
+        pick.setAttribute("type", "button");
+        pick.setAttribute("data-atlas-list-toggle", "");
+        pick.addEventListener("click", () => toggleList());
+        list.prepend(pick);
+        list.querySelectorAll("[data-atlas-story]").forEach((button) => button.addEventListener("click", () => toggleList(false)));
 
         /**
          * A control button at the foot of the log.
@@ -143,7 +175,10 @@
                 const item = make("li", "atlas__chapter");
                 const button = make("button", "atlas__chapter-button");
                 button.setAttribute("type", "button");
-                button.addEventListener("click", () => send({ type: "chapter", chapter: i }));
+                button.addEventListener("click", () => {
+                    send({ type: "chapter", chapter: i });
+                    toggleList(false);
+                });
                 const text = make("span", "atlas__chapter-text");
                 text.append(make("span", "atlas__chapter-label", chapter.label));
                 if (chapter.pass) {
@@ -158,13 +193,20 @@
 
             const controls = make("div", "atlas__log-controls");
             play = control("▶ start", "Play the story", () => send({ type: play?.dataset.playing === "1" ? "pause" : "play" }));
+            const chapterList = control(`☰ ${chapters.length}`, "All the chapters", () => toggleList());
+            chapterList.classList.add("atlas__log-control--list");
+            chapterList.setAttribute("data-atlas-list-toggle", "");
             controls.append(
                 play,
                 control("‹", "The chapter before", () => send({ type: "back" })),
                 control("›", "The next chapter", () => send({ type: "next" })),
-                control("all stories", "Back to all stories", () => send({ type: "close" })),
+                chapterList,
+                control("all stories", "Back to all stories", () => {
+                    toggleList(false);
+                    send({ type: "close" });
+                }),
             );
-            view.replaceChildren(top, ol, controls);
+            view.replaceChildren(top, now, ol, controls);
         }
 
         /**
@@ -198,24 +240,30 @@
             list.hidden = true;
             view.hidden = false;
             onStory(reading.story.id);
-            const now = reading.chapter ?? -1;
+            const at = reading.chapter ?? -1;
             if (summary) {
-                summary.hidden = now >= 0;
+                summary.hidden = at >= 0;
             }
+            const chapter = reading.chapters?.[at];
+            now.replaceChildren(
+                make("span", "atlas__now-number", at >= 0 ? `${String(at + 1).padStart(2, "0")} / ${String(reading.chapters?.length ?? 0).padStart(2, "0")}` : "the whole route"),
+                make("span", "atlas__now-label", chapter ? chapter.label : reading.story.name),
+                make("span", "atlas__now-caption", chapter && reading.caption && reading.caption !== chapter.label ? reading.caption : at < 0 ? reading.story.summary || "" : ""),
+            );
             rows.forEach((row, i) => {
-                row.classList.toggle("is-done", i < now);
-                row.classList.toggle("is-now", i === now);
+                row.classList.toggle("is-done", i < at);
+                row.classList.toggle("is-now", i === at);
                 const mark = row.querySelector(".atlas__chapter-mark");
                 const caption = row.querySelector(".atlas__chapter-caption");
                 const button = row.querySelector("button");
                 if (mark) {
-                    mark.textContent = i < now ? "✓" : i === now ? "▸" : "";
+                    mark.textContent = i < at ? "✓" : i === at ? "▸" : "";
                 }
                 if (caption) {
                     const label = reading.chapters?.[i]?.label;
-                    caption.textContent = i === now && reading.caption && reading.caption !== label ? reading.caption : "";
+                    caption.textContent = i === at && reading.caption && reading.caption !== label ? reading.caption : "";
                 }
-                if (i === now) {
+                if (i === at) {
                     button?.setAttribute("aria-current", "step");
                 } else {
                     button?.removeAttribute("aria-current");
@@ -223,13 +271,14 @@
             });
             if (play) {
                 play.dataset.playing = reading.playing ? "1" : "0";
-                play.textContent = reading.playing ? "❚❚ pause" : now < 0 ? "▶ start" : "▶ play";
+                play.textContent = reading.playing ? "❚❚ pause" : at < 0 ? "▶ start" : "▶ play";
                 play.setAttribute("aria-label", reading.playing ? "Pause the story" : "Play the story");
             }
-            keepInSight(rows[now]);
+            keepInSight(rows[at]);
         };
     }
     // #endregion
+
 
     // #region Panel
     /**
@@ -319,7 +368,7 @@
             frame.replaceChildren(iframe);
             panel.classList.add("is-open");
             if (hint) {
-                hint.textContent = log ? STORY_HINT : HINT;
+                hint.textContent = hintFor(Boolean(log));
             }
         }
 
