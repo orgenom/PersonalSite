@@ -1,0 +1,6815 @@
+{
+  "$schema": "https://codeatlas.dev/schema/atlas/v0.2/atlas.schema.json",
+  "atlas_version": "0.2.0",
+  "meta": {
+    "title": "Opinonion",
+    "generated_at": "2026-12-14T04:43:29Z",
+    "generator": {
+      "name": "codeatlas-skill",
+      "version": "0.2.0",
+      "profile": "claude"
+    }
+  },
+  "extensions": [
+    {
+      "pack": "core",
+      "version": "0.1"
+    }
+  ],
+  "sources": [
+    {
+      "id": "opinonion",
+      "kind": "git",
+      "name": "Opinonion",
+      "revision": "1d0c7a2",
+      "ignore": [
+        "docs/**",
+        "*.md",
+        ".gitignore",
+        ".vscode/**",
+        "data/train/**",
+        "extension/package-lock.json",
+        "extension/static/icons/**",
+        "extension/test/fixtures/**"
+      ],
+      "depth": "package",
+      "commands": [
+        {
+          "does": "setup",
+          "cmd": "npm install",
+          "cwd": "extension"
+        },
+        {
+          "does": "build",
+          "cmd": "npm run build",
+          "cwd": "extension",
+          "note": "Load extension/dist as an unpacked extension in chrome://extensions."
+        },
+        {
+          "does": "test",
+          "cmd": "npm run check",
+          "cwd": "extension",
+          "note": "Typecheck, unit tests and build."
+        },
+        {
+          "does": "setup",
+          "cmd": "pip install -e .[dev]",
+          "cwd": "python"
+        },
+        {
+          "does": "test",
+          "cmd": "pytest",
+          "cwd": "python"
+        },
+        {
+          "does": "run",
+          "cmd": "opinonion serve --backend student --model-dir ../models/student",
+          "cwd": "python",
+          "note": "Local /v1/systemone server the extension's opinonion-local preset calls."
+        }
+      ],
+      "needs": [
+        "node",
+        "chrome>=120",
+        "python>=3.11"
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "opinonion",
+      "kind": "repository",
+      "name": "Opinonion",
+      "tech": [
+        "typescript",
+        "python",
+        "chrome-extension"
+      ],
+      "summary": "A Chrome extension that marks each sentence of an article as presented as fact or opinion, plus the Python tooling that trains its model.",
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "README.md"
+        },
+        {
+          "source": "opinonion",
+          "path": ".gitignore"
+        }
+      ],
+      "layout": {
+        "importance": 1
+      },
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "It says how a sentence is presented, never whether it is true.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "README.md",
+              "lines": [
+                5,
+                5
+              ],
+              "x-quote": "It says how a sentence is *presented*, never whether it is *true*."
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Prototype on a hosted decision model, pick a teacher with the eval set, label licensed articles, then distil a small model that runs in the browser.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "README.md",
+              "lines": [
+                30,
+                35
+              ],
+              "x-quote": "## The plan this repo follows"
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "data/, runs/, models/ and the bundled model are gitignored: some licences forbid redistributing them.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": ".gitignore",
+              "lines": [
+                11,
+                17
+              ],
+              "x-quote": "# Data and models (large, and some licences forbid redistribution)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension",
+      "kind": "package",
+      "name": "extension",
+      "parent": "opinonion",
+      "summary": "TypeScript MV3 extension: reads the open article, labels every sentence and paints the result on the page.",
+      "tech": [
+        "typescript",
+        "chrome-extension",
+        "esbuild"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "extension/package.json"
+        },
+        {
+          "source": "opinonion",
+          "path": "extension/tsconfig.json"
+        },
+        {
+          "source": "opinonion",
+          "path": "extension/vitest.config.ts"
+        }
+      ],
+      "layout": {
+        "importance": 1
+      },
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Everything a reader sees runs here; with the Local rules analyzer it needs no key and no network.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "README.md",
+              "lines": [
+                25,
+                25
+              ],
+              "x-quote": "The default analyzer is **Local rules**"
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "MV3 forbids remote code, so ONNX Runtime's WebAssembly and the model ship inside the package.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/build.mjs",
+              "lines": [
+                31,
+                31
+              ],
+              "x-quote": "// ONNX Runtime's WebAssembly must ship inside the extension (MV3 forbids remote code)."
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Permissions are sidePanel, storage and offscreen; host access only for the model endpoints and localhost.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/static/manifest.json",
+              "lines": [
+                28,
+                38
+              ],
+              "x-quote": "\"permissions\": ["
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 47
+      }
+    },
+    {
+      "id": "opinonion/python",
+      "kind": "package",
+      "name": "python",
+      "parent": "opinonion",
+      "summary": "The model side: decision-model backends, eval, teacher labeling, student training, ONNX export and a local server.",
+      "tech": [
+        "python"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "python/pyproject.toml"
+        }
+      ],
+      "layout": {
+        "importance": 1
+      },
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Finds, trains and serves the models; keys stay in Python rather than the browser.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/README.md",
+              "lines": [
+                3,
+                3
+              ],
+              "x-quote": "The model side of Opinonion"
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Heavy parts are extras: train, export and serve each need their own install.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/pyproject.toml",
+              "lines": [
+                13,
+                20
+              ],
+              "x-quote": "[project.optional-dependencies]"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 24
+      }
+    },
+    {
+      "id": "opinonion/shared",
+      "kind": "package",
+      "name": "shared contract",
+      "parent": "opinonion",
+      "summary": "Files both halves read, so a label or head is defined once.",
+      "tech": [
+        "json"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "shared"
+        }
+      ],
+      "layout": {
+        "importance": 1
+      },
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Both halves read these files, so a label is defined once.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "docs/ARCHITECTURE.md",
+              "lines": [
+                3,
+                3
+              ],
+              "x-quote": "Both read `shared/labels.json`, so a label is defined once."
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 529
+      }
+    },
+    {
+      "id": "opinonion/chrome-storage",
+      "kind": "datastore",
+      "name": "chrome.storage",
+      "parent": "opinonion",
+      "summary": "The browser's extension storage: synced settings, local-only secrets, and per-tab results for the session.",
+      "tech": [
+        "chrome.storage"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/core/config.ts",
+          "lines": [
+            55,
+            56
+          ],
+          "x-quote": "const SYNC_KEY = \"config\";"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Settings sync across the reader's browsers; keys and per-tab results stay on this device.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/core/config.ts",
+              "lines": [
+                5,
+                5
+              ],
+              "x-quote": "User configuration. Non-secret settings live in chrome.storage.sync;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/data",
+      "kind": "datastore",
+      "name": "data folders",
+      "parent": "opinonion",
+      "summary": "Local-only JSONL on the training machine: corpus, teacher labels, eval set and eval runs. Never committed.",
+      "tech": [
+        "jsonl"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "data/README.md"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "rule",
+          "text": "Nothing in data/ is committed except its README.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "data/README.md",
+              "lines": [
+                3,
+                3
+              ],
+              "x-quote": "Nothing in here is committed except this file."
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "The licence of each source decides what may be trained on; record it per article.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "data/README.md",
+              "lines": [
+                8,
+                8
+              ],
+              "x-quote": "Record the licence per article."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/models",
+      "kind": "datastore",
+      "name": "models/student",
+      "parent": "opinonion",
+      "summary": "The trained student checkpoint, tokenizer and calibration on the training machine.",
+      "tech": [
+        "pytorch",
+        "transformers"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/cli.py",
+          "lines": [
+            131,
+            131
+          ],
+          "x-quote": "p.add_argument(\"--out\", default=\"models/student\")"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Holds the best epoch plus opinonion_calibration.json and training_report.json.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/train.py",
+              "lines": [
+                262,
+                262
+              ],
+              "x-quote": "(out_dir / \"training_report.json\").write_text(json.dumps(report, indent=2))"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/student-onnx",
+      "kind": "artifact",
+      "name": "bundled student model",
+      "parent": "opinonion",
+      "summary": "ONNX student, tokenizer and calibration copied into the extension so it can run with no server.",
+      "tech": [
+        "onnx"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/cli.py",
+          "lines": [
+            139,
+            139
+          ],
+          "x-quote": "p.add_argument(\"--out\", default=\"../extension/static/models/opinonion-student\")"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "The north star: the model runs inside the extension with no server and no key.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "README.md",
+              "lines": [
+                35,
+                35
+              ],
+              "x-quote": "That's the north star: local, fast, free."
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "Until a model is exported here, the local-student analyzer cannot run.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/analyzers/student.ts",
+              "lines": [
+                70,
+                70
+              ],
+              "x-quote": "Needs a model exported into extension/static/models/opinonion-student."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/outside",
+      "kind": "cluster",
+      "name": "outside",
+      "parent": "opinonion",
+      "summary": "Services and programs outside this repository that the extension or the Python side talks to.",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Hosted analyzers send article text off the device; the panel says which kind is active.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "docs/ARCHITECTURE.md",
+              "lines": [
+                58,
+                58
+              ],
+              "x-quote": "No data leaves the browser unless you choose a hosted analyzer"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/reader",
+      "kind": "actor",
+      "name": "A reader",
+      "parent": "opinonion",
+      "summary": "Someone reading an article in Chrome with the extension installed.",
+      "notes": [
+        {
+          "aspect": "when",
+          "text": "Opens an article, then the side panel from the toolbar icon.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "README.md",
+              "lines": [
+                23,
+                23
+              ],
+              "x-quote": "Open any article, click the toolbar icon to open the side panel"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/developer",
+      "kind": "actor",
+      "name": "The developer",
+      "parent": "opinonion",
+      "summary": "Whoever builds the extension and runs the model pipeline on the GPU machine.",
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Works on Windows with PowerShell and trains on a local RTX 3080 Ti.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/README.md",
+              "lines": [
+                12,
+                12
+              ],
+              "x-quote": "# For training on the 3080 Ti, install CUDA PyTorch first, then the extra:"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension/contexts",
+      "kind": "cluster",
+      "name": "extension contexts",
+      "parent": "opinonion/extension",
+      "summary": "The five places extension code runs: service worker, content script, side panel, options page and offscreen document.",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Chrome runs each part in its own context, so they only talk through typed messages.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/core/messages.ts",
+              "lines": [
+                3,
+                3
+              ],
+              "x-quote": "/** Every message that crosses an extension context boundary. */"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension/core",
+      "kind": "package",
+      "name": "core",
+      "parent": "opinonion/extension",
+      "summary": "The pipeline, plugin registries, config storage, typed messages, labels and the article summary.",
+      "tech": [
+        "typescript"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/core"
+        }
+      ],
+      "tags": [
+        "hub"
+      ],
+      "layout": {
+        "importance": 1
+      },
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Every swappable part implements an interface here and registers in a Registry.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/core/types.ts",
+              "lines": [
+                2,
+                2
+              ],
+              "x-quote": "Every swappable part of the pipeline implements one of the"
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "default-plugins.ts is the one place that decides which plugins exist.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/core/default-plugins.ts",
+              "lines": [
+                13,
+                13
+              ],
+              "x-quote": "The one place that decides which plugins exist."
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Shares are expected values: an unsure sentence counts partly toward both sides.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/core/aggregate.ts",
+              "lines": [
+                5,
+                5
+              ],
+              "x-quote": "Article-level numbers derived from units. Shares are expected values:"
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Secret settings go to chrome.storage.local only, so API keys never sync to Google.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/core/config.ts",
+              "lines": [
+                6,
+                6
+              ],
+              "x-quote": "settings declared as type \"secret\" (API keys) live in chrome.storage.local"
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Label colours are never red or green: the tool judges presentation, not truth.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/core/palette.ts",
+              "lines": [
+                4,
+                4
+              ],
+              "x-quote": "Deliberately not red/green"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 647
+      }
+    },
+    {
+      "id": "opinonion/extension/extract",
+      "kind": "package",
+      "name": "extract",
+      "parent": "opinonion/extension",
+      "summary": "Reads article text from the live DOM and keeps a map from each character back to its text node.",
+      "tech": [
+        "typescript"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/extract"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Unlike Readability it reads the page's own text nodes, so highlights land on the real page.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/extract/dom.ts",
+              "lines": [
+                2,
+                2
+              ],
+              "x-quote": "Unlike Readability (which clones and rewrites the page),"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 133
+      }
+    },
+    {
+      "id": "opinonion/extension/segment",
+      "kind": "package",
+      "name": "segment",
+      "parent": "opinonion/extension",
+      "summary": "Splits text into sentences with Intl.Segmenter plus paragraph and abbreviation fixes.",
+      "tech": [
+        "typescript"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/segment"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Paragraph breaks always end a sentence and common abbreviations never do.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/segment/intl.ts",
+              "lines": [
+                5,
+                5
+              ],
+              "x-quote": "fixes it needs for article text: paragraph breaks always end a sentence,"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 41
+      }
+    },
+    {
+      "id": "opinonion/extension/voice",
+      "kind": "package",
+      "name": "voice",
+      "parent": "opinonion/extension",
+      "summary": "Decides whether a sentence is the author's voice or a quoted or attributed source.",
+      "tech": [
+        "typescript"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/voice"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Quote depth is tracked across sentences, so a multi-sentence quote stays attributed.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/voice/attribution.ts",
+              "lines": [
+                6,
+                6
+              ],
+              "x-quote": "(tracked across sentences, so a multi-sentence quote stays attributed)"
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "A quoted or attributed opinion counts as an attributed claim, so as fact (decided 2026-12-13).",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "docs/ARCHITECTURE.md",
+              "lines": [
+                7,
+                7
+              ],
+              "x-quote": "A quoted or attributed opinion is `attributed_claim` and counts as fact"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 64
+      }
+    },
+    {
+      "id": "opinonion/extension/heuristics",
+      "kind": "package",
+      "name": "heuristics",
+      "parent": "opinonion/extension",
+      "summary": "Lexicon and rule plugins that find persuasion cues: opinion markers, loaded language, hedges and more.",
+      "tech": [
+        "typescript"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/heuristics"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "One plugin per family from the misleading-writing research, so each can be toggled and weighted.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/heuristics/builtin.ts",
+              "lines": [
+                8,
+                8
+              ],
+              "x-quote": "Each is a separate plugin so it can be toggled and weighted on its own."
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Heuristics produce cues, not labels; only the local-rules analyzer uses them as features.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "docs/ARCHITECTURE.md",
+              "lines": [
+                33,
+                33
+              ],
+              "x-quote": "Heuristics produce cues, not labels."
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 169
+      }
+    },
+    {
+      "id": "opinonion/extension/analyzers",
+      "kind": "package",
+      "name": "analyzers",
+      "parent": "opinonion/extension",
+      "summary": "Turn sentences into label probabilities: local rules, the in-browser student, Gemini Decisions and any /v1/systemone server.",
+      "tech": [
+        "typescript"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/analyzers"
+        }
+      ],
+      "layout": {
+        "importance": 1
+      },
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Local rules exist so the extension works with no key or network, and as the floor to beat.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/analyzers/local-rules.ts",
+              "lines": [
+                6,
+                6
+              ],
+              "x-quote": "It exists so the extension works with no key and no network, and as a"
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "A new decision-model provider is about 30 lines reusing buildState, buildQuestions, inChunks and postJson.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "docs/ARCHITECTURE.md",
+              "lines": [
+                42,
+                42
+              ],
+              "x-quote": "A new decision-model provider is usually 30 lines"
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "The Gemini Decisions request shape comes from third-party write-ups and is unverified.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/analyzers/gemini-decisions.ts",
+              "lines": [
+                10,
+                10
+              ],
+              "x-quote": "Shapes taken from third-party write-ups of the Nov 2026 launch;"
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "A remote systemone endpoint needs an API key; only localhost may go without.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/analyzers/systemone.ts",
+              "lines": [
+                55,
+                55
+              ],
+              "x-quote": "if (!endpoint.startsWith(\"http://127.0.0.1\")"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 381
+      }
+    },
+    {
+      "id": "opinonion/extension/render",
+      "kind": "package",
+      "name": "render",
+      "parent": "opinonion/extension",
+      "summary": "Paints sentences with the CSS Custom Highlight API and draws the hover card and position rail in a shadow root.",
+      "tech": [
+        "typescript",
+        "css"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/render"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "rule",
+          "text": "No DOM mutation: highlights use the CSS Custom Highlight API, so the page's markup and scripts are untouched.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "docs/ARCHITECTURE.md",
+              "lines": [
+                31,
+                31
+              ],
+              "x-quote": "**No DOM mutation.**"
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "The hover card and rail live in a closed shadow root so page CSS and theirs don't mix.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/render/overlay.ts",
+              "lines": [
+                42,
+                42
+              ],
+              "x-quote": "this.root = this.host.attachShadow({ mode: \"closed\" });"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 188
+      }
+    },
+    {
+      "id": "opinonion/extension/static",
+      "kind": "asset_set",
+      "name": "static files",
+      "parent": "opinonion/extension",
+      "summary": "Manifest, icons and the HTML shells copied into dist/ as they are.",
+      "tech": [
+        "json",
+        "html"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "extension/static/manifest.json"
+        },
+        {
+          "source": "opinonion",
+          "path": "extension/static/icons"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "The manifest pins Chrome 120+ and allows wasm-unsafe-eval for ONNX Runtime.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/static/manifest.json",
+              "lines": [
+                53,
+                53
+              ],
+              "x-quote": "\"extension_pages\": \"script-src 'self' 'wasm-unsafe-eval'; object-src 'self'\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension/build",
+      "kind": "module",
+      "name": "build script",
+      "parent": "opinonion/extension",
+      "summary": "esbuild script that bundles each context into dist/ and ships ONNX Runtime's WebAssembly inside it.",
+      "tech": [
+        "javascript",
+        "esbuild"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "extension/build.mjs"
+        }
+      ],
+      "tags": [
+        "tooling",
+        "entry-point"
+      ],
+      "notes": [
+        {
+          "aspect": "when",
+          "text": "Run by npm run build, watch or check; load dist/ as an unpacked extension.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/build.mjs",
+              "lines": [
+                2,
+                2
+              ],
+              "x-quote": "// Load dist/ as an unpacked extension"
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "The content script must be a classic script, so every context is bundled as IIFE.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/build.mjs",
+              "lines": [
+                21,
+                21
+              ],
+              "x-quote": "// The content script must be a classic script; IIFE works for every context."
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 37
+      }
+    },
+    {
+      "id": "opinonion/extension/tests",
+      "kind": "package",
+      "name": "extension tests",
+      "parent": "opinonion/extension",
+      "summary": "Vitest unit tests for the pipeline, decision analyzers and the student path, plus a Playwright smoke test.",
+      "tech": [
+        "typescript",
+        "vitest"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "extension/test"
+        },
+        {
+          "source": "opinonion",
+          "path": "extension/e2e"
+        }
+      ],
+      "tags": [
+        "tests",
+        "minor-entry"
+      ],
+      "notes": [
+        {
+          "aspect": "when",
+          "text": "npm test runs Vitest; npm run e2e:student checks the in-browser model with a tiny fake model.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/package.json",
+              "lines": [
+                11,
+                14
+              ],
+              "x-quote": "\"test\": \"vitest run\","
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "The smoke test needs Playwright, which is not a dependency.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/e2e/smoke.mjs",
+              "lines": [
+                9,
+                9
+              ],
+              "x-quote": "// Playwright is not a dependency"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 393
+      }
+    },
+    {
+      "id": "opinonion/python/cli",
+      "kind": "module",
+      "name": "opinonion CLI",
+      "parent": "opinonion/python",
+      "summary": "The `opinonion` command: backends, try, eval, corpus fetch, label, train, export and serve.",
+      "tech": [
+        "python",
+        "argparse"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/cli.py"
+        },
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/__main__.py"
+        },
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/__init__.py"
+        }
+      ],
+      "tags": [
+        "entry-point"
+      ],
+      "notes": [
+        {
+          "aspect": "when",
+          "text": "Run by the developer: one subcommand per pipeline stage.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/cli.py",
+              "lines": [
+                3,
+                11
+              ],
+              "x-quote": "Commands"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 217
+      }
+    },
+    {
+      "id": "opinonion/python/serve",
+      "kind": "module",
+      "name": "local server",
+      "parent": "opinonion/python",
+      "summary": "FastAPI app that answers /v1/systemone requests with any Python backend, so keys and GPUs stay out of the browser.",
+      "tech": [
+        "python",
+        "fastapi"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/serve.py"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Lets the extension use any Python backend through localhost, so keys and the GPU stay in Python.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/serve.py",
+              "lines": [
+                1,
+                1
+              ],
+              "x-quote": "A local /v1/systemone server, so the extension can use any Python backend."
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Only choice questions that name a sentence [S#] are supported; anything else is a 400.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/serve.py",
+              "lines": [
+                50,
+                50
+              ],
+              "x-quote": "only choice questions that name a sentence [S#] are supported"
+            }
+          ]
+        }
+      ],
+      "runtime": {
+        "routes": [
+          "GET /v1/models",
+          "POST /v1/systemone"
+        ]
+      },
+      "metrics": {
+        "loc": 68
+      }
+    },
+    {
+      "id": "opinonion/python/systemone-api",
+      "kind": "interface",
+      "name": "/v1/systemone",
+      "parent": "opinonion/python",
+      "summary": "HTTP decision endpoint on 127.0.0.1:8765: POST state and choice questions, get label probabilities back.",
+      "tech": [
+        "http",
+        "json"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/serve.py",
+          "lines": [
+            78,
+            83
+          ],
+          "x-quote": "@app.post(\"/v1/systemone\")"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "when",
+          "text": "Called by the extension's systemone analyzer on the opinonion-local preset.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/analyzers/systemone.ts",
+              "lines": [
+                11,
+                11
+              ],
+              "x-quote": "\"opinonion-local\": {"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python/backends",
+      "kind": "package",
+      "name": "backends",
+      "parent": "opinonion/python",
+      "summary": "Registry of backends that turn sentences into label probabilities: gemini, systemone, claude and student.",
+      "tech": [
+        "python",
+        "httpx"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/backends"
+        }
+      ],
+      "layout": {
+        "importance": 1
+      },
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Decision backends implement decide; chunking, option-order averaging and parsing come from the base class.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/backends/base.py",
+              "lines": [
+                4,
+                4
+              ],
+              "x-quote": "implement `decide` (one systemone-style request); `classify` (chunking,"
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Claude via a consumer subscription is for comparison only, not teacher labels for training.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/backends/claude_cli.py",
+              "lines": [
+                9,
+                9
+              ],
+              "x-quote": "Terms: check Anthropic's terms before using these outputs as *training"
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Requests retry on 429 and 5xx with exponential backoff, honouring Retry-After.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/backends/http.py",
+              "lines": [
+                10,
+                10
+              ],
+              "x-quote": "RETRY_STATUS = {429, 500, 502, 503, 504, 529}"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 387
+      }
+    },
+    {
+      "id": "opinonion/python/labels",
+      "kind": "package",
+      "name": "labels and heads",
+      "parent": "opinonion/python",
+      "summary": "Loads shared/labels.json and shared/signals.json: the five labels and the extra persuasion heads.",
+      "tech": [
+        "python"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/labels.py"
+        },
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/signals.py"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Loads the same label file the extension bundles, so a label is defined once.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/labels.py",
+              "lines": [
+                1,
+                1
+              ],
+              "x-quote": "The label set, loaded from shared/labels.json (the same file the extension bundles)."
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "OPINONION_LABELS and OPINONION_SIGNALS point elsewhere when installed outside the repo.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/labels.py",
+              "lines": [
+                17,
+                17
+              ],
+              "x-quote": "env = os.environ.get(\"OPINONION_LABELS\")"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 193
+      }
+    },
+    {
+      "id": "opinonion/python/decision",
+      "kind": "module",
+      "name": "decision questions",
+      "parent": "opinonion/python",
+      "summary": "Builds the systemone state and per-sentence choice questions and parses answers, mirroring the TypeScript.",
+      "tech": [
+        "python"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/decision.py"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "rule",
+          "text": "Mirrors extension/src/analyzers/decision.ts; change both together.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/decision.py",
+              "lines": [
+                3,
+                3
+              ],
+              "x-quote": "Mirrors extension/src/analyzers/decision.ts."
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 86
+      }
+    },
+    {
+      "id": "opinonion/python/segment",
+      "kind": "module",
+      "name": "segment",
+      "parent": "opinonion/python",
+      "summary": "Dependency-free sentence splitter with offsets, approximating the extension's Intl.Segmenter.",
+      "tech": [
+        "python"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/segment.py"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "A dependency-free approximation of the extension's Intl.Segmenter for corpus work.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/segment.py",
+              "lines": [
+                3,
+                3
+              ],
+              "x-quote": "The extension uses Intl.Segmenter; this is a close, dependency-free"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 40
+      }
+    },
+    {
+      "id": "opinonion/python/student-format",
+      "kind": "module",
+      "name": "student input format",
+      "parent": "opinonion/python",
+      "summary": "The one place that says what the student reads: sentence plus neighbours, and title plus lede for article heads.",
+      "tech": [
+        "python"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/student.py"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "rule",
+          "text": "Training, the server and the browser model must all use this input shape, kept in sync with student.ts.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/student.py",
+              "lines": [
+                2,
+                2
+              ],
+              "x-quote": "Keep these in sync with extension/src/analyzers/student.ts"
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Inputs are capped at 192 tokens.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/student.py",
+              "lines": [
+                16,
+                16
+              ],
+              "x-quote": "MAX_LENGTH = 192"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 22
+      }
+    },
+    {
+      "id": "opinonion/python/distill",
+      "kind": "cluster",
+      "name": "distillation pipeline",
+      "parent": "opinonion/python",
+      "summary": "The stages that turn licensed articles into a small model: fetch, label, train, export, and eval beside them.",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Step 4 of the plan: a small encoder that runs inside the extension with no server and no key.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "README.md",
+              "lines": [
+                35,
+                35
+              ],
+              "x-quote": "4. Distil into a small encoder on the GPU"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python/tests",
+      "kind": "package",
+      "name": "python tests",
+      "parent": "opinonion/python",
+      "summary": "Pytest suite for decision building, backends, corpus labeling, eval, the server and training helpers.",
+      "tech": [
+        "python",
+        "pytest"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "python/tests"
+        }
+      ],
+      "tags": [
+        "tests",
+        "minor-entry"
+      ],
+      "notes": [
+        {
+          "aspect": "when",
+          "text": "Run with pytest from python/.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/pyproject.toml",
+              "lines": [
+                28,
+                28
+              ],
+              "x-quote": "[tool.pytest.ini_options]"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 248
+      }
+    },
+    {
+      "id": "opinonion/shared/labels",
+      "kind": "artifact",
+      "name": "labels.json",
+      "parent": "opinonion/shared",
+      "summary": "The five labels, their fact/opinion buckets, decision order, roll-ups and the question templates.",
+      "tech": [
+        "json"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "shared/labels.json"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "rule",
+          "text": "Uncertain is not a label: the UI derives it when the top probability is under a threshold.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "docs/ARCHITECTURE.md",
+              "lines": [
+                7,
+                7
+              ],
+              "x-quote": "\"Uncertain\" is not a label"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 110
+      }
+    },
+    {
+      "id": "opinonion/shared/signals",
+      "kind": "artifact",
+      "name": "signals.json",
+      "parent": "opinonion/shared",
+      "summary": "Heads beyond the label: persuasion technique per sentence, and genre and headline per article.",
+      "tech": [
+        "json"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "shared/signals.json"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Edit this file to add or change a head, then relabel and retrain.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "docs/ARCHITECTURE.md",
+              "lines": [
+                50,
+                50
+              ],
+              "x-quote": "edit that file to add or change one, then relabel and retrain"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 151
+      }
+    },
+    {
+      "id": "opinonion/shared/analysis-schema",
+      "kind": "artifact",
+      "name": "analysis.schema.json",
+      "parent": "opinonion/shared",
+      "summary": "JSON Schema of the AnalysisResult every renderer reads: units, probabilities, cues and summary.",
+      "tech": [
+        "json-schema"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "shared/analysis.schema.json"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "The one result shape every renderer reads, so a new view is another renderer over the same result.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "docs/ARCHITECTURE.md",
+              "lines": [
+                8,
+                8
+              ],
+              "x-quote": "the `AnalysisResult` every renderer reads"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 268
+      }
+    },
+    {
+      "id": "opinonion/outside/web-page",
+      "kind": "external_service",
+      "name": "the open web page",
+      "parent": "opinonion/outside",
+      "summary": "Whatever article the reader has open; the content script reads its DOM and paints on it.",
+      "origin": "external",
+      "notes": [
+        {
+          "aspect": "rule",
+          "text": "The page's own markup and scripts are never changed.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "docs/ARCHITECTURE.md",
+              "lines": [
+                31,
+                31
+              ],
+              "x-quote": "so the page's own markup and scripts are untouched"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/outside/gemini",
+      "kind": "external_service",
+      "name": "Gemini Decisions API",
+      "parent": "opinonion/outside",
+      "summary": "Google's hosted decision model (gemini-decision-1) at generativelanguage.googleapis.com.",
+      "tech": [
+        "http"
+      ],
+      "origin": "external",
+      "notes": [
+        {
+          "aspect": "risk",
+          "text": "Google may use free-tier data to improve its products.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/analyzers/gemini-decisions.ts",
+              "lines": [
+                7,
+                7
+              ],
+              "x-quote": "Google may use"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/outside/jev",
+      "kind": "external_service",
+      "name": "Jev (TypeSafe / Vercel AI Gateway)",
+      "parent": "opinonion/outside",
+      "summary": "Hosted /v1/systemone decision model, called directly or through Vercel's gateway.",
+      "tech": [
+        "http"
+      ],
+      "origin": "external",
+      "notes": [
+        {
+          "aspect": "risk",
+          "text": "TypeSafe paused direct signups in Sept 2026; the Vercel gateway is the other route.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/analyzers/systemone.ts",
+              "lines": [
+                20,
+                20
+              ],
+              "x-quote": "TypeSafe direct (signups paused Sept 2026)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/outside/local-deciders",
+      "kind": "external_service",
+      "name": "local decision servers",
+      "parent": "opinonion/outside",
+      "summary": "Ollama, LiteLLM or Strands Decider running on localhost and speaking /v1/systemone.",
+      "tech": [
+        "http"
+      ],
+      "origin": "external",
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Any server speaking POST {state, model, questions} -> {model, answers, usage} works.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/analyzers/systemone.ts",
+              "lines": [
+                6,
+                6
+              ],
+              "x-quote": "POST {state, model, questions} -> {model, answers, usage}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/outside/claude-cli",
+      "kind": "external_service",
+      "name": "Claude Code CLI",
+      "parent": "opinonion/outside",
+      "summary": "`claude -p` on the same machine, used as a comparison backend with that machine's sign-in.",
+      "origin": "external",
+      "notes": [
+        {
+          "aspect": "risk",
+          "text": "LLMs don't return calibrated probabilities, so it is asked for a verbalised distribution; check ECE.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/backends/claude_cli.py",
+              "lines": [
+                4,
+                4
+              ],
+              "x-quote": "LLMs don't return"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/outside/wikinews",
+      "kind": "external_service",
+      "name": "Wikinews API",
+      "parent": "opinonion/outside",
+      "summary": "MediaWiki API of en.wikinews.org; CC BY 2.5 news articles for the corpus.",
+      "tech": [
+        "http"
+      ],
+      "origin": "external",
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Pages through the Published category with a half-second pause between requests.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/sources/wikinews.py",
+              "lines": [
+                25,
+                25
+              ],
+              "x-quote": "delay: float = 0.5, category: str = \"Published\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/outside/wordpress",
+      "kind": "external_service",
+      "name": "WordPress sites",
+      "parent": "opinonion/outside",
+      "summary": "Global Voices (CC BY 3.0) and FEE (CC BY 4.0) through the public WordPress REST API.",
+      "tech": [
+        "http"
+      ],
+      "origin": "external",
+      "notes": [
+        {
+          "aspect": "risk",
+          "text": "FEE publishes under a custom post type, so its REST base is articles, not posts.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/sources/wordpress.py",
+              "lines": [
+                35,
+                35
+              ],
+              "x-quote": "# FEE publishes its articles under a custom post type; /posts is empty there."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/outside/hf-hub",
+      "kind": "external_service",
+      "name": "Hugging Face Hub",
+      "parent": "opinonion/outside",
+      "summary": "Where the base encoder (microsoft/deberta-v3-small) is downloaded from before training.",
+      "origin": "external",
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Starting from a checkpoint with a different head is allowed: mismatched sizes are ignored.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/train.py",
+              "lines": [
+                157,
+                157
+              ],
+              "x-quote": "ignore_mismatched_sizes=True,"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/chrome-storage/config",
+      "kind": "table",
+      "name": "config (sync)",
+      "parent": "opinonion/chrome-storage",
+      "summary": "Non-secret settings under the key `config` in chrome.storage.sync.",
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/core/config.ts",
+          "lines": [
+            78,
+            79
+          ],
+          "x-quote": "export async function saveConfig"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "New defaults are merged in for readers with an older saved config.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/core/config.ts",
+              "lines": [
+                58,
+                58
+              ],
+              "x-quote": "/** Deep-ish merge so new defaults appear for users with an older saved config. */"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/chrome-storage/secrets",
+      "kind": "table",
+      "name": "secrets (local)",
+      "parent": "opinonion/chrome-storage",
+      "summary": "API keys under the key `secrets` in chrome.storage.local, never synced.",
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/core/config.ts",
+          "lines": [
+            87,
+            88
+          ],
+          "x-quote": "export async function saveSecrets"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "rule",
+          "text": "Never synced: chrome.storage.local only.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/core/config.ts",
+              "lines": [
+                6,
+                7
+              ],
+              "x-quote": "chrome.storage.local * only, so they never sync to Google's servers."
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "secret"
+      ]
+    },
+    {
+      "id": "opinonion/chrome-storage/tab-results",
+      "kind": "table",
+      "name": "tab results (session)",
+      "parent": "opinonion/chrome-storage",
+      "summary": "One AnalysisState per tab under `tab:<id>` in chrome.storage.session.",
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/background.ts",
+          "lines": [
+            42,
+            45
+          ],
+          "x-quote": "async function setState"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "when",
+          "text": "Removed when the tab closes.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/background.ts",
+              "lines": [
+                31,
+                31
+              ],
+              "x-quote": "chrome.tabs.onRemoved.addListener"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/data/corpus",
+      "kind": "table",
+      "name": "data/corpus",
+      "parent": "opinonion/data",
+      "summary": "Fetched articles, one JSONL per source, each with its licence.",
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "data/README.md",
+          "lines": [
+            8,
+            8
+          ],
+          "x-quote": "| `corpus/`"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "rule",
+          "text": "Only sources you may train on, e.g. Wikinews CC BY 2.5 and Global Voices CC BY.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "data/README.md",
+              "lines": [
+                8,
+                8
+              ],
+              "x-quote": "Only sources you may train on"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/data/teacher",
+      "kind": "table",
+      "name": "data/teacher",
+      "parent": "opinonion/data",
+      "summary": "Teacher labels: per-sentence probability vectors for every head, plus a .rejected.jsonl per file.",
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "data/README.md",
+          "lines": [
+            9,
+            9
+          ],
+          "x-quote": "| `teacher/`"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Readers take the last record per article, so a resumed run can append upgrades.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/corpus.py",
+              "lines": [
+                19,
+                19
+              ],
+              "x-quote": "Readers take the last record per article_id"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/data/eval",
+      "kind": "table",
+      "name": "data/eval",
+      "parent": "opinonion/data",
+      "summary": "The eval set: CheckThat! 2025 sentences and the five-label gold draft. Evaluation only.",
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "data/README.md",
+          "lines": [
+            7,
+            7
+          ],
+          "x-quote": "| `eval/`"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "rule",
+          "text": "Evaluation only, never training data for the shipped model.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "data/README.md",
+              "lines": [
+                7,
+                7
+              ],
+              "x-quote": "evaluation only, never training data for the shipped model"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/data/runs",
+      "kind": "table",
+      "name": "runs",
+      "parent": "opinonion/data",
+      "summary": "Eval predictions, one JSONL per backend run, scored by `opinonion eval score`.",
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/eval/run.py",
+          "lines": [
+            3,
+            3
+          ],
+          "x-quote": "opinonion eval run --backend gemini"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "An interrupted run resumes: rows already written are skipped.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/eval/run.py",
+              "lines": [
+                7,
+                8
+              ],
+              "x-quote": "Rows already in --out are skipped"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension/background",
+      "kind": "module",
+      "name": "service worker",
+      "parent": "opinonion/extension/contexts",
+      "summary": "Orchestrates an analysis: asks the tab for text, runs the pipeline, stores the result per tab and broadcasts it.",
+      "tech": [
+        "typescript",
+        "chrome-extension"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/background.ts"
+        }
+      ],
+      "layout": {
+        "importance": 1
+      },
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Only the worker may call the network for a hosted analyzer, so it runs the pipeline and the page only extracts and paints.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/background.ts",
+              "lines": [
+                8,
+                8
+              ],
+              "x-quote": "the pipeline (the analyzer may call the network from here)"
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "A newer analyze request for the same tab aborts the one still running.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/background.ts",
+              "lines": [
+                63,
+                63
+              ],
+              "x-quote": "running.get(tabId)?.abort();"
+            }
+          ]
+        },
+        {
+          "aspect": "when",
+          "text": "A navigation in the tab clears its stored result.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/background.ts",
+              "lines": [
+                29,
+                29
+              ],
+              "x-quote": "if (info.status === \"loading\") void setState(tabId, { status: \"idle\" });"
+            }
+          ]
+        }
+      ],
+      "lifecycle": {
+        "of": "a tab's analysis",
+        "states": [
+          {
+            "id": "idle",
+            "name": "Idle",
+            "initial": true,
+            "summary": "No result stored for the tab."
+          },
+          {
+            "id": "running",
+            "name": "Running",
+            "summary": "The badge shows an ellipsis."
+          },
+          {
+            "id": "done",
+            "name": "Done",
+            "summary": "Result stored; the badge shows the opinion share."
+          },
+          {
+            "id": "error",
+            "name": "Error",
+            "summary": "The panel shows the message; the badge shows !."
+          }
+        ],
+        "transitions": [
+          {
+            "from": "idle",
+            "to": "running",
+            "trigger": "The side panel asks to analyze the tab.",
+            "evidence": [
+              {
+                "source": "opinonion",
+                "path": "extension/src/background.ts",
+                "lines": [
+                  68,
+                  68
+                ],
+                "x-quote": "await setState(tabId, { status: \"running\", analyzer: config.analyzer });"
+              }
+            ]
+          },
+          {
+            "from": "running",
+            "to": "done",
+            "trigger": "The analyzer returns and the page is painted.",
+            "evidence": [
+              {
+                "source": "opinonion",
+                "path": "extension/src/background.ts",
+                "lines": [
+                  86,
+                  86
+                ],
+                "x-quote": "await setState(tabId, { status: \"done\", result });"
+              }
+            ]
+          },
+          {
+            "from": "running",
+            "to": "error",
+            "trigger": "Extraction or the analyzer fails.",
+            "guard": "The run was not aborted by a newer one.",
+            "evidence": [
+              {
+                "source": "opinonion",
+                "path": "extension/src/background.ts",
+                "lines": [
+                  89,
+                  89
+                ],
+                "x-quote": "await setState(tabId, { status: \"error\", error:"
+              }
+            ]
+          },
+          {
+            "from": "done",
+            "to": "idle",
+            "trigger": "The tab navigates.",
+            "evidence": [
+              {
+                "source": "opinonion",
+                "path": "extension/src/background.ts",
+                "lines": [
+                  29,
+                  29
+                ],
+                "x-quote": "if (info.status === \"loading\") void setState(tabId, { status: \"idle\" });"
+              }
+            ]
+          },
+          {
+            "from": "error",
+            "to": "idle",
+            "trigger": "The tab navigates.",
+            "evidence": [
+              {
+                "source": "opinonion",
+                "path": "extension/src/background.ts",
+                "lines": [
+                  29,
+                  29
+                ],
+                "x-quote": "if (info.status === \"loading\") void setState(tabId, { status: \"idle\" });"
+              }
+            ]
+          },
+          {
+            "from": "done",
+            "to": "running",
+            "trigger": "The reader analyzes again."
+          },
+          {
+            "from": "error",
+            "to": "running",
+            "trigger": "The reader tries again."
+          }
+        ]
+      },
+      "metrics": {
+        "loc": 82
+      }
+    },
+    {
+      "id": "opinonion/extension/content",
+      "kind": "module",
+      "name": "content script",
+      "parent": "opinonion/extension/contexts",
+      "summary": "Runs in every web page: extracts the article on request, paints highlights and answers hover.",
+      "tech": [
+        "typescript",
+        "chrome-extension"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/content.ts"
+        }
+      ],
+      "tags": [
+        "entry-point"
+      ],
+      "notes": [
+        {
+          "aspect": "when",
+          "text": "Injected into every http(s) page at document_idle, and idle until the panel asks.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/content.ts",
+              "lines": [
+                10,
+                10
+              ],
+              "x-quote": "It stays idle until the side panel asks for an analysis."
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "It refuses pages with under 200 characters of text: there is no article to read.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/content.ts",
+              "lines": [
+                61,
+                61
+              ],
+              "x-quote": "if (ex.text.length < 200)"
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "Tabs opened before the extension was installed have no content script until reloaded.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/background.ts",
+              "lines": [
+                74,
+                74
+              ],
+              "x-quote": "pages opened before the extension was installed need a reload"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 158
+      }
+    },
+    {
+      "id": "opinonion/extension/sidepanel",
+      "kind": "package",
+      "name": "side panel",
+      "parent": "opinonion/extension/contexts",
+      "summary": "The X-ray reader list: summary, persuasion meter and every sentence, synced with the page on hover and click.",
+      "tech": [
+        "typescript",
+        "html",
+        "css"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/sidepanel"
+        },
+        {
+          "source": "opinonion",
+          "path": "extension/static/sidepanel.html"
+        },
+        {
+          "source": "opinonion",
+          "path": "extension/static/sidepanel.css"
+        }
+      ],
+      "tags": [
+        "entry-point"
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "The X-ray reader layout: the page keeps its colours, the panel holds the full list and summary.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "README.md",
+              "lines": [
+                3,
+                3
+              ],
+              "x-quote": "lists everything in Chrome's side panel (the \"X-ray reader\" layout)"
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "A ?tab=<id> query pins the panel to one tab, for debugging and the smoke test.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/sidepanel/main.ts",
+              "lines": [
+                18,
+                18
+              ],
+              "x-quote": "// ?tab=<id> pins the panel to one tab"
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "It shows whether the active analyzer runs in the browser or sends text to a server.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/sidepanel/main.ts",
+              "lines": [
+                44,
+                44
+              ],
+              "x-quote": "where.textContent = analyzer.runsLocally ? \"runs in your browser\" : \"sends text to a server\";"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 217
+      }
+    },
+    {
+      "id": "opinonion/extension/options",
+      "kind": "package",
+      "name": "options page",
+      "parent": "opinonion/extension/contexts",
+      "summary": "Settings page whose forms are generated from each plugin's declared settings.",
+      "tech": [
+        "typescript",
+        "html",
+        "css"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/options"
+        },
+        {
+          "source": "opinonion",
+          "path": "extension/static/options.html"
+        },
+        {
+          "source": "opinonion",
+          "path": "extension/static/options.css"
+        }
+      ],
+      "tags": [
+        "entry-point",
+        "secret"
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Adding a plugin adds its settings form automatically: forms are generated from declared settings.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/options/main.ts",
+              "lines": [
+                6,
+                6
+              ],
+              "x-quote": "Forms are generated from each plugin's `settings`"
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Phrase lists need no code: readers add their own lexicons here as heuristics.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "docs/ARCHITECTURE.md",
+              "lines": [
+                42,
+                42
+              ],
+              "x-quote": "Phrase lists don't need code at all"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 179
+      }
+    },
+    {
+      "id": "opinonion/extension/offscreen",
+      "kind": "package",
+      "name": "offscreen document",
+      "parent": "opinonion/extension/contexts",
+      "summary": "Hidden page that runs the student model with Transformers.js and ONNX Runtime for the service worker.",
+      "tech": [
+        "typescript",
+        "transformers.js",
+        "onnxruntime-web"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/offscreen"
+        },
+        {
+          "source": "opinonion",
+          "path": "extension/static/offscreen.html"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "ONNX Runtime can't run in an MV3 service worker, so the worker hands batches to this hidden page.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "docs/ARCHITECTURE.md",
+              "lines": [
+                46,
+                46
+              ],
+              "x-quote": "ONNX Runtime can't run in an MV3 service worker"
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Remote models and CDN WebAssembly are switched off; everything loads from the package.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/offscreen/main.ts",
+              "lines": [
+                10,
+                13
+              ],
+              "x-quote": "env.allowRemoteModels = false;"
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Each head gets its own softmax with the per-head temperature from the calibration file.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/offscreen/main.ts",
+              "lines": [
+                62,
+                62
+              ],
+              "x-quote": "heads.push(softmaxByHead(data.subarray(r * cols, (r + 1) * cols), names, calibration));"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 70
+      }
+    },
+    {
+      "id": "opinonion/python/sources",
+      "kind": "package",
+      "name": "corpus sources",
+      "parent": "opinonion/python/distill",
+      "summary": "Article sources whose licences allow training: Wikinews and WordPress sites (Global Voices, FEE).",
+      "tech": [
+        "python",
+        "httpx"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/sources"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "rule",
+          "text": "Only sources whose licence allows this use belong here, and every article records its licence.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/sources/__init__.py",
+              "lines": [
+                4,
+                4
+              ],
+              "x-quote": "Only sources whose licence allows this use belong here;"
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "Sites that lean in different directions are mixed, since balance matters more than volume.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/sources/wordpress.py",
+              "lines": [
+                7,
+                7
+              ],
+              "x-quote": "They lean in different political directions;"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 189
+      }
+    },
+    {
+      "id": "opinonion/python/corpus",
+      "kind": "module",
+      "name": "corpus and teacher labels",
+      "parent": "opinonion/python/distill",
+      "summary": "Fetches the corpus, then asks a teacher backend every head per sentence and keeps full probability vectors.",
+      "tech": [
+        "python"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/corpus.py"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Full probability vectors are kept, because the student learns the teacher's uncertainty too.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/corpus.py",
+              "lines": [
+                12,
+                12
+              ],
+              "x-quote": "Full probability vectors are kept"
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "An article the provider refuses is set aside in .rejected.jsonl and the run moves on.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/corpus.py",
+              "lines": [
+                21,
+                21
+              ],
+              "x-quote": "Rejected articles: when the provider refuses one article's request"
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Never feed the CheckThat! eval set in here.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/corpus.py",
+              "lines": [
+                27,
+                28
+              ],
+              "x-quote": "Never feed the CheckThat! eval set in here."
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 180
+      }
+    },
+    {
+      "id": "opinonion/python/train",
+      "kind": "module",
+      "name": "train",
+      "parent": "opinonion/python/distill",
+      "summary": "Distils teacher soft labels into a DeBERTa-v3-small encoder, all heads at once, then fits a temperature per head.",
+      "tech": [
+        "python",
+        "pytorch",
+        "transformers"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/train.py"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Loss is the summed KL divergence per head, counted only where the teacher answered that head.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/train.py",
+              "lines": [
+                9,
+                9
+              ],
+              "x-quote": "the sum over heads of the KL divergence to the teacher's probabilities,"
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "KL keeps calibration, which the UI's uncertain state depends on.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/train.py",
+              "lines": [
+                10,
+                10
+              ],
+              "x-quote": "KL keeps calibration"
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Sized for a 12 GB GPU: bf16, batch 32, 192 tokens.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/train.py",
+              "lines": [
+                13,
+                13
+              ],
+              "x-quote": "12 GB GPU (RTX 3080 Ti): bf16, batch 32, 192 tokens."
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 250
+      }
+    },
+    {
+      "id": "opinonion/python/export",
+      "kind": "module",
+      "name": "export",
+      "parent": "opinonion/python/distill",
+      "summary": "Exports the student to ONNX plus an int8 copy in the folder layout Transformers.js expects.",
+      "tech": [
+        "python",
+        "onnx",
+        "optimum"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/export.py"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "config.json is moved to the model root because Transformers.js reads id2label from there.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/export.py",
+              "lines": [
+                36,
+                36
+              ],
+              "x-quote": "# Transformers.js reads config.json from the model root"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 33
+      }
+    },
+    {
+      "id": "opinonion/python/eval",
+      "kind": "package",
+      "name": "eval",
+      "parent": "opinonion/python/distill",
+      "summary": "Runs a backend over the eval set and scores it: macro-F1, Brier and calibration error.",
+      "tech": [
+        "python"
+      ],
+      "source": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/eval"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Calibration is scored too, because a right but badly calibrated backend still hurts the UI.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/eval/metrics.py",
+              "lines": [
+                3,
+                3
+              ],
+              "x-quote": "Calibration matters here because the UI shows confidence"
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "CheckThat! 2025 is CC BY-NC-SA 4.0: evaluation only, never training data.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "docs/ARCHITECTURE.md",
+              "lines": [
+                80,
+                80
+              ],
+              "x-quote": "CheckThat! 2025 (the eval set) is CC BY-NC-SA 4.0"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 158
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "id": "opinonion/extension.tests-verifies-extension.core",
+      "kind": "verifies",
+      "from": "opinonion/extension/tests",
+      "to": "opinonion/extension/core",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/test/core.test.ts",
+          "lines": [
+            5,
+            5
+          ],
+          "note": "names extension/src/core/default-plugins.ts"
+        },
+        {
+          "source": "opinonion",
+          "path": "extension/test/decision.test.ts",
+          "lines": [
+            2,
+            2
+          ],
+          "note": "names extension/src/core/pipeline.ts"
+        },
+        {
+          "source": "opinonion",
+          "path": "extension/test/student.test.ts",
+          "lines": [
+            2,
+            2
+          ],
+          "note": "names extension/src/core/pipeline.ts"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.analyzers-uses-extension.core",
+      "kind": "depends_on",
+      "from": "opinonion/extension/analyzers",
+      "to": "opinonion/extension/core",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/analyzers/decision.ts",
+          "lines": [
+            1,
+            1
+          ],
+          "note": "names extension/src/core/labels.ts"
+        },
+        {
+          "source": "opinonion",
+          "path": "extension/src/analyzers/gemini-decisions.ts",
+          "lines": [
+            1,
+            1
+          ],
+          "note": "names extension/src/core/types.ts"
+        },
+        {
+          "source": "opinonion",
+          "path": "extension/src/analyzers/local-rules.ts",
+          "lines": [
+            1,
+            1
+          ],
+          "note": "names extension/src/core/labels.ts"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.sidepanel-uses-extension.core",
+      "kind": "depends_on",
+      "from": "opinonion/extension/sidepanel",
+      "to": "opinonion/extension/core",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/sidepanel/main.ts",
+          "lines": [
+            1,
+            1
+          ],
+          "note": "names extension/src/core/labels.ts"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.render-uses-extension.core",
+      "kind": "depends_on",
+      "from": "opinonion/extension/render",
+      "to": "opinonion/extension/core",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/render/highlighter.ts",
+          "lines": [
+            1,
+            1
+          ],
+          "note": "names extension/src/core/labels.ts"
+        },
+        {
+          "source": "opinonion",
+          "path": "extension/src/render/overlay.ts",
+          "lines": [
+            1,
+            1
+          ],
+          "note": "names extension/src/core/labels.ts"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.background-uses-extension.core",
+      "kind": "depends_on",
+      "from": "opinonion/extension/background",
+      "to": "opinonion/extension/core",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/background.ts",
+          "lines": [
+            1,
+            1
+          ],
+          "note": "names extension/src/core/config.ts"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.core-uses-extension.analyzers",
+      "kind": "depends_on",
+      "from": "opinonion/extension/core",
+      "to": "opinonion/extension/analyzers",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/core/default-plugins.ts",
+          "lines": [
+            7,
+            7
+          ],
+          "note": "names extension/src/analyzers/local-rules.ts"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Plugins import only types and helpers back from core; default-plugins.ts is the single place that registers them.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/core/default-plugins.ts",
+              "lines": [
+                13,
+                13
+              ],
+              "x-quote": "The one place that decides which plugins exist."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.cli-uses-python.eval",
+      "kind": "depends_on",
+      "from": "opinonion/python/cli",
+      "to": "opinonion/python/eval",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/cli.py",
+          "lines": [
+            94,
+            94
+          ],
+          "note": "names python/src/opinonion/eval/score.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.content-uses-extension.core",
+      "kind": "depends_on",
+      "from": "opinonion/extension/content",
+      "to": "opinonion/extension/core",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/content.ts",
+          "lines": [
+            1,
+            1
+          ],
+          "note": "names extension/src/core/messages.ts"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.options-uses-extension.core",
+      "kind": "depends_on",
+      "from": "opinonion/extension/options",
+      "to": "opinonion/extension/core",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/options/main.ts",
+          "lines": [
+            1,
+            1
+          ],
+          "note": "names extension/src/core/config.ts"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.tests-verifies-extension.segment",
+      "kind": "verifies",
+      "from": "opinonion/extension/tests",
+      "to": "opinonion/extension/segment",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/test/core.test.ts",
+          "lines": [
+            9,
+            9
+          ],
+          "note": "names extension/src/segment/intl.ts"
+        },
+        {
+          "source": "opinonion",
+          "path": "extension/test/decision.test.ts",
+          "lines": [
+            6,
+            6
+          ],
+          "note": "names extension/src/segment/intl.ts"
+        },
+        {
+          "source": "opinonion",
+          "path": "extension/test/student.test.ts",
+          "lines": [
+            7,
+            7
+          ],
+          "note": "names extension/src/segment/intl.ts"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.backends-uses-python.labels",
+      "kind": "depends_on",
+      "from": "opinonion/python/backends",
+      "to": "opinonion/python/labels",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/backends/base.py",
+          "lines": [
+            17,
+            17
+          ],
+          "note": "names python/src/opinonion/labels.py"
+        },
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/backends/student.py",
+          "lines": [
+            14,
+            14
+          ],
+          "note": "names python/src/opinonion/labels.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.cli-uses-python.backends",
+      "kind": "depends_on",
+      "from": "opinonion/python/cli",
+      "to": "opinonion/python/backends",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/cli.py",
+          "lines": [
+            46,
+            46
+          ],
+          "note": "names python/src/opinonion/backends/__init__.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.content-uses-extension.render",
+      "kind": "depends_on",
+      "from": "opinonion/extension/content",
+      "to": "opinonion/extension/render",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/content.ts",
+          "lines": [
+            5,
+            5
+          ],
+          "note": "names extension/src/render/highlighter.ts"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.core-uses-extension.heuristics",
+      "kind": "depends_on",
+      "from": "opinonion/extension/core",
+      "to": "opinonion/extension/heuristics",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/core/default-plugins.ts",
+          "lines": [
+            5,
+            5
+          ],
+          "note": "names extension/src/heuristics/builtin.ts"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Plugins import only types and helpers back from core; default-plugins.ts is the single place that registers them.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/core/default-plugins.ts",
+              "lines": [
+                13,
+                13
+              ],
+              "x-quote": "The one place that decides which plugins exist."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.heuristics-uses-extension.core",
+      "kind": "depends_on",
+      "from": "opinonion/extension/heuristics",
+      "to": "opinonion/extension/core",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/heuristics/builtin.ts",
+          "lines": [
+            1,
+            1
+          ],
+          "note": "names extension/src/core/types.ts"
+        },
+        {
+          "source": "opinonion",
+          "path": "extension/src/heuristics/lexicon.ts",
+          "lines": [
+            1,
+            1
+          ],
+          "note": "names extension/src/core/types.ts"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.tests-verifies-extension.analyzers",
+      "kind": "verifies",
+      "from": "opinonion/extension/tests",
+      "to": "opinonion/extension/analyzers",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/test/decision.test.ts",
+          "lines": [
+            5,
+            5
+          ],
+          "note": "names extension/src/analyzers/decision.ts"
+        },
+        {
+          "source": "opinonion",
+          "path": "extension/test/student.test.ts",
+          "lines": [
+            5,
+            5
+          ],
+          "note": "names extension/src/analyzers/student.ts"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.cli-uses-python.corpus",
+      "kind": "depends_on",
+      "from": "opinonion/python/cli",
+      "to": "opinonion/python/corpus",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/cli.py",
+          "lines": [
+            186,
+            186
+          ],
+          "note": "names python/src/opinonion/corpus.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.corpus-uses-python.backends",
+      "kind": "depends_on",
+      "from": "opinonion/python/corpus",
+      "to": "opinonion/python/backends",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/corpus.py",
+          "lines": [
+            39,
+            39
+          ],
+          "note": "names python/src/opinonion/backends/__init__.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.tests-verifies-python.backends",
+      "kind": "verifies",
+      "from": "opinonion/python/tests",
+      "to": "opinonion/python/backends",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/tests/test_core.py",
+          "lines": [
+            7,
+            7
+          ],
+          "note": "names python/src/opinonion/backends/__init__.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.tests-verifies-python.corpus",
+      "kind": "verifies",
+      "from": "opinonion/python/tests",
+      "to": "opinonion/python/corpus",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/tests/test_core.py",
+          "lines": [
+            8,
+            8
+          ],
+          "note": "names python/src/opinonion/corpus.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.tests-verifies-python.eval",
+      "kind": "verifies",
+      "from": "opinonion/python/tests",
+      "to": "opinonion/python/eval",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/tests/test_core.py",
+          "lines": [
+            9,
+            9
+          ],
+          "note": "names python/src/opinonion/eval/run.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.tests-verifies-python.labels",
+      "kind": "verifies",
+      "from": "opinonion/python/tests",
+      "to": "opinonion/python/labels",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/tests/test_core.py",
+          "lines": [
+            6,
+            6
+          ],
+          "note": "names python/src/opinonion/labels.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.tests-verifies-python.sources",
+      "kind": "verifies",
+      "from": "opinonion/python/tests",
+      "to": "opinonion/python/sources",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/tests/test_core.py",
+          "lines": [
+            178,
+            178
+          ],
+          "note": "names python/src/opinonion/sources/html.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.tests-verifies-python.student-format",
+      "kind": "verifies",
+      "from": "opinonion/python/tests",
+      "to": "opinonion/python/student-format",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/tests/test_core.py",
+          "lines": [
+            13,
+            13
+          ],
+          "note": "names python/src/opinonion/student.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.content-uses-extension.extract",
+      "kind": "depends_on",
+      "from": "opinonion/extension/content",
+      "to": "opinonion/extension/extract",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/content.ts",
+          "lines": [
+            4,
+            4
+          ],
+          "note": "names extension/src/extract/dom.ts"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.core-uses-extension.segment",
+      "kind": "depends_on",
+      "from": "opinonion/extension/core",
+      "to": "opinonion/extension/segment",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/core/default-plugins.ts",
+          "lines": [
+            3,
+            3
+          ],
+          "note": "names extension/src/segment/intl.ts"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Plugins import only types and helpers back from core; default-plugins.ts is the single place that registers them.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/core/default-plugins.ts",
+              "lines": [
+                13,
+                13
+              ],
+              "x-quote": "The one place that decides which plugins exist."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.core-uses-extension.voice",
+      "kind": "depends_on",
+      "from": "opinonion/extension/core",
+      "to": "opinonion/extension/voice",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/core/default-plugins.ts",
+          "lines": [
+            4,
+            4
+          ],
+          "note": "names extension/src/voice/attribution.ts"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Plugins import only types and helpers back from core; default-plugins.ts is the single place that registers them.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/core/default-plugins.ts",
+              "lines": [
+                13,
+                13
+              ],
+              "x-quote": "The one place that decides which plugins exist."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.core-consumes-shared.labels",
+      "kind": "consumes",
+      "from": "opinonion/extension/core",
+      "to": "opinonion/shared/labels",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/core/labels.ts",
+          "lines": [
+            1,
+            1
+          ],
+          "note": "names shared/labels.json"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.core-consumes-shared.signals",
+      "kind": "consumes",
+      "from": "opinonion/extension/core",
+      "to": "opinonion/shared/signals",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/core/signals.ts",
+          "lines": [
+            1,
+            1
+          ],
+          "note": "names shared/signals.json"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.offscreen-uses-extension.analyzers",
+      "kind": "depends_on",
+      "from": "opinonion/extension/offscreen",
+      "to": "opinonion/extension/analyzers",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/offscreen/main.ts",
+          "lines": [
+            2,
+            2
+          ],
+          "note": "names extension/src/analyzers/student.ts"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Only the StudentRequest and StudentResponse types come from the analyzer; the work goes the other way by message.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/offscreen/main.ts",
+              "lines": [
+                2,
+                2
+              ],
+              "x-quote": "import type { StudentRequest, StudentResponse } from \"../analyzers/student\";"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.offscreen-uses-extension.core",
+      "kind": "depends_on",
+      "from": "opinonion/extension/offscreen",
+      "to": "opinonion/extension/core",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/offscreen/main.ts",
+          "lines": [
+            3,
+            3
+          ],
+          "note": "names extension/src/core/signals.ts"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.render-uses-extension.extract",
+      "kind": "depends_on",
+      "from": "opinonion/extension/render",
+      "to": "opinonion/extension/extract",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/render/highlighter.ts",
+          "lines": [
+            4,
+            4
+          ],
+          "note": "names extension/src/extract/dom.ts"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.segment-uses-extension.core",
+      "kind": "depends_on",
+      "from": "opinonion/extension/segment",
+      "to": "opinonion/extension/core",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/segment/intl.ts",
+          "lines": [
+            1,
+            1
+          ],
+          "note": "names extension/src/core/types.ts"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.tests-verifies-extension.extract",
+      "kind": "verifies",
+      "from": "opinonion/extension/tests",
+      "to": "opinonion/extension/extract",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/test/core.test.ts",
+          "lines": [
+            12,
+            12
+          ],
+          "note": "names extension/src/extract/dom.ts"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.tests-verifies-extension.voice",
+      "kind": "verifies",
+      "from": "opinonion/extension/tests",
+      "to": "opinonion/extension/voice",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/test/core.test.ts",
+          "lines": [
+            10,
+            10
+          ],
+          "note": "names extension/src/voice/attribution.ts"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.voice-uses-extension.core",
+      "kind": "depends_on",
+      "from": "opinonion/extension/voice",
+      "to": "opinonion/extension/core",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/voice/attribution.ts",
+          "lines": [
+            1,
+            1
+          ],
+          "note": "names extension/src/core/types.ts"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.backends-uses-python.decision",
+      "kind": "depends_on",
+      "from": "opinonion/python/backends",
+      "to": "opinonion/python/decision",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/backends/base.py",
+          "lines": [
+            16,
+            16
+          ],
+          "note": "names python/src/opinonion/decision.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.backends-uses-python.student-format",
+      "kind": "depends_on",
+      "from": "opinonion/python/backends",
+      "to": "opinonion/python/student-format",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/backends/student.py",
+          "lines": [
+            15,
+            15
+          ],
+          "note": "names python/src/opinonion/student.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.cli-uses-python.export",
+      "kind": "depends_on",
+      "from": "opinonion/python/cli",
+      "to": "opinonion/python/export",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/cli.py",
+          "lines": [
+            222,
+            222
+          ],
+          "note": "names python/src/opinonion/export.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.cli-uses-python.segment",
+      "kind": "depends_on",
+      "from": "opinonion/python/cli",
+      "to": "opinonion/python/segment",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/cli.py",
+          "lines": [
+            159,
+            159
+          ],
+          "note": "names python/src/opinonion/segment.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.cli-uses-python.serve",
+      "kind": "depends_on",
+      "from": "opinonion/python/cli",
+      "to": "opinonion/python/serve",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/cli.py",
+          "lines": [
+            232,
+            232
+          ],
+          "note": "names python/src/opinonion/serve.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.cli-uses-python.train",
+      "kind": "depends_on",
+      "from": "opinonion/python/cli",
+      "to": "opinonion/python/train",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/cli.py",
+          "lines": [
+            212,
+            212
+          ],
+          "note": "names python/src/opinonion/train.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.corpus-uses-python.labels",
+      "kind": "depends_on",
+      "from": "opinonion/python/corpus",
+      "to": "opinonion/python/labels",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/corpus.py",
+          "lines": [
+            38,
+            38
+          ],
+          "note": "names python/src/opinonion/signals.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.corpus-uses-python.segment",
+      "kind": "depends_on",
+      "from": "opinonion/python/corpus",
+      "to": "opinonion/python/segment",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/corpus.py",
+          "lines": [
+            41,
+            41
+          ],
+          "note": "names python/src/opinonion/segment.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.corpus-uses-python.sources",
+      "kind": "depends_on",
+      "from": "opinonion/python/corpus",
+      "to": "opinonion/python/sources",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/corpus.py",
+          "lines": [
+            181,
+            181
+          ],
+          "note": "names python/src/opinonion/sources/__init__.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.decision-uses-python.labels",
+      "kind": "depends_on",
+      "from": "opinonion/python/decision",
+      "to": "opinonion/python/labels",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/decision.py",
+          "lines": [
+            11,
+            11
+          ],
+          "note": "names python/src/opinonion/labels.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.eval-uses-python.backends",
+      "kind": "depends_on",
+      "from": "opinonion/python/eval",
+      "to": "opinonion/python/backends",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/eval/run.py",
+          "lines": [
+            17,
+            17
+          ],
+          "note": "names python/src/opinonion/backends/__init__.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.eval-uses-python.labels",
+      "kind": "depends_on",
+      "from": "opinonion/python/eval",
+      "to": "opinonion/python/labels",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/eval/score.py",
+          "lines": [
+            16,
+            16
+          ],
+          "note": "names python/src/opinonion/labels.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.export-uses-python.student-format",
+      "kind": "depends_on",
+      "from": "opinonion/python/export",
+      "to": "opinonion/python/student-format",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/export.py",
+          "lines": [
+            14,
+            14
+          ],
+          "note": "names python/src/opinonion/student.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.serve-uses-python.backends",
+      "kind": "depends_on",
+      "from": "opinonion/python/serve",
+      "to": "opinonion/python/backends",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/serve.py",
+          "lines": [
+            17,
+            17
+          ],
+          "note": "names python/src/opinonion/backends/__init__.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.serve-uses-python.labels",
+      "kind": "depends_on",
+      "from": "opinonion/python/serve",
+      "to": "opinonion/python/labels",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/serve.py",
+          "lines": [
+            16,
+            16
+          ],
+          "note": "names python/src/opinonion/labels.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.tests-verifies-python.cli",
+      "kind": "verifies",
+      "from": "opinonion/python/tests",
+      "to": "opinonion/python/cli",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/tests/test_core.py",
+          "lines": [
+            99,
+            99
+          ],
+          "note": "names python/src/opinonion/cli.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.tests-verifies-python.decision",
+      "kind": "verifies",
+      "from": "opinonion/python/tests",
+      "to": "opinonion/python/decision",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/tests/test_core.py",
+          "lines": [
+            6,
+            6
+          ],
+          "note": "names python/src/opinonion/decision.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.tests-verifies-python.segment",
+      "kind": "verifies",
+      "from": "opinonion/python/tests",
+      "to": "opinonion/python/segment",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/tests/test_core.py",
+          "lines": [
+            11,
+            11
+          ],
+          "note": "names python/src/opinonion/segment.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.tests-verifies-python.serve",
+      "kind": "verifies",
+      "from": "opinonion/python/tests",
+      "to": "opinonion/python/serve",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/tests/test_core.py",
+          "lines": [
+            12,
+            12
+          ],
+          "note": "names python/src/opinonion/serve.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.tests-verifies-python.train",
+      "kind": "verifies",
+      "from": "opinonion/python/tests",
+      "to": "opinonion/python/train",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/tests/test_core.py",
+          "lines": [
+            206,
+            206
+          ],
+          "note": "names python/src/opinonion/train.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.train-uses-python.corpus",
+      "kind": "depends_on",
+      "from": "opinonion/python/train",
+      "to": "opinonion/python/corpus",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/train.py",
+          "lines": [
+            29,
+            29
+          ],
+          "note": "names python/src/opinonion/corpus.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.train-uses-python.labels",
+      "kind": "depends_on",
+      "from": "opinonion/python/train",
+      "to": "opinonion/python/labels",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/train.py",
+          "lines": [
+            28,
+            28
+          ],
+          "note": "names python/src/opinonion/signals.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.train-uses-python.student-format",
+      "kind": "depends_on",
+      "from": "opinonion/python/train",
+      "to": "opinonion/python/student-format",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/train.py",
+          "lines": [
+            30,
+            30
+          ],
+          "note": "names python/src/opinonion/student.py"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.sidepanel-calls-extension.background",
+      "kind": "calls",
+      "from": "opinonion/extension/sidepanel",
+      "to": "opinonion/extension/background",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/sidepanel/main.ts",
+          "note": "analyze-tab",
+          "lines": [
+            28,
+            28
+          ],
+          "x-quote": "$(\"#analyze\").addEventListener(\"click\""
+        },
+        {
+          "source": "opinonion",
+          "path": "extension/src/background.ts",
+          "note": "handled here",
+          "lines": [
+            18,
+            18
+          ],
+          "x-quote": "if (msg.type === \"analyze-tab\") {"
+        }
+      ],
+      "label": "runtime message"
+    },
+    {
+      "id": "opinonion/extension.background-calls-extension.content",
+      "kind": "calls",
+      "from": "opinonion/extension/background",
+      "to": "opinonion/extension/content",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/background.ts",
+          "note": "extract",
+          "lines": [
+            72,
+            72
+          ],
+          "x-quote": "extracted = await chrome.tabs.sendMessage(tabId, { type: \"extract\" }"
+        },
+        {
+          "source": "opinonion",
+          "path": "extension/src/background.ts",
+          "note": "render",
+          "lines": [
+            85,
+            85
+          ],
+          "x-quote": "await chrome.tabs.sendMessage(tabId, { type: \"render\", result }"
+        }
+      ],
+      "label": "tab message"
+    },
+    {
+      "id": "opinonion/extension.background-notifies-extension.sidepanel",
+      "kind": "notifies",
+      "from": "opinonion/extension/background",
+      "to": "opinonion/extension/sidepanel",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/background.ts",
+          "note": "raised",
+          "lines": [
+            46,
+            46
+          ],
+          "x-quote": "chrome.runtime.sendMessage({ type: \"analysis-state\", tabId, state }"
+        },
+        {
+          "source": "opinonion",
+          "path": "extension/src/sidepanel/main.ts",
+          "note": "subscribed",
+          "lines": [
+            32,
+            32
+          ],
+          "x-quote": "if (msg.type === \"analysis-state\" && msg.tabId === tabId)"
+        }
+      ],
+      "label": "analysis-state"
+    },
+    {
+      "id": "opinonion/extension.content-notifies-extension.sidepanel",
+      "kind": "notifies",
+      "from": "opinonion/extension/content",
+      "to": "opinonion/extension/sidepanel",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/content.ts",
+          "note": "raised",
+          "lines": [
+            111,
+            111
+          ],
+          "x-quote": "chrome.runtime.sendMessage({ type: \"unit-hovered\", id }"
+        },
+        {
+          "source": "opinonion",
+          "path": "extension/src/sidepanel/main.ts",
+          "note": "subscribed",
+          "lines": [
+            33,
+            33
+          ],
+          "x-quote": "if (msg.type === \"unit-hovered\""
+        }
+      ],
+      "label": "unit-hovered"
+    },
+    {
+      "id": "opinonion/extension.sidepanel-calls-extension.content",
+      "kind": "calls",
+      "from": "opinonion/extension/sidepanel",
+      "to": "opinonion/extension/content",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/sidepanel/main.ts",
+          "lines": [
+            144,
+            146
+          ],
+          "x-quote": "li.addEventListener(\"mouseenter\""
+        }
+      ],
+      "label": "focus, scroll, filter"
+    },
+    {
+      "id": "opinonion/extension.content-calls-outside.web-page",
+      "kind": "calls",
+      "from": "opinonion/extension/content",
+      "to": "opinonion/outside/web-page",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/content.ts",
+          "lines": [
+            60,
+            60
+          ],
+          "x-quote": "const ex = extractFromDom(document);"
+        }
+      ],
+      "label": "reads the DOM"
+    },
+    {
+      "id": "opinonion/extension.render-calls-outside.web-page",
+      "kind": "calls",
+      "from": "opinonion/extension/render",
+      "to": "opinonion/outside/web-page",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/render/highlighter.ts",
+          "lines": [
+            7,
+            7
+          ],
+          "x-quote": "Paints sentences with the CSS Custom Highlight API"
+        }
+      ],
+      "label": "CSS highlights"
+    },
+    {
+      "id": "opinonion/extension.analyzers-calls-extension.offscreen",
+      "kind": "calls",
+      "from": "opinonion/extension/analyzers",
+      "to": "opinonion/extension/offscreen",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/analyzers/student.ts",
+          "note": "sent",
+          "lines": [
+            41,
+            41
+          ],
+          "x-quote": "return chrome.runtime.sendMessage({ target: \"offscreen\", type: \"student-classify\""
+        },
+        {
+          "source": "opinonion",
+          "path": "extension/src/offscreen/main.ts",
+          "note": "answered",
+          "lines": [
+            68,
+            68
+          ],
+          "x-quote": "if (msg?.target !== \"offscreen\" || msg.type !== \"student-classify\") return;"
+        }
+      ],
+      "label": "student-classify",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "The worker can't host ONNX Runtime, so the analyzer asks the offscreen document by message.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "docs/ARCHITECTURE.md",
+              "lines": [
+                46,
+                46
+              ],
+              "x-quote": "ONNX Runtime can't run in an MV3 service worker"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.offscreen-consumes-student-onnx",
+      "kind": "consumes",
+      "from": "opinonion/extension/offscreen",
+      "to": "opinonion/student-onnx",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/offscreen/main.ts",
+          "lines": [
+            30,
+            34
+          ],
+          "x-quote": "const tokenizer = await AutoTokenizer.from_pretrained(modelDir);"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.analyzers-calls-outside.gemini",
+      "kind": "calls",
+      "from": "opinonion/extension/analyzers",
+      "to": "opinonion/outside/gemini",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/analyzers/gemini-decisions.ts",
+          "lines": [
+            25,
+            25
+          ],
+          "x-quote": "default: \"https://generativelanguage.googleapis.com/v1beta/decisions\""
+        }
+      ],
+      "label": "HTTPS"
+    },
+    {
+      "id": "opinonion/extension.analyzers-calls-outside.jev",
+      "kind": "calls",
+      "from": "opinonion/extension/analyzers",
+      "to": "opinonion/outside/jev",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/analyzers/systemone.ts",
+          "lines": [
+            20,
+            23
+          ],
+          "x-quote": "\"jev-typesafe\": { endpoint:"
+        }
+      ],
+      "label": "HTTPS"
+    },
+    {
+      "id": "opinonion/extension.analyzers-calls-outside.local-deciders",
+      "kind": "calls",
+      "from": "opinonion/extension/analyzers",
+      "to": "opinonion/outside/local-deciders",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/analyzers/systemone.ts",
+          "lines": [
+            17,
+            19
+          ],
+          "x-quote": "strands: { endpoint:"
+        }
+      ],
+      "label": "localhost HTTP"
+    },
+    {
+      "id": "opinonion/extension.analyzers-calls-python.systemone-api",
+      "kind": "calls",
+      "from": "opinonion/extension/analyzers",
+      "to": "opinonion/python/systemone-api",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/analyzers/systemone.ts",
+          "lines": [
+            12,
+            12
+          ],
+          "x-quote": "endpoint: \"http://127.0.0.1:8765/v1/systemone\""
+        },
+        {
+          "source": "opinonion",
+          "path": "extension/src/analyzers/systemone.ts",
+          "lines": [
+            62,
+            62
+          ],
+          "x-quote": "const res = await postJson(fetch, endpoint, headers"
+        }
+      ],
+      "label": "opinonion-local preset"
+    },
+    {
+      "id": "opinonion/python.systemone-api-calls-python.serve",
+      "kind": "calls",
+      "from": "opinonion/python/systemone-api",
+      "to": "opinonion/python/serve",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/serve.py",
+          "lines": [
+            81,
+            81
+          ],
+          "x-quote": "return answer(backend, body)"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.background-writes-chrome-storage.tab-results",
+      "kind": "writes",
+      "from": "opinonion/extension/background",
+      "to": "opinonion/chrome-storage/tab-results",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/background.ts",
+          "lines": [
+            44,
+            44
+          ],
+          "x-quote": "else await chrome.storage.session.set({ [key(tabId)]: state });"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.background-reads-chrome-storage.tab-results",
+      "kind": "reads",
+      "from": "opinonion/extension/background",
+      "to": "opinonion/chrome-storage/tab-results",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/background.ts",
+          "lines": [
+            38,
+            38
+          ],
+          "x-quote": "const { [key(tabId)]: s } = await chrome.storage.session.get(key(tabId));"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.options-writes-chrome-storage.config",
+      "kind": "writes",
+      "from": "opinonion/extension/options",
+      "to": "opinonion/chrome-storage/config",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/options/main.ts",
+          "lines": [
+            121,
+            121
+          ],
+          "x-quote": "await saveConfig(config);"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.options-writes-chrome-storage.secrets",
+      "kind": "writes",
+      "from": "opinonion/extension/options",
+      "to": "opinonion/chrome-storage/secrets",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/options/main.ts",
+          "lines": [
+            122,
+            122
+          ],
+          "x-quote": "await saveSecrets(secrets);"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.background-reads-chrome-storage.config",
+      "kind": "reads",
+      "from": "opinonion/extension/background",
+      "to": "opinonion/chrome-storage/config",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/background.ts",
+          "lines": [
+            67,
+            67
+          ],
+          "x-quote": "const config = await loadConfig();"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.background-reads-chrome-storage.secrets",
+      "kind": "reads",
+      "from": "opinonion/extension/background",
+      "to": "opinonion/chrome-storage/secrets",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/background.ts",
+          "lines": [
+            80,
+            80
+          ],
+          "x-quote": "secrets: await loadSecrets(),"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.content-reads-chrome-storage.config",
+      "kind": "reads",
+      "from": "opinonion/extension/content",
+      "to": "opinonion/chrome-storage/config",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/content.ts",
+          "lines": [
+            72,
+            72
+          ],
+          "x-quote": "const config = await loadConfig();"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.sidepanel-reads-chrome-storage.config",
+      "kind": "reads",
+      "from": "opinonion/extension/sidepanel",
+      "to": "opinonion/chrome-storage/config",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/sidepanel/main.ts",
+          "lines": [
+            40,
+            40
+          ],
+          "x-quote": "const config = await loadConfig();"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.core-implements-shared.analysis-schema",
+      "kind": "implements",
+      "from": "opinonion/extension/core",
+      "to": "opinonion/shared/analysis-schema",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/core/types.ts",
+          "lines": [
+            4,
+            4
+          ],
+          "x-quote": "The data shapes mirror shared/analysis.schema.json."
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.build-consumes-extension.static",
+      "kind": "consumes",
+      "from": "opinonion/extension/build",
+      "to": "opinonion/extension/static",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/build.mjs",
+          "lines": [
+            30,
+            30
+          ],
+          "x-quote": "await cp(\"static\", outdir, { recursive: true });"
+        }
+      ],
+      "label": "copied into dist/"
+    },
+    {
+      "id": "opinonion/extension.build-bundles-extension.contexts",
+      "kind": "depends_on",
+      "from": "opinonion/extension/build",
+      "to": "opinonion/extension/contexts",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/build.mjs",
+          "lines": [
+            9,
+            14
+          ],
+          "x-quote": "const entries = {"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.labels-consumes-shared.labels",
+      "kind": "consumes",
+      "from": "opinonion/python/labels",
+      "to": "opinonion/shared/labels",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/labels.py",
+          "lines": [
+            22,
+            22
+          ],
+          "x-quote": "candidate = parent / \"shared\" / \"labels.json\""
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.labels-consumes-shared.signals",
+      "kind": "consumes",
+      "from": "opinonion/python/labels",
+      "to": "opinonion/shared/signals",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/signals.py",
+          "lines": [
+            124,
+            124
+          ],
+          "x-quote": "candidate = parent / \"shared\" / \"signals.json\""
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.sources-calls-outside.wikinews",
+      "kind": "calls",
+      "from": "opinonion/python/sources",
+      "to": "opinonion/outside/wikinews",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/sources/wikinews.py",
+          "lines": [
+            18,
+            18
+          ],
+          "x-quote": "API = \"https://en.wikinews.org/w/api.php\""
+        }
+      ],
+      "label": "HTTPS"
+    },
+    {
+      "id": "opinonion/python.sources-calls-outside.wordpress",
+      "kind": "calls",
+      "from": "opinonion/python/sources",
+      "to": "opinonion/outside/wordpress",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/sources/wordpress.py",
+          "lines": [
+            34,
+            36
+          ],
+          "x-quote": "\"globalvoices\": {\"base\": \"https://globalvoices.org\""
+        }
+      ],
+      "label": "WP REST API"
+    },
+    {
+      "id": "opinonion/python.corpus-writes-data.corpus",
+      "kind": "writes",
+      "from": "opinonion/python/corpus",
+      "to": "opinonion/data/corpus",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/corpus.py",
+          "lines": [
+            195,
+            195
+          ],
+          "x-quote": "f.write(json.dumps(art, ensure_ascii=False)"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.corpus-reads-data.corpus",
+      "kind": "reads",
+      "from": "opinonion/python/corpus",
+      "to": "opinonion/data/corpus",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/corpus.py",
+          "lines": [
+            106,
+            106
+          ],
+          "x-quote": "with articles.open(encoding=\"utf-8\") as src"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.corpus-writes-data.teacher",
+      "kind": "writes",
+      "from": "opinonion/python/corpus",
+      "to": "opinonion/data/teacher",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/corpus.py",
+          "lines": [
+            157,
+            164
+          ],
+          "x-quote": "dst.write(json.dumps({"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.backends-calls-outside.gemini",
+      "kind": "calls",
+      "from": "opinonion/python/backends",
+      "to": "opinonion/outside/gemini",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/backends/gemini.py",
+          "lines": [
+            18,
+            18
+          ],
+          "x-quote": "DEFAULT_ENDPOINT = \"https://generativelanguage.googleapis.com/v1beta/decisions\""
+        }
+      ],
+      "label": "HTTPS"
+    },
+    {
+      "id": "opinonion/python.backends-calls-outside.jev",
+      "kind": "calls",
+      "from": "opinonion/python/backends",
+      "to": "opinonion/outside/jev",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/backends/systemone.py",
+          "lines": [
+            19,
+            20
+          ],
+          "x-quote": "\"jev-typesafe\": {\"endpoint\""
+        }
+      ],
+      "label": "HTTPS"
+    },
+    {
+      "id": "opinonion/python.backends-calls-outside.local-deciders",
+      "kind": "calls",
+      "from": "opinonion/python/backends",
+      "to": "opinonion/outside/local-deciders",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/backends/systemone.py",
+          "lines": [
+            16,
+            18
+          ],
+          "x-quote": "\"strands\": {\"endpoint\""
+        }
+      ],
+      "label": "localhost HTTP"
+    },
+    {
+      "id": "opinonion/python.backends-calls-outside.claude-cli",
+      "kind": "calls",
+      "from": "opinonion/python/backends",
+      "to": "opinonion/outside/claude-cli",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/backends/claude_cli.py",
+          "lines": [
+            69,
+            69
+          ],
+          "x-quote": "[self.executable, \"-p\", \"--model\", self.model"
+        }
+      ],
+      "label": "subprocess"
+    },
+    {
+      "id": "opinonion/python.backends-reads-models",
+      "kind": "reads",
+      "from": "opinonion/python/backends",
+      "to": "opinonion/models",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/backends/student.py",
+          "lines": [
+            36,
+            36
+          ],
+          "x-quote": "self.model = AutoModelForSequenceClassification.from_pretrained(path)"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.train-reads-data.teacher",
+      "kind": "reads",
+      "from": "opinonion/python/train",
+      "to": "opinonion/data/teacher",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/train.py",
+          "lines": [
+            144,
+            144
+          ],
+          "x-quote": "examples, heads = load_examples(data)"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.train-calls-outside.hf-hub",
+      "kind": "calls",
+      "from": "opinonion/python/train",
+      "to": "opinonion/outside/hf-hub",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/train.py",
+          "lines": [
+            35,
+            35
+          ],
+          "x-quote": "base_model: str = \"microsoft/deberta-v3-small\""
+        },
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/train.py",
+          "lines": [
+            153,
+            153
+          ],
+          "x-quote": "tok = AutoTokenizer.from_pretrained(cfg.base_model)"
+        }
+      ],
+      "label": "model download"
+    },
+    {
+      "id": "opinonion/python.train-writes-models",
+      "kind": "writes",
+      "from": "opinonion/python/train",
+      "to": "opinonion/models",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/train.py",
+          "lines": [
+            247,
+            247
+          ],
+          "x-quote": "model.save_pretrained(out_dir)"
+        },
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/train.py",
+          "lines": [
+            259,
+            259
+          ],
+          "x-quote": "(out_dir / CALIBRATION_FILE).write_text(json.dumps(calibration))"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.export-reads-models",
+      "kind": "reads",
+      "from": "opinonion/python/export",
+      "to": "opinonion/models",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/export.py",
+          "lines": [
+            28,
+            28
+          ],
+          "x-quote": "model = ORTModelForSequenceClassification.from_pretrained(src, export=True)"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.export-generates-student-onnx",
+      "kind": "generates",
+      "from": "opinonion/python/export",
+      "to": "opinonion/student-onnx",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/export.py",
+          "lines": [
+            29,
+            29
+          ],
+          "x-quote": "model.save_pretrained(onnx_dir)"
+        },
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/export.py",
+          "lines": [
+            37,
+            37
+          ],
+          "x-quote": "shutil.move(str(onnx_dir / \"config.json\"), dst / \"config.json\")"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.eval-reads-data.eval",
+      "kind": "reads",
+      "from": "opinonion/python/eval",
+      "to": "opinonion/data/eval",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/eval/score.py",
+          "lines": [
+            21,
+            21
+          ],
+          "x-quote": "return Path(os.environ.get(\"OPINONION_EVAL_DATA\", \"data/eval\"))"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.eval-writes-data.runs",
+      "kind": "writes",
+      "from": "opinonion/python/eval",
+      "to": "opinonion/data/runs",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/eval/run.py",
+          "lines": [
+            31,
+            31
+          ],
+          "x-quote": "f.write(json.dumps({\"sentence_id\": r[\"sentence_id\"], \"probs\": p}) + \"\\n\")"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/python.eval-reads-data.runs",
+      "kind": "reads",
+      "from": "opinonion/python/eval",
+      "to": "opinonion/data/runs",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/src/opinonion/eval/score.py",
+          "lines": [
+            24,
+            24
+          ],
+          "x-quote": "def load_jsonl(path: Path)"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/extension.tests-verifies-extension.offscreen",
+      "kind": "verifies",
+      "from": "opinonion/extension/tests",
+      "to": "opinonion/extension/offscreen",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/e2e/make_tiny_model.py",
+          "lines": [
+            73,
+            73
+          ],
+          "x-quote": "model_quantized.onnx"
+        }
+      ],
+      "label": "tiny fake model"
+    },
+    {
+      "id": "opinonion/reader-calls-extension.sidepanel",
+      "kind": "calls",
+      "from": "opinonion/reader",
+      "to": "opinonion/extension/sidepanel",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "README.md",
+          "lines": [
+            23,
+            23
+          ],
+          "x-quote": "click the toolbar icon to open the side panel"
+        }
+      ],
+      "label": "clicks"
+    },
+    {
+      "id": "opinonion/reader-calls-extension.options",
+      "kind": "calls",
+      "from": "opinonion/reader",
+      "to": "opinonion/extension/options",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "README.md",
+          "lines": [
+            25,
+            25
+          ],
+          "x-quote": "open the extension's settings (gear icon)"
+        }
+      ],
+      "label": "clicks"
+    },
+    {
+      "id": "opinonion/reader-calls-extension.content",
+      "kind": "calls",
+      "from": "opinonion/reader",
+      "to": "opinonion/extension/content",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "extension/src/content.ts",
+          "lines": [
+            79,
+            79
+          ],
+          "x-quote": "document.addEventListener(\"mousemove\", onMove, { passive: true });"
+        }
+      ],
+      "label": "hovers"
+    },
+    {
+      "id": "opinonion/developer-calls-python.cli",
+      "kind": "calls",
+      "from": "opinonion/developer",
+      "to": "opinonion/python/cli",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "python/README.md",
+          "lines": [
+            20,
+            20
+          ],
+          "x-quote": "## Commands"
+        }
+      ],
+      "label": "runs"
+    },
+    {
+      "id": "opinonion/developer-calls-extension.build",
+      "kind": "calls",
+      "from": "opinonion/developer",
+      "to": "opinonion/extension/build",
+      "evidence": [
+        {
+          "source": "opinonion",
+          "path": "README.md",
+          "lines": [
+            20,
+            20
+          ],
+          "x-quote": "npm run check # typecheck + tests + build"
+        }
+      ],
+      "label": "runs"
+    }
+  ],
+  "groups": [
+    {
+      "id": "process/opinonion-extension",
+      "kind": "process",
+      "name": "Chrome extension process",
+      "summary": "The service worker, side panel, options page and offscreen document, with the libraries they bundle.",
+      "members": [
+        "opinonion/extension/background",
+        "opinonion/extension/sidepanel",
+        "opinonion/extension/options",
+        "opinonion/extension/offscreen",
+        "opinonion/extension/core",
+        "opinonion/extension/segment",
+        "opinonion/extension/voice",
+        "opinonion/extension/heuristics",
+        "opinonion/extension/analyzers"
+      ]
+    },
+    {
+      "id": "process/opinonion-page",
+      "kind": "process",
+      "name": "web page renderer",
+      "summary": "The content script runs inside each page's renderer, beside the page's own scripts.",
+      "members": [
+        "opinonion/extension/content",
+        "opinonion/extension/extract",
+        "opinonion/extension/render",
+        "opinonion/outside/web-page"
+      ],
+      "notes": [
+        {
+          "aspect": "rule",
+          "text": "Nothing here changes the page's DOM; the overlay sits in a closed shadow root.",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/render/overlay.ts",
+              "lines": [
+                7,
+                7
+              ],
+              "x-quote": "Hover card and position rail, both inside a closed shadow root"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "process/opinonion-cli",
+      "kind": "process",
+      "name": "opinonion command",
+      "summary": "One run of the opinonion command: a pipeline stage started by hand.",
+      "members": [
+        "opinonion/python/cli",
+        "opinonion/python/corpus",
+        "opinonion/python/sources",
+        "opinonion/python/train",
+        "opinonion/python/export",
+        "opinonion/python/eval",
+        "opinonion/python/backends",
+        "opinonion/python/labels",
+        "opinonion/python/decision",
+        "opinonion/python/segment",
+        "opinonion/python/student-format"
+      ]
+    },
+    {
+      "id": "process/opinonion-server",
+      "kind": "process",
+      "name": "local decision server",
+      "summary": "opinonion serve: uvicorn with one backend loaded, on 127.0.0.1:8765.",
+      "members": [
+        "opinonion/python/serve",
+        "opinonion/python/systemone-api",
+        "opinonion/python/backends",
+        "opinonion/python/labels",
+        "opinonion/python/decision",
+        "opinonion/python/student-format"
+      ]
+    },
+    {
+      "id": "domain/opinonion-student",
+      "kind": "domain",
+      "name": "student model",
+      "summary": "The distilled model, from training through export to inference in Python and in the browser.",
+      "members": [
+        "opinonion/python/train",
+        "opinonion/python/export",
+        "opinonion/python/student-format",
+        "opinonion/models",
+        "opinonion/student-onnx",
+        "opinonion/extension/offscreen"
+      ]
+    },
+    {
+      "id": "domain/opinonion-decision-models",
+      "kind": "domain",
+      "name": "decision models",
+      "summary": "The systemone-shaped question and answer format, written once in TypeScript and once in Python.",
+      "members": [
+        "opinonion/extension/analyzers",
+        "opinonion/python/decision",
+        "opinonion/python/backends",
+        "opinonion/python/serve",
+        "opinonion/python/systemone-api"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "opinonion/analyze-page",
+      "name": "A reader analyzes an article",
+      "trigger": "The reader presses Analyze this page in the side panel.",
+      "summary": "From the click to coloured sentences on the page and the list in the panel.",
+      "steps": [
+        {
+          "at": "opinonion/extension/sidepanel",
+          "caption": "The reader presses Analyze this page.",
+          "via": "opinonion/reader-calls-extension.sidepanel",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/sidepanel/main.ts",
+              "lines": [
+                28,
+                28
+              ],
+              "x-quote": "$(\"#analyze\").addEventListener(\"click\""
+            }
+          ]
+        },
+        {
+          "at": "opinonion/extension/background",
+          "caption": "The worker loads the settings and marks the tab running.",
+          "via": "opinonion/extension.sidepanel-calls-extension.background",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/background.ts",
+              "lines": [
+                68,
+                68
+              ],
+              "x-quote": "await setState(tabId, { status: \"running\", analyzer: config.analyzer });"
+            }
+          ],
+          "state": {
+            "to": "running"
+          }
+        },
+        {
+          "at": "opinonion/extension/content",
+          "caption": "The content script is asked for the page's text.",
+          "via": "opinonion/extension.background-calls-extension.content",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/background.ts",
+              "lines": [
+                72,
+                72
+              ],
+              "x-quote": "extracted = await chrome.tabs.sendMessage(tabId, { type: \"extract\" }"
+            }
+          ]
+        },
+        {
+          "at": "opinonion/extension/extract",
+          "caption": "Text is read from the live DOM, with a map back to each text node.",
+          "via": "opinonion/extension.content-uses-extension.extract",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/content.ts",
+              "lines": [
+                60,
+                60
+              ],
+              "x-quote": "const ex = extractFromDom(document);"
+            }
+          ],
+          "carries": "article text"
+        },
+        {
+          "at": "opinonion/extension/core",
+          "caption": "The pipeline starts on the extracted article.",
+          "via": "opinonion/extension.background-uses-extension.core",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/background.ts",
+              "lines": [
+                78,
+                78
+              ],
+              "x-quote": "const result = await analyzeArticle(extracted.article, {"
+            }
+          ],
+          "carries": "article text"
+        },
+        {
+          "at": "opinonion/extension/segment",
+          "caption": "The text is split into sentences.",
+          "via": "opinonion/extension.core-uses-extension.segment",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/core/pipeline.ts",
+              "lines": [
+                44,
+                44
+              ],
+              "x-quote": "const segments = segmenter.segment(article.text);"
+            }
+          ]
+        },
+        {
+          "at": "opinonion/extension/voice",
+          "caption": "Each sentence is marked as the author's voice or a source's.",
+          "via": "opinonion/extension.core-uses-extension.voice",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/core/pipeline.ts",
+              "lines": [
+                45,
+                45
+              ],
+              "x-quote": "const voices = voiceDetector.detect(article.text, segments);"
+            }
+          ]
+        },
+        {
+          "at": "opinonion/extension/heuristics",
+          "caption": "Every enabled heuristic adds weighted persuasion cues.",
+          "via": "opinonion/extension.core-uses-extension.heuristics",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/core/pipeline.ts",
+              "lines": [
+                55,
+                55
+              ],
+              "x-quote": "for (const c of h.detect("
+            }
+          ]
+        },
+        {
+          "at": "opinonion/extension/analyzers",
+          "caption": "The chosen analyzer returns label probabilities per sentence.",
+          "via": "opinonion/extension.core-uses-extension.analyzers",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/core/pipeline.ts",
+              "lines": [
+                64,
+                64
+              ],
+              "x-quote": "const { predictions, model, warnings: aw, document } = await analyzer.analyze("
+            }
+          ],
+          "carries": "label probabilities"
+        },
+        {
+          "at": "opinonion/chrome-storage/tab-results",
+          "caption": "The result is stored for the tab and the badge shows the opinion share.",
+          "via": "opinonion/extension.background-writes-chrome-storage.tab-results",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/background.ts",
+              "lines": [
+                86,
+                86
+              ],
+              "x-quote": "await setState(tabId, { status: \"done\", result });"
+            }
+          ],
+          "state": {
+            "to": "done",
+            "of": "opinonion/extension/background"
+          },
+          "carries": "AnalysisResult"
+        },
+        {
+          "at": "opinonion/extension/render",
+          "caption": "Highlights, hover card and rail are painted without changing the page's DOM.",
+          "via": "opinonion/extension.content-uses-extension.render",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/content.ts",
+              "lines": [
+                76,
+                76
+              ],
+              "x-quote": "highlighter.render(r, map!, {"
+            }
+          ]
+        },
+        {
+          "at": "opinonion/extension/sidepanel",
+          "caption": "The side panel lists every sentence with its label and the summary.",
+          "via": "opinonion/extension.background-notifies-extension.sidepanel",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/sidepanel/main.ts",
+              "lines": [
+                32,
+                32
+              ],
+              "x-quote": "if (msg.type === \"analysis-state\" && msg.tabId === tabId) show(msg.state);"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/analyze-in-browser-model",
+      "name": "The in-browser model labels the article",
+      "trigger": "The reader has chosen the local model analyzer.",
+      "forks": {
+        "flow": "opinonion/analyze-page",
+        "after": 9,
+        "when": "The analyzer is local-student."
+      },
+      "rejoins": {
+        "flow": "opinonion/analyze-page",
+        "at": 10
+      },
+      "steps": [
+        {
+          "at": "opinonion/extension/offscreen",
+          "caption": "The offscreen document runs the student in batches of 16 sentence pairs.",
+          "via": "opinonion/extension.analyzers-calls-extension.offscreen",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/offscreen/main.ts",
+              "lines": [
+                48,
+                48
+              ],
+              "x-quote": "const BATCH = 16;"
+            }
+          ],
+          "carries": "sentence pairs"
+        },
+        {
+          "at": "opinonion/student-onnx",
+          "caption": "The bundled ONNX model, tokenizer and calibration load from the extension.",
+          "via": "opinonion/extension.offscreen-consumes-student-onnx",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/offscreen/main.ts",
+              "lines": [
+                10,
+                10
+              ],
+              "x-quote": "env.allowRemoteModels = false;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/analyze-hosted",
+      "name": "A hosted decision model labels the article",
+      "trigger": "The reader has chosen Gemini Decisions.",
+      "forks": {
+        "flow": "opinonion/analyze-page",
+        "after": 9,
+        "when": "The analyzer is gemini-decisions."
+      },
+      "rejoins": {
+        "flow": "opinonion/analyze-page",
+        "at": 10
+      },
+      "steps": [
+        {
+          "at": "opinonion/outside/gemini",
+          "caption": "The article and one question per sentence go to Google in chunks.",
+          "via": "opinonion/extension.analyzers-calls-outside.gemini",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/analyzers/gemini-decisions.ts",
+              "lines": [
+                38,
+                38
+              ],
+              "x-quote": "{ model, input: state, questions: buildQuestions(segments, from, to) },"
+            }
+          ],
+          "carries": "state and questions"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/analyze-local-server",
+      "name": "The local Python server labels the article",
+      "trigger": "The reader has chosen the opinonion-local preset.",
+      "forks": {
+        "flow": "opinonion/analyze-page",
+        "after": 9,
+        "when": "The analyzer is systemone with the opinonion-local preset."
+      },
+      "rejoins": {
+        "flow": "opinonion/analyze-page",
+        "at": 10
+      },
+      "steps": [
+        {
+          "at": "opinonion/python/systemone-api",
+          "caption": "The request arrives at 127.0.0.1:8765/v1/systemone.",
+          "via": "opinonion/extension.analyzers-calls-python.systemone-api",
+          "carries": "state and questions"
+        },
+        {
+          "at": "opinonion/python/serve",
+          "caption": "Sentences are parsed out of the [S1]..[Sn] state and classified in one pass.",
+          "via": "opinonion/python.systemone-api-calls-python.serve",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/serve.py",
+              "lines": [
+                45,
+                45
+              ],
+              "x-quote": "probs = backend.classify(sentences, title=title)"
+            }
+          ]
+        },
+        {
+          "at": "opinonion/python/backends",
+          "caption": "The backend the server was started with answers.",
+          "via": "opinonion/python.serve-uses-python.backends"
+        },
+        {
+          "at": "opinonion/models",
+          "caption": "The student checkpoint answers on the GPU.",
+          "via": "opinonion/python.backends-reads-models",
+          "condition": "Only when served with --backend student."
+        }
+      ]
+    },
+    {
+      "id": "opinonion/hover-sentence",
+      "name": "A reader hovers a sentence",
+      "trigger": "The reader moves the pointer over a highlighted sentence.",
+      "steps": [
+        {
+          "at": "opinonion/extension/content",
+          "caption": "The pointer position is mapped to a sentence by binary search.",
+          "via": "opinonion/reader-calls-extension.content",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/content.ts",
+              "lines": [
+                122,
+                122
+              ],
+              "x-quote": "// Binary search for the unit containing the offset."
+            }
+          ]
+        },
+        {
+          "at": "opinonion/extension/render",
+          "caption": "The hover card shows the label, confidence and reason.",
+          "via": "opinonion/extension.content-uses-extension.render",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/content.ts",
+              "lines": [
+                105,
+                105
+              ],
+              "x-quote": "if (u) overlay?.showCard(u, e.clientX, e.clientY);"
+            }
+          ]
+        },
+        {
+          "at": "opinonion/extension/sidepanel",
+          "caption": "The matching row lights up in the side panel.",
+          "via": "opinonion/extension.content-notifies-extension.sidepanel",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/sidepanel/main.ts",
+              "lines": [
+                33,
+                33
+              ],
+              "x-quote": "if (msg.type === \"unit-hovered\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/configure",
+      "name": "A reader picks an analyzer and saves a key",
+      "trigger": "The reader opens the extension's settings and presses Save.",
+      "steps": [
+        {
+          "at": "opinonion/extension/options",
+          "caption": "The page builds its forms from each plugin's declared settings.",
+          "via": "opinonion/reader-calls-extension.options",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/options/main.ts",
+              "lines": [
+                25,
+                25
+              ],
+              "x-quote": "const reg = defaultRegistries(config.customLexicons);"
+            }
+          ]
+        },
+        {
+          "at": "opinonion/chrome-storage/config",
+          "caption": "Settings are saved to chrome.storage.sync.",
+          "via": "opinonion/extension.options-writes-chrome-storage.config",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/options/main.ts",
+              "lines": [
+                121,
+                121
+              ],
+              "x-quote": "await saveConfig(config);"
+            }
+          ]
+        },
+        {
+          "at": "opinonion/chrome-storage/secrets",
+          "caption": "API keys are saved to chrome.storage.local only.",
+          "via": "opinonion/extension.options-writes-chrome-storage.secrets",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/src/options/main.ts",
+              "lines": [
+                122,
+                122
+              ],
+              "x-quote": "await saveSecrets(secrets);"
+            }
+          ],
+          "carries": "API keys"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/build-extension",
+      "name": "The developer builds the extension",
+      "trigger": "The developer runs npm run build (or check) in extension/.",
+      "steps": [
+        {
+          "at": "opinonion/extension/build",
+          "caption": "dist/ is emptied and the static files copied in.",
+          "via": "opinonion/developer-calls-extension.build",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/build.mjs",
+              "lines": [
+                28,
+                28
+              ],
+              "x-quote": "await rm(outdir, { recursive: true, force: true });"
+            }
+          ]
+        },
+        {
+          "at": "opinonion/extension/static",
+          "caption": "Manifest, HTML shells and icons are copied as they are.",
+          "via": "opinonion/extension.build-consumes-extension.static"
+        },
+        {
+          "at": "opinonion/extension/contexts",
+          "caption": "Each of the five contexts is bundled into one IIFE script.",
+          "via": "opinonion/extension.build-bundles-extension.contexts",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "extension/build.mjs",
+              "lines": [
+                22,
+                22
+              ],
+              "x-quote": "format: \"iife\","
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/fetch-corpus",
+      "name": "The developer fetches training articles",
+      "trigger": "The developer runs opinonion corpus fetch --source <name>.",
+      "steps": [
+        {
+          "at": "opinonion/python/cli",
+          "caption": "The corpus fetch command is parsed.",
+          "via": "opinonion/developer-calls-python.cli",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/cli.py",
+              "lines": [
+                185,
+                185
+              ],
+              "x-quote": "elif args.cmd == \"corpus\":"
+            }
+          ]
+        },
+        {
+          "at": "opinonion/python/corpus",
+          "caption": "Ids already in the output are skipped.",
+          "via": "opinonion/python.cli-uses-python.corpus",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/corpus.py",
+              "lines": [
+                189,
+                189
+              ],
+              "x-quote": "seen = {json.loads(line)[\"id\"] for line in f if line.strip()}"
+            }
+          ]
+        },
+        {
+          "at": "opinonion/python/sources",
+          "caption": "The registered source pages through its site.",
+          "via": "opinonion/python.corpus-uses-python.sources",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/corpus.py",
+              "lines": [
+                192,
+                192
+              ],
+              "x-quote": "for art in SOURCES[source_name](client, limit=limit + len(seen), **opts):"
+            }
+          ]
+        },
+        {
+          "at": "opinonion/outside/wikinews",
+          "caption": "Articles and their licence come back from the site's API.",
+          "via": "opinonion/python.sources-calls-outside.wikinews",
+          "carries": "articles with licence"
+        },
+        {
+          "at": "opinonion/data/corpus",
+          "caption": "Each new article is appended as a JSONL line.",
+          "via": "opinonion/python.corpus-writes-data.corpus"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/teacher-label",
+      "name": "A teacher labels the corpus",
+      "trigger": "The developer runs opinonion label --backend gemini --articles ... --out ....",
+      "steps": [
+        {
+          "at": "opinonion/python/cli",
+          "caption": "The label command builds the chosen backend.",
+          "via": "opinonion/developer-calls-python.cli",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/cli.py",
+              "lines": [
+                194,
+                194
+              ],
+              "x-quote": "elif args.cmd == \"label\":"
+            }
+          ]
+        },
+        {
+          "at": "opinonion/python/corpus",
+          "caption": "Each article is read; ones already labelled for every head are skipped.",
+          "via": "opinonion/python.cli-uses-python.corpus",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/corpus.py",
+              "lines": [
+                118,
+                118
+              ],
+              "x-quote": "if not missing:"
+            }
+          ]
+        },
+        {
+          "at": "opinonion/data/corpus",
+          "caption": "The article text is split into sentences.",
+          "via": "opinonion/python.corpus-reads-data.corpus"
+        },
+        {
+          "at": "opinonion/python/backends",
+          "caption": "The backend is asked every missing head per sentence.",
+          "via": "opinonion/python.corpus-uses-python.backends",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/corpus.py",
+              "lines": [
+                136,
+                136
+              ],
+              "x-quote": "got = backend.classify_heads(texts, title=title, heads=missing)"
+            }
+          ]
+        },
+        {
+          "at": "opinonion/outside/gemini",
+          "caption": "Gemini answers under a 150 requests per minute budget.",
+          "via": "opinonion/python.backends-calls-outside.gemini",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/backends/gemini.py",
+              "lines": [
+                27,
+                27
+              ],
+              "x-quote": "rpm: float | None = 150, tpm: float | None = 45_000"
+            }
+          ]
+        },
+        {
+          "at": "opinonion/data/teacher",
+          "caption": "The full probability vectors are appended per article.",
+          "via": "opinonion/python.corpus-writes-data.teacher",
+          "carries": "soft labels"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/train-student",
+      "name": "The student is trained",
+      "trigger": "The developer runs opinonion train --data data/teacher/*.jsonl.",
+      "steps": [
+        {
+          "at": "opinonion/python/cli",
+          "caption": "The train command reads its config from the arguments.",
+          "via": "opinonion/developer-calls-python.cli",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/cli.py",
+              "lines": [
+                211,
+                211
+              ],
+              "x-quote": "elif args.cmd == \"train\":"
+            }
+          ]
+        },
+        {
+          "at": "opinonion/python/train",
+          "caption": "Training starts with the teacher files.",
+          "via": "opinonion/python.cli-uses-python.train",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/cli.py",
+              "lines": [
+                220,
+                220
+              ],
+              "x-quote": "print(json.dumps(train(args.data, args.out, cfg), indent=2))"
+            }
+          ]
+        },
+        {
+          "at": "opinonion/data/teacher",
+          "caption": "Teacher records become sentence and article examples, split by article.",
+          "via": "opinonion/python.train-reads-data.teacher"
+        },
+        {
+          "at": "opinonion/outside/hf-hub",
+          "caption": "The base encoder is downloaded with one output per head option.",
+          "via": "opinonion/python.train-calls-outside.hf-hub"
+        },
+        {
+          "at": "opinonion/models",
+          "caption": "The best epoch and a per-head temperature are saved.",
+          "via": "opinonion/python.train-writes-models",
+          "carries": "checkpoint and calibration"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/export-student",
+      "name": "The student is exported into the extension",
+      "trigger": "The developer runs opinonion export.",
+      "steps": [
+        {
+          "at": "opinonion/python/cli",
+          "caption": "The export command takes the model and output folders.",
+          "via": "opinonion/developer-calls-python.cli",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/cli.py",
+              "lines": [
+                221,
+                221
+              ],
+              "x-quote": "elif args.cmd == \"export\":"
+            }
+          ]
+        },
+        {
+          "at": "opinonion/python/export",
+          "caption": "Export starts.",
+          "via": "opinonion/python.cli-uses-python.export"
+        },
+        {
+          "at": "opinonion/models",
+          "caption": "The trained checkpoint is converted to ONNX.",
+          "via": "opinonion/python.export-reads-models"
+        },
+        {
+          "at": "opinonion/student-onnx",
+          "caption": "ONNX, int8 copy, tokenizer and calibration land in the extension's static folder.",
+          "via": "opinonion/python.export-generates-student-onnx",
+          "carries": "model.onnx"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/eval-backend",
+      "name": "A backend is run over the eval set",
+      "trigger": "The developer runs opinonion eval run --backend ... --gold ....",
+      "steps": [
+        {
+          "at": "opinonion/python/cli",
+          "caption": "The eval run command builds the backend.",
+          "via": "opinonion/developer-calls-python.cli",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/cli.py",
+              "lines": [
+                170,
+                170
+              ],
+              "x-quote": "elif args.cmd == \"eval\" and args.eval_cmd == \"run\":"
+            }
+          ]
+        },
+        {
+          "at": "opinonion/python/eval",
+          "caption": "Rows already in the output are skipped, so a run resumes.",
+          "via": "opinonion/python.cli-uses-python.eval",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/eval/run.py",
+              "lines": [
+                24,
+                24
+              ],
+              "x-quote": "todo = [r for r in rows if r[\"sentence_id\"] not in done]"
+            }
+          ]
+        },
+        {
+          "at": "opinonion/data/eval",
+          "caption": "Gold sentences for the chosen split are loaded.",
+          "via": "opinonion/python.eval-reads-data.eval"
+        },
+        {
+          "at": "opinonion/python/backends",
+          "caption": "Sentences go out in isolated batches, optionally in both option orders.",
+          "via": "opinonion/python.eval-uses-python.backends",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/eval/run.py",
+              "lines": [
+                29,
+                29
+              ],
+              "x-quote": "probs = backend.classify([r[\"sentence\"] for r in chunk], isolated=True, both_orders=both_orders)"
+            }
+          ]
+        },
+        {
+          "at": "opinonion/outside/jev",
+          "caption": "A hosted decision model answers each batch.",
+          "via": "opinonion/python.backends-calls-outside.jev",
+          "condition": "When the backend is systemone with a Jev preset."
+        },
+        {
+          "at": "opinonion/data/runs",
+          "caption": "Predictions are appended as JSONL.",
+          "via": "opinonion/python.eval-writes-data.runs",
+          "carries": "probabilities per sentence"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/score-run",
+      "name": "An eval run is scored",
+      "trigger": "The developer runs opinonion eval score --pred ....",
+      "steps": [
+        {
+          "at": "opinonion/python/cli",
+          "caption": "The score command is parsed.",
+          "via": "opinonion/developer-calls-python.cli",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/cli.py",
+              "lines": [
+                181,
+                181
+              ],
+              "x-quote": "elif args.cmd == \"eval\" and args.eval_cmd == \"score\":"
+            }
+          ]
+        },
+        {
+          "at": "opinonion/python/eval",
+          "caption": "Scoring starts at the chosen level, binary or five-way.",
+          "via": "opinonion/python.cli-uses-python.eval"
+        },
+        {
+          "at": "opinonion/data/runs",
+          "caption": "Predictions are read back and matched to gold sentences.",
+          "via": "opinonion/python.eval-reads-data.runs",
+          "carries": "macro-F1, Brier, ECE"
+        }
+      ]
+    },
+    {
+      "id": "opinonion/start-server",
+      "name": "The developer starts the local server",
+      "trigger": "The developer runs opinonion serve --backend student --model-dir ....",
+      "steps": [
+        {
+          "at": "opinonion/python/cli",
+          "caption": "uvicorn starts the app on 127.0.0.1:8765.",
+          "via": "opinonion/developer-calls-python.cli",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/cli.py",
+              "lines": [
+                234,
+                234
+              ],
+              "x-quote": "uvicorn.run(create_app(_make_backend(args)), host=args.host, port=args.port)"
+            }
+          ]
+        },
+        {
+          "at": "opinonion/python/serve",
+          "caption": "The FastAPI app is created around one backend, with CORS for chrome-extension origins.",
+          "via": "opinonion/python.cli-uses-python.serve",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/serve.py",
+              "lines": [
+                72,
+                72
+              ],
+              "x-quote": "allow_origin_regex=r\"chrome-extension://.*\""
+            }
+          ]
+        },
+        {
+          "at": "opinonion/python/backends",
+          "caption": "The student backend is built.",
+          "via": "opinonion/python.serve-uses-python.backends"
+        },
+        {
+          "at": "opinonion/models",
+          "caption": "The checkpoint loads onto the GPU if there is one.",
+          "via": "opinonion/python.backends-reads-models",
+          "evidence": [
+            {
+              "source": "opinonion",
+              "path": "python/src/opinonion/backends/student.py",
+              "lines": [
+                34,
+                34
+              ],
+              "x-quote": "self.device = device or (\"cuda\" if torch.cuda.is_available() else \"cpu\")"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "id": "opinonion/reader-reads-articles",
+      "name": "A reader checks how articles are written",
+      "actor": "a reader",
+      "summary": "From setting the extension up to reading articles with every sentence marked.",
+      "beats": [
+        {
+          "kind": "choice",
+          "branches": [
+            {
+              "when": "the reader wants a model better than local rules",
+              "beats": [
+                {
+                  "kind": "flow",
+                  "flow": "opinonion/configure"
+                }
+              ]
+            },
+            {
+              "when": "otherwise",
+              "beats": []
+            }
+          ]
+        },
+        {
+          "kind": "repeat",
+          "label": "once per article",
+          "beats": [
+            {
+              "kind": "moment",
+              "caption": "The reader opens an article and the side panel.",
+              "at": "opinonion/extension/sidepanel"
+            },
+            {
+              "kind": "flow",
+              "flow": "opinonion/analyze-page"
+            },
+            {
+              "kind": "choice",
+              "branches": [
+                {
+                  "when": "the analyzer is the in-browser model",
+                  "beats": [
+                    {
+                      "kind": "flow",
+                      "flow": "opinonion/analyze-in-browser-model"
+                    }
+                  ]
+                },
+                {
+                  "when": "the analyzer is Gemini Decisions",
+                  "beats": [
+                    {
+                      "kind": "flow",
+                      "flow": "opinonion/analyze-hosted"
+                    }
+                  ]
+                },
+                {
+                  "when": "the analyzer is the local server",
+                  "beats": [
+                    {
+                      "kind": "flow",
+                      "flow": "opinonion/analyze-local-server"
+                    }
+                  ]
+                },
+                {
+                  "when": "the analyzer is local rules",
+                  "beats": []
+                }
+              ],
+              "notes": [
+                {
+                  "aspect": "how",
+                  "text": "The analyzer is looked up by the id saved in the config.",
+                  "evidence": [
+                    {
+                      "source": "opinonion",
+                      "path": "extension/src/core/pipeline.ts",
+                      "lines": [
+                        42,
+                        42
+                      ],
+                      "x-quote": "const analyzer = registries.analyzers.get(config.analyzer);"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "repeat",
+              "label": "per sentence the reader points at",
+              "beats": [
+                {
+                  "kind": "flow",
+                  "flow": "opinonion/hover-sentence"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opinonion/developer-distils-model",
+      "name": "The developer distils a model for the extension",
+      "actor": "the developer",
+      "summary": "The plan in the README: pick a teacher, label licensed articles, train, export, ship.",
+      "beats": [
+        {
+          "kind": "flow",
+          "flow": "opinonion/build-extension",
+          "caption": "The extension is built and loaded unpacked."
+        },
+        {
+          "kind": "repeat",
+          "label": "once per candidate teacher",
+          "beats": [
+            {
+              "kind": "flow",
+              "flow": "opinonion/eval-backend"
+            },
+            {
+              "kind": "flow",
+              "flow": "opinonion/score-run"
+            }
+          ]
+        },
+        {
+          "kind": "moment",
+          "caption": "The developer picks the teacher with the best scores."
+        },
+        {
+          "kind": "repeat",
+          "label": "once per source",
+          "beats": [
+            {
+              "kind": "flow",
+              "flow": "opinonion/fetch-corpus"
+            }
+          ]
+        },
+        {
+          "kind": "flow",
+          "flow": "opinonion/teacher-label"
+        },
+        {
+          "kind": "flow",
+          "flow": "opinonion/train-student"
+        },
+        {
+          "kind": "together",
+          "tracks": [
+            {
+              "label": "the browser model",
+              "beats": [
+                {
+                  "kind": "flow",
+                  "flow": "opinonion/export-student"
+                },
+                {
+                  "kind": "flow",
+                  "flow": "opinonion/build-extension"
+                }
+              ]
+            },
+            {
+              "label": "until then",
+              "beats": [
+                {
+                  "kind": "flow",
+                  "flow": "opinonion/start-server"
+                }
+              ]
+            }
+          ],
+          "notes": [
+            {
+              "aspect": "how",
+              "text": "Until step 4 lands, the server serves the trained model to the extension.",
+              "evidence": [
+                {
+                  "source": "opinonion",
+                  "path": "README.md",
+                  "lines": [
+                    37,
+                    37
+                  ],
+                  "x-quote": "Until step 4 lands, `opinonion serve --backend student`"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metric_defs": {
+    "loc": {
+      "label": "Lines of code",
+      "unit": "lines"
+    }
+  },
+  "styles": [
+    {
+      "match": {
+        "kind": [
+          "repository",
+          "package",
+          "module"
+        ]
+      },
+      "visual": {
+        "params": {
+          "height": {
+            "bind": "metrics.loc",
+            "scale": "log",
+            "range": [
+              0.4,
+              8
+            ]
+          }
+        }
+      }
+    },
+    {
+      "match": {
+        "kind": [
+          "repository",
+          "package",
+          "module"
+        ]
+      },
+      "visual": {
+        "params": {
+          "color": {
+            "bind": "tech.0",
+            "scale": "categorical"
+          }
+        }
+      }
+    },
+    {
+      "match": {
+        "kind": [
+          "package",
+          "module",
+          "symbol"
+        ],
+        "tags": "hub"
+      },
+      "visual": {
+        "shape": "hub"
+      }
+    },
+    {
+      "match": {
+        "kind": [
+          "package",
+          "module",
+          "symbol"
+        ],
+        "tags": "entry-point"
+      },
+      "visual": {
+        "shape": "beacon",
+        "params": {
+          "emphasis": 0.6,
+          "label": "always"
+        }
+      }
+    },
+    {
+      "match": {
+        "kind": [
+          "package",
+          "module",
+          "symbol"
+        ],
+        "tags": "minor-entry"
+      },
+      "visual": {
+        "shape": "beacon",
+        "params": {
+          "emphasis": 0.2,
+          "opacity": 0.7
+        }
+      }
+    },
+    {
+      "match": {
+        "kind": "interface"
+      },
+      "visual": {
+        "params": {
+          "emphasis": 0.6,
+          "label": "always"
+        }
+      }
+    },
+    {
+      "match": {
+        "tags": "standalone"
+      },
+      "visual": {
+        "params": {
+          "opacity": 0.6
+        }
+      }
+    },
+    {
+      "match": {
+        "origin": "generated"
+      },
+      "visual": {
+        "params": {
+          "surface": "hologram"
+        }
+      }
+    },
+    {
+      "match": {
+        "origin": "vendored"
+      },
+      "visual": {
+        "params": {
+          "opacity": 0.5
+        }
+      }
+    },
+    {
+      "match": {
+        "tags": "tests"
+      },
+      "visual": {
+        "params": {
+          "opacity": 0.45
+        }
+      }
+    },
+    {
+      "match": {
+        "tags": [
+          "tooling",
+          "ci"
+        ]
+      },
+      "visual": {
+        "params": {
+          "surface": "striped"
+        }
+      }
+    },
+    {
+      "match": {
+        "kind": "external_service"
+      },
+      "visual": {
+        "params": {
+          "color": "muted"
+        }
+      }
+    },
+    {
+      "applies_to": "relationships",
+      "match": {
+        "kind": "calls"
+      },
+      "visual": {
+        "params": {
+          "flow": "forward"
+        }
+      }
+    },
+    {
+      "applies_to": "relationships",
+      "match": {
+        "kind": "notifies"
+      },
+      "visual": {
+        "params": {
+          "color": "accent-4",
+          "flow": "forward"
+        }
+      }
+    },
+    {
+      "applies_to": "relationships",
+      "match": {
+        "kind": [
+          "reads",
+          "writes"
+        ]
+      },
+      "visual": {
+        "params": {
+          "color": "accent-3",
+          "flow": "forward"
+        }
+      }
+    },
+    {
+      "applies_to": "relationships",
+      "match": {
+        "kind": [
+          "publishes",
+          "consumes",
+          "generates"
+        ]
+      },
+      "visual": {
+        "params": {
+          "color": "accent-2",
+          "lift": 2
+        }
+      }
+    },
+    {
+      "applies_to": "groups",
+      "match": {
+        "kind": "layer"
+      },
+      "visual": {
+        "params": {
+          "color": "muted"
+        }
+      }
+    }
+  ],
+  "layout": {
+    "strategy": "circuit",
+    "seed": 7
+  },
+  "homes": [
+    {
+      "id": "extension-plugin",
+      "for": "extension pipeline plugin",
+      "aliases": [
+        "plugin",
+        "analyzer",
+        "heuristic",
+        "segmenter"
+      ],
+      "where": "extension/src/{stage}/",
+      "summary": "One folder per pipeline stage; a plugin implements an interface from core/types.ts and is registered in core/default-plugins.ts (docs/ARCHITECTURE.md, Adding a plugin).",
+      "example": "extension/src/analyzers/systemone.ts",
+      "recipe": "add-analyzer",
+      "status": "proposed",
+      "source": "opinonion",
+      "entity": "opinonion",
+      "health": {
+        "files": 28,
+        "follow": 26,
+        "outliers": [
+          "extension/src/background.ts",
+          "extension/src/content.ts"
+        ],
+        "why": {
+          "extension/src/background.ts": "folder",
+          "extension/src/content.ts": "folder"
+        }
+      }
+    },
+    {
+      "id": "python-backend",
+      "for": "model backend",
+      "aliases": [
+        "backend",
+        "teacher",
+        "provider"
+      ],
+      "where": "python/src/opinonion/backends/",
+      "name": "{backend}.py",
+      "summary": "Subclass Backend, decorate with @register, import it at the bottom of backends/__init__.py (python/README.md, Adding a backend).",
+      "example": "python/src/opinonion/backends/gemini.py",
+      "recipe": "add-backend",
+      "status": "proposed",
+      "source": "opinonion",
+      "entity": "opinonion/python/backends",
+      "health": {
+        "files": 7,
+        "follow": 7,
+        "outliers": [],
+        "why": {}
+      }
+    }
+  ],
+  "terms": [
+    {
+      "term": "teacher",
+      "means": "The model whose soft labels the student is trained on, picked with the eval set.",
+      "aliases": [
+        "teacher model"
+      ],
+      "maps": [
+        "opinonion/python/corpus",
+        "opinonion/data/teacher"
+      ],
+      "status": "proposed"
+    },
+    {
+      "term": "student",
+      "means": "The small encoder distilled from the teacher, meant to run inside the extension.",
+      "aliases": [
+        "student model",
+        "local model"
+      ],
+      "maps": [
+        "opinonion/python/train",
+        "opinonion/student-onnx",
+        "opinonion/models"
+      ],
+      "status": "proposed"
+    },
+    {
+      "term": "head",
+      "means": "One question the model answers: the five-way label, the persuasion technique, or an article-level check (shared/signals.json).",
+      "aliases": [
+        "heads",
+        "signal"
+      ],
+      "maps": [
+        "opinonion/shared/signals",
+        "opinonion/python/labels"
+      ],
+      "status": "proposed"
+    },
+    {
+      "term": "systemone",
+      "means": "The /v1/systemone request shape for decision models: state plus choice questions in, probabilities out.",
+      "aliases": [
+        "decision model",
+        "/v1/systemone"
+      ],
+      "maps": [
+        "opinonion/python/systemone-api",
+        "opinonion/python/decision"
+      ],
+      "status": "proposed"
+    },
+    {
+      "term": "X-ray reader",
+      "means": "The layout: sentences coloured in place on the page, with the full list in Chrome's side panel.",
+      "maps": [
+        "opinonion/extension/sidepanel",
+        "opinonion/extension/render"
+      ],
+      "status": "proposed"
+    },
+    {
+      "term": "cue",
+      "means": "A phrase-level persuasion signal from a heuristic or the model; it explains a sentence and feeds the persuasion score, never the label.",
+      "aliases": [
+        "cues"
+      ],
+      "maps": [
+        "opinonion/extension/heuristics"
+      ],
+      "status": "proposed"
+    }
+  ],
+  "guides": [
+    {
+      "id": "add-analyzer",
+      "kind": "recipe",
+      "name": "Add an analyzer",
+      "for": [
+        "programmer"
+      ],
+      "beats": [
+        {
+          "caption": "Write a module in analyzers/ exporting an object that implements Analyzer, with its settings declared.",
+          "notes": [],
+          "kind": "edit",
+          "home": "extension-plugin"
+        },
+        {
+          "caption": "Register it in core/default-plugins.ts; the options page grows its form from the declared settings.",
+          "notes": [],
+          "kind": "edit",
+          "at": "opinonion/extension/core",
+          "show": {
+            "source": "opinonion",
+            "path": "extension/src/core/default-plugins.ts",
+            "lines": [
+              28,
+              28
+            ],
+            "x-quote": "r.analyzers.register(localRules)"
+          }
+        }
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "add-backend",
+      "kind": "recipe",
+      "name": "Add a Python backend",
+      "for": [
+        "programmer",
+        "data"
+      ],
+      "beats": [
+        {
+          "caption": "Subclass Backend and decorate it with @register; a decision model only implements decide.",
+          "notes": [],
+          "kind": "edit",
+          "home": "python-backend"
+        },
+        {
+          "caption": "Import the new module at the bottom of backends/__init__.py so it registers.",
+          "notes": [],
+          "kind": "edit",
+          "at": "opinonion/python/backends",
+          "show": {
+            "source": "opinonion",
+            "path": "python/src/opinonion/backends/__init__.py",
+            "lines": [
+              43,
+              43
+            ],
+            "x-quote": "from . import claude_cli, gemini, systemone, student"
+          }
+        }
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "start-here",
+      "kind": "tour",
+      "name": "Start here",
+      "for": [
+        "newcomer"
+      ],
+      "beats": [
+        {
+          "caption": "A reader starts here: Analyze this page.",
+          "notes": [],
+          "kind": "stop",
+          "at": "opinonion/extension/sidepanel"
+        },
+        {
+          "caption": "The service worker runs the pipeline and stores the result per tab.",
+          "notes": [],
+          "kind": "stop",
+          "at": "opinonion/extension/background"
+        },
+        {
+          "caption": "The pipeline and the registries every plugin joins.",
+          "notes": [],
+          "kind": "stop",
+          "at": "opinonion/extension/core"
+        },
+        {
+          "caption": "Where sentences become label probabilities, locally or through a model.",
+          "notes": [],
+          "kind": "stop",
+          "at": "opinonion/extension/analyzers"
+        },
+        {
+          "caption": "The labels and heads both halves read.",
+          "notes": [],
+          "kind": "stop",
+          "at": "opinonion/shared"
+        },
+        {
+          "caption": "How the in-browser model is made: fetch, label, train, export.",
+          "notes": [],
+          "kind": "stop",
+          "at": "opinonion/python/distill"
+        }
+      ],
+      "status": "proposed"
+    }
+  ]
+}

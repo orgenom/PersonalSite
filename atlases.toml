@@ -26,3 +26,9 @@ title = "Jasper Link"
 repo = "JasperLink"
 atlas = ".codeatlas/jasperlink.atlas.json"
 source = "jasperlink"
+
+[atlas.opinonion]
+title = "Opinonion"
+repo = "Opinonion"
+atlas = ".codeatlas/opinonion.atlas.json"
+source = "opinonion"
