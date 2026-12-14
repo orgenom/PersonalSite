@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static pictures %}
 
 {% block title %}Projects | {{ site_name }}{% endblock %}
 
@@ -14,9 +14,9 @@
         {% if pinned.banner_is_video %}
         <video class="spotlight__media" src="{% static pinned.banner %}"{% if pinned.banner_poster %} poster="{% static pinned.banner_poster %}"{% endif %} autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
         {% elif pinned.banner and not pinned.banner_is_atlas %}
-        <img class="spotlight__media" src="{% static pinned.banner %}" alt="">
+        {% picture pinned.banner sizes="(max-width: 720px) 100vw, 560px" class="spotlight__media" %}
         {% elif pinned_atlas.poster_url %}
-        <img class="spotlight__media" src="{{ pinned_atlas.poster_url }}" alt="">
+        {% picture pinned_atlas.poster_path sizes="(max-width: 720px) 100vw, 560px" class="spotlight__media" %}
         {% endif %}
         <span class="spotlight__text">
             <span class="spotlight__label">pinned</span>

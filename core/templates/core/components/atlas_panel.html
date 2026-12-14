@@ -1,4 +1,5 @@
 {# The project's Code Atlas: a still image until opened, then the 3D viewer in embed mode in a frame (a banner's still is the first thing the page shows, so it is not lazy). Expects `atlas` (core.atlas.PublishedAtlas) and `entry` (the project); `banner=True` draws it full width at the top of the page. An atlas with stories leads with its first one, and lists them in a log beside the frame once it is open (atlas.js fills the playing story in). #}
+{% load pictures %}
 <section class="block atlas{% if banner %} atlas--banner{% endif %}{% if atlas.stories %} atlas--stories{% endif %}" aria-labelledby="atlas-heading" data-atlas data-atlas-slug="{{ atlas.slug }}" data-atlas-embed="{{ atlas.embed_url }}"{% if atlas.preload %} data-atlas-preload="{{ atlas.preload_json }}" data-atlas-data-bytes="{{ atlas.data_bytes }}"{% endif %}{% if atlas.featured %} data-atlas-featured="{{ atlas.featured.id }}"{% endif %}>
     <div class="prompt">
         <h2 class="prompt__command" id="atlas-heading"><span class="prompt__sigil">$</span> <span data-atlas-command>atlas open {{ atlas.slug }}</span></h2>
@@ -20,7 +21,7 @@
     {% endif %}
     <div class="atlas__frame" data-atlas-frame>
         {% if atlas.poster_url %}
-        <img class="atlas__poster" src="{{ atlas.poster_url }}" alt="Still of the {{ atlas.title }} atlas: the code's modules as a 3D map."{% if banner %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>
+        {% if banner %}{% picture atlas.poster_path alt=atlas.poster_alt sizes="(max-width: 980px) 100vw, 900px" class="atlas__poster" fetchpriority="high" %}{% else %}{% picture atlas.poster_path alt=atlas.poster_alt sizes="(max-width: 980px) 100vw, 900px" class="atlas__poster" loading="lazy" %}{% endif %}
         {% else %}
         <svg class="atlas__poster atlas__poster--drawn" role="img" aria-label="A map of the project's modules as linked nodes" viewBox="0 0 520 360">
             <g stroke="rgba(244,236,232,0.28)" stroke-width="1.2" fill="none"><path d="M260 180 L130 100 M260 180 L390 90 M260 180 L150 280 M260 180 L390 270 M130 100 L50 160 M130 100 L85 40 M390 90 L470 140 M390 90 L445 35 M150 280 L60 315 M390 270 L470 315 M390 270 L305 330"/></g>

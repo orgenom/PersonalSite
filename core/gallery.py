@@ -35,11 +35,13 @@ class Shot:
         url: Static URL of the file.
         caption: Readable name from the file name, e.g. ``"Match stats"``.
         is_video: Whether it is a video, which plays muted on a loop.
+        path: Its static path, which the ``picture`` tag finds its smaller copies by (core/images.py).
     """
 
     url: str
     caption: str
     is_video: bool = False
+    path: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -98,6 +100,7 @@ def find_gallery(slug: str) -> Gallery:
         extension = path.suffix.lower()
         if path.name.startswith(".") or extension not in IMAGE_EXTENSIONS + VIDEO_EXTENSIONS:
             continue
-        shots.append(Shot(static(f"{prefix}/{path.name}"), caption_for(path), extension in VIDEO_EXTENSIONS))
+        name = f"{prefix}/{path.name}"
+        shots.append(Shot(static(name), caption_for(path), extension in VIDEO_EXTENSIONS, name))
     return Gallery(tuple(shots))
 #endregion

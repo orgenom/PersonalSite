@@ -1,9 +1,9 @@
-{% load static %}
+{% load static pictures %}
 {# A project's banner: a muted looping video or an image, full width. Expects `entry` (core.content.Project) with `banner` set to a static path. #}
 <figure class="project-banner">
     {% if entry.banner_is_video %}
     <video class="project-banner__media" src="{% static entry.banner %}"{% if entry.banner_poster %} poster="{% static entry.banner_poster %}"{% endif %} autoplay muted loop playsinline preload="metadata" aria-label="{{ entry.title }}: video"></video>
     {% else %}
-    <img class="project-banner__media" src="{% static entry.banner %}" alt="{{ entry.title }}">
+    {% picture entry.banner alt=entry.title sizes="(max-width: 980px) 100vw, 1100px" class="project-banner__media" fetchpriority="high" %}
     {% endif %}
 </figure>
