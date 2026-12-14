@@ -166,6 +166,12 @@ img {
     height: auto;
 }
 
+/* The `picture` tag's wrapper (core/templatetags/pictures.py) takes no box of its own, so its image is laid out
+   and styled exactly as if it stood alone. */
+.picture {
+    display: contents;
+}
+
 a {
     color: var(--fg);
     text-decoration: none;

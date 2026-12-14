@@ -77,9 +77,10 @@ jobs:
           git fetch -q --depth=1 origin "refs/tags/$TAG"
           git checkout -q FETCH_HEAD
 
+      # Pillow (and the site's own requirements, for core/images.py) make the stills' phone-sized copies.
       - name: Install the poster renderer
         run: |
-          pip install playwright
+          pip install playwright pillow -r requirements.txt
           python -m playwright install --with-deps chromium
 
       # --no-history keeps each atlas's published history overlay: a shallow clone has too little to mine.

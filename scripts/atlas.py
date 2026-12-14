@@ -13,6 +13,7 @@ Examples:
   static/atlases/<slug>/site.json    what ``codeatlas publish`` wrote, pointing at the files below
   static/atlases/<slug>/atlas/       the atlas, its git history overlay and saved layout
   static/atlases/<slug>.jpg          the still shown on the project page until the map is opened
+  static/atlases/_sized/<slug>.*     smaller copies of it for phones (scripts/images.py)
 
 The data files carry a content hash in their names, so a cached old copy is never read against a
 new site.json. ``site.json`` itself is hashed by Django's static storage (core/storage.py).
@@ -327,6 +328,20 @@ def poster(entry: Entry) -> None:
     for ext in (".png", ".webp"):
         (STATIC / f"{entry.slug}{ext}").unlink(missing_ok=True)
     print(f"  poster: static/atlases/{entry.slug}.jpg")
+    poster_copies(target)
+
+
+def poster_copies(target: Path) -> None:
+    """Make the still's smaller copies that phones download (scripts/images.py); without Pillow and Django the
+    page shows the still itself until ``python scripts/images.py`` is run."""
+    try:
+        import images  # scripts/images.py, beside this file
+
+        written, removed = images.make_copies(target)
+    except ImportError as error:
+        print(f"  copies: skipped ({error}); run python scripts/images.py later")
+        return
+    print(f"  copies: {len(written)} written, {len(removed)} old removed in static/atlases/{images.SIZED_DIR}/")
 # endregion
 
 

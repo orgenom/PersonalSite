@@ -191,7 +191,8 @@ class AtlasTests(TestCase):
         with TemporaryContent() as content:
             content.write("projects", "demo.md", 'title = "Demo"\natlas = "demo"')
             response = self.client.get(reverse("core:project-detail", args=["demo"]))
-        self.assertContains(response, 'class="atlas__poster" src="/static/atlases/demo.jpg"')
+        self.assertContains(response, 'src="/static/atlases/demo.jpg"')
+        self.assertContains(response, 'class="atlas__poster"')
         self.assertContains(response, 'fetchpriority="high"')
         self.assertNotContains(response, 'loading="lazy"')
 
