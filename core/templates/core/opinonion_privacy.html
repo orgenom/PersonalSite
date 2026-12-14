@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Opinonion privacy policy</title>
+<style>
+:root { color-scheme: light dark; }
+body { font: 15px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font-size: 26px; margin-bottom: 4px; }
+h2 { font-size: 18px; margin-top: 28px; }
+a { color: #2563eb; }
+@media (prefers-color-scheme: dark) { a { color: #60a5fa; } }
+</style>
+</head>
+<body>
+<h1>Opinonion privacy policy</h1>
+<p><em>Last updated: 14 December 2026</em></p>
+<p>Opinonion is a browser extension that labels each sentence of an article by how it is presented (as fact, attributed to a source, opinion, speculation, or context) and points out persuasive wording. This policy explains what the extension does with information. The short version: <strong>the pages you analyze never leave your computer, and the developer collects nothing.</strong></p>
+<h2>What the extension reads</h2>
+<p>Opinonion reads the text of a web page only when you ask it to, by clicking its toolbar icon, pressing its keyboard shortcut, or pressing Analyze in its side panel. It does not read pages in the background, does not record which sites you visit, and does not keep a browsing history.</p>
+<h2>Where the analysis happens</h2>
+<p>The analysis runs entirely inside your browser, on your computer. The text of the page is not sent to the developer or to any other server.</p>
+<h2>The language model download</h2>
+<p>The first time you analyze a page with the built-in language model, the extension downloads the model's files (about 170 MB) from Hugging Face (huggingface.co, a model hosting service) and keeps them in your browser's storage so later analyses work offline. When an extension update brings a new version of the model, it is downloaded again, once, and the old copy is removed. This download sends no page text and no personal information. Like any web request, it reveals your IP address and browser details to Hugging Face, whose privacy policy applies to that request: <a href="https://huggingface.co/privacy">https://huggingface.co/privacy</a>. You can delete the downloaded files at any time from the extension's settings page.</p>
+<h2>What is stored, and where</h2>
+<ul>
+<li><strong>Results</strong> of an analysis are kept in memory for the tab you analyzed and are discarded when you close the tab or the browser.</li>
+<li><strong>Your settings</strong> (analyzer choice, display options, the persuasion signals you turned on or off, and any word lists you add) are saved with Chrome's storage. If you have Chrome sync turned on, Chrome syncs these settings to your other computers through your Google account, as it does for other extensions' settings.</li>
+<li><strong>The downloaded model</strong> is kept in the extension's browser storage until you delete it or uninstall the extension.</li>
+</ul>
+<p>Nothing else is stored.</p>
+<h2>What the developer collects</h2>
+<p>Nothing. Opinonion has no accounts, analytics, telemetry, advertising, or tracking. The developer never receives the pages you read, your settings, or any information about you.</p>
+<h2>Sharing and sale of data</h2>
+<p>Opinonion does not sell, rent, or share any data, and does not use or transfer data for any purpose other than analyzing the page you asked it to analyze. It does not use data to determine creditworthiness or for lending.</p>
+<h2>Permissions</h2>
+<ul>
+<li><strong>activeTab</strong> and <strong>scripting</strong>: when you click the toolbar icon, read the text of that tab and draw the highlights on it.</li>
+<li><strong>Access to all sites (optional, off by default)</strong>: only if you turn it on, lets the side panel's Analyze button work on any tab without clicking the toolbar icon first. Even then, a page is read only when you ask.</li>
+<li><strong>sidePanel</strong>: shows the results next to the page.</li>
+<li><strong>storage</strong>: saves your settings and the results for open tabs.</li>
+<li><strong>offscreen</strong>: runs the language model in a hidden extension page, because it cannot run in the extension's background worker.</li>
+</ul>
+<h2>Children</h2>
+<p>Opinonion is a general-audience tool and does not knowingly collect information from anyone, including children.</p>
+<h2>Changes</h2>
+<p>If this policy changes, the new version will be published at the same address with a new date. A change that sends page text off your computer would be described in the extension and would require your agreement first.</p>
+<h2>Contact</h2>
+<p>Questions about this policy: <a href="mailto:christianmonegro1129@gmail.com">christianmonegro1129@gmail.com</a></p>
+</body>
+</html>
