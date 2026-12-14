@@ -2043,3 +2043,162 @@ kbd {
     }
 }
 /* #endregion */
+
+/* #region Code Atlas panel on phones and tablets
+   Stacked under 980px the map frame shrank to an iframe's default 150px (flex: 1 in a column wins over
+   its height). Now: the map fills the screen above a compact story bar; a phone on its side and a tablet
+   put the log beside the map; before it opens, the poster carries its name along its foot. */
+.prompt a {
+    white-space: nowrap;
+}
+/* What the compact story bar shows instead of the whole list: hidden while the log is the full list. */
+.atlas__now,
+.atlas__log-pick,
+.atlas__log-control--list {
+    display: none;
+}
+.atlas__now {
+    flex-direction: column;
+    gap: 3px;
+    padding: 10px 12px 6px;
+}
+.atlas__now-number {
+    font-size: 11.5px;
+    color: var(--accent);
+}
+.atlas__now-label {
+    color: var(--fg);
+}
+.atlas__now-caption {
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--prose);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.atlas__now-caption:empty {
+    display: none;
+}
+.atlas__log-pick {
+    width: 100%;
+    padding: 12px;
+    border: 0;
+    background: transparent;
+    color: var(--fg);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+/* The map is as tall as the screen less what must show with it: the prompt line above, the story bar
+   under it, and the status bar and comment pill fixed along the foot (about 80px on a phone). */
+@media (max-width: 980px) {
+    .atlas:not(.atlas--stories) .atlas__stage > .atlas__frame {
+        flex: none;
+        height: clamp(320px, calc(100svh - 140px), 820px);
+    }
+    .atlas--stories .atlas__stage > .atlas__frame {
+        flex: none;
+        height: clamp(320px, calc(100svh - 290px), 820px);
+    }
+}
+
+/* The story on a phone: one compact bar under the map; its whole list opens over the map. */
+@media (max-width: 699px), (max-height: 500px) and (orientation: landscape) {
+    .atlas__log {
+        order: 2;
+        flex: none;
+        border: 1px solid var(--rule-strong);
+        border-top: 0;
+    }
+    .atlas__stage {
+        position: relative;
+    }
+    .atlas__log-list,
+    .atlas__log-story {
+        position: static;
+    }
+    :is(.atlas__log-top, .atlas__log-list > .atlas__log-head, .atlas__chapters, .atlas__stories) {
+        display: none;
+    }
+    .atlas__now {
+        display: flex;
+    }
+    :is(.atlas__log-pick, .atlas__log-control--list) {
+        display: block;
+    }
+    .atlas__log-controls {
+        padding: 6px 8px 8px;
+    }
+    .atlas__log.is-list :is(.atlas__chapters, .atlas__stories) {
+        display: flex;
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 100%;
+        max-height: min(62svh, 460px);
+        background: var(--panel);
+        border: 1px solid var(--rule-strong);
+        box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.5);
+        z-index: 3;
+    }
+}
+
+/* A phone on its side: the log beside the map, as on a desktop. */
+@media (max-height: 500px) and (orientation: landscape) {
+    .atlas__stage {
+        flex-direction: row;
+    }
+    .atlas__log {
+        order: 0;
+        flex: 0 0 38%;
+        height: auto;
+        background: var(--panel);
+        border: 1px solid var(--rule-strong);
+        border-right: 0;
+    }
+    :is(.atlas__log-list, .atlas__log-story) {
+        position: absolute;
+        inset: 0;
+    }
+    .atlas .atlas__stage > .atlas__frame {
+        flex: 1;
+        height: calc(100svh - 64px);
+    }
+}
+
+/* A tablet held upright: the log beside the map. */
+@media (min-width: 700px) and (max-width: 980px) and (min-height: 501px) {
+    .atlas__stage {
+        flex-direction: row;
+    }
+    .atlas__log {
+        flex: 0 0 280px;
+        border-right: 0;
+        border-bottom: 1px solid var(--rule-strong);
+    }
+    .atlas .atlas__stage > .atlas__frame {
+        flex: 1;
+        height: min(600px, 62svh);
+    }
+}
+
+/* Before the map is opened, on a phone: the name along the poster's foot. */
+@media (max-width: 699px) {
+    .atlas:not(.is-open) .atlas__lead {
+        top: auto;
+        padding: 56px 18px 18px;
+        gap: 8px;
+        background: linear-gradient(rgba(7, 8, 13, 0), rgba(7, 8, 13, 0.92) 34%);
+    }
+    .atlas:not(.is-open) .atlas__lead-summary {
+        display: none;
+    }
+    .atlas:not(.is-open) .atlas__poster {
+        opacity: 0.95;
+    }
+}
+/* #endregion */
