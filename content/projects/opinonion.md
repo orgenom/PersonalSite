@@ -32,5 +32,3 @@ Chrome extension which uses a locally-run decision model to mark sentences as ei
 | Jev | 0.820 | 0.801 |
 | Gemini Decisions | 0.808 | 0.813 |
 | Gemini + Jev averaged | 0.826 | 0.824 |
-
-Scores are macro-F1. The v1 row is the model before compression; the int8 file v1 shipped scored 0.66 five-way.
