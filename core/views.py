@@ -3,11 +3,26 @@ from __future__ import annotations
 from typing import Any, Final
 
 from django.http import Http404, HttpRequest, HttpResponse
+from django.template import TemplateDoesNotExist
+from django.template.loader import get_template
 from django.views.generic import TemplateView
 
 from .atlas import find_atlas
 from .changelog import recent_log
 from .content import Entry, Project, get_store
+from .gallery import find_gallery
+
+TITLE_TEMPLATE = "core/components/titles/{slug}.svg"
+
+
+def title_template(slug: str) -> str:
+    """The drawn ASCII title for a project (made by ``scripts/make_banner.py --one-line``), or ``""``."""
+    name = TITLE_TEMPLATE.format(slug=slug)
+    try:
+        get_template(name)
+    except TemplateDoesNotExist:
+        return ""
+    return name
 
 
 class HomePageView(TemplateView):
@@ -84,22 +99,56 @@ class ContentDetailView(TemplateView):
 
 
 class ProjectListView(ContentListView):
-    """All projects, featured or not."""
+    """All projects, featured or not: the pinned one large, then the rest as rows, then the lab."""
 
     entry_type = "projects"
     template_name = "core/project_list.html"
 
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        """Add ``pinned`` (the first pinned project, or ``None``), ``pinned_atlas``, ``features`` and ``lab``."""
+        context = super().get_context_data(**kwargs)
+        entries: list[Project] = context["entries"]
+        pinned = next((project for project in entries if project.pinned and not project.is_lab), None)
+        context.update(
+            pinned=pinned,
+            pinned_atlas=find_atlas(pinned.atlas) if pinned and pinned.banner_is_atlas else None,
+            features=[project for project in entries if not project.is_lab and project is not pinned],
+            lab=[project for project in entries if project.is_lab],
+        )
+        return context
+
 
 class ProjectDetailView(ContentDetailView):
-    """A project's README-style page, with its Code Atlas beside it when one is published."""
+    """A project's case-study page: banner, title, write-up, parts, screenshots and its Code Atlas."""
 
     entry_type = "projects"
     template_name = "core/project_detail.html"
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
-        """Add ``atlas``: the published atlas named by the project's ``atlas`` field, or ``None``."""
+        """Add ``atlas`` (the published atlas the project names, or ``None``), ``gallery`` and ``title_svg``."""
         context = super().get_context_data(**kwargs)
-        context["atlas"] = find_atlas(context["entry"].atlas)
+        entry: Project = context["entry"]
+        context.update(
+            atlas=find_atlas(entry.atlas),
+            gallery=find_gallery(entry.slug),
+            title_svg=title_template(entry.slug),
+        )
+        return context
+
+
+class ProjectShotsView(ContentDetailView):
+    """Every screenshot of a project, which the "+N more" tile opens. A project without any is a 404."""
+
+    entry_type = "projects"
+    template_name = "core/project_shots.html"
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        """Add ``gallery``."""
+        context = super().get_context_data(**kwargs)
+        gallery = find_gallery(context["entry"].slug)
+        if not gallery.shots:
+            raise Http404("This project has no screenshots")
+        context["gallery"] = gallery
         return context
 
 

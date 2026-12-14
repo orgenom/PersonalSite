@@ -1,0 +1,13 @@
+{# A project's screenshots on its page: the first few as tiles, then a "+N more" tile to the shots page. Expects `entry` and `gallery`. #}
+<section class="gallery" aria-labelledby="gallery-heading">
+    <div class="prompt">
+        <h2 class="prompt__command" id="gallery-heading"><span class="prompt__sigil">$</span> ls {{ entry.slug }}/shots/</h2>
+        <span class="prompt__note hide-narrow">click any to open full size</span>
+    </div>
+    <div class="gallery__grid">
+        {% for shot in gallery.preview %}{% include "core/components/shot_tile.html" with index=forloop.counter0 %}{% endfor %}
+        {% if gallery.more %}
+        <a class="gallery__more" href="{% url 'core:project-shots' entry.slug %}"><span class="gallery__more-count">+{{ gallery.more }}</span><span class="gallery__more-label">more</span></a>
+        {% endif %}
+    </div>
+</section>

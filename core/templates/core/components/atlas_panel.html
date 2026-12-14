@@ -1,5 +1,5 @@
-{# The project's Code Atlas: a still image until opened, then the 3D viewer in embed mode in a frame. Expects `atlas` (core.atlas.PublishedAtlas) and `entry` (the project). #}
-<section class="block atlas" aria-labelledby="atlas-heading" data-atlas data-atlas-embed="{{ atlas.embed_url }}">
+{# The project's Code Atlas: a still image until opened, then the 3D viewer in embed mode in a frame. Expects `atlas` (core.atlas.PublishedAtlas) and `entry` (the project); `banner=True` draws it full width at the top of the page. #}
+<section class="block atlas{% if banner %} atlas--banner{% endif %}" aria-labelledby="atlas-heading" data-atlas data-atlas-embed="{{ atlas.embed_url }}">
     <div class="prompt">
         <h2 class="prompt__command" id="atlas-heading"><span class="prompt__sigil">$</span> atlas open {{ atlas.slug }}</h2>
         <a href="{{ atlas.url }}" target="_blank" rel="noopener">full screen ↗<span class="visually-hidden"> (opens in a new tab)</span></a>

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ entry.title }} screenshots | {{ site_name }}{% endblock %}
+{% block description %}Every screenshot of {{ entry.title }}.{% endblock %}
+
+{% block content %}
+<section class="block shots-page" aria-labelledby="shots-heading">
+    <div class="prompt">
+        <span><span class="prompt__sigil">$</span> ls {{ entry.slug }}/shots/</span>
+        <span class="prompt__note">{{ gallery.shots|length }} file{{ gallery.shots|length|pluralize }} · click any to open full size</span>
+    </div>
+    <h1 class="page-title shots-page__title" id="shots-heading">{{ entry.title }}<span class="project-row__slash">/</span>shots
+        <a class="shots-page__back" href="{% url 'core:project-detail' entry.slug %}" data-hotkey="Escape">← back to {{ entry.slug }}</a></h1>
+    <ul class="shots-page__grid">
+        {% for shot in gallery.shots %}
+        <li class="shots-page__item">{% include "core/components/shot_tile.html" with index=forloop.counter0 %}<span class="shots-page__caption">{{ shot.caption }}</span></li>
+        {% endfor %}
+    </ul>
+</section>
+{% include "core/components/lightbox.html" %}
+{% endblock %}
+
+{% block status_label %}project{% endblock %}
+{% block status_path %}~/projects/{{ entry.slug }}/shots{% endblock %}
+{% block status_hints %}enter open · esc back{% endblock %}
+
+{% block extra_scripts %}<script src="{% static 'core/js/gallery.js' %}" defer></script>{% endblock %}

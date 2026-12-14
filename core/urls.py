@@ -36,6 +36,7 @@ urlpatterns = [
     *_page_paths("blogs", "blog"),
     path("projects/", views.ProjectListView.as_view(), name="project-list"),
     path("projects/<slug:slug>/", views.ProjectDetailView.as_view(), name="project-detail"),
+    path("projects/<slug:slug>/shots/", views.ProjectShotsView.as_view(), name="project-shots"),
     path("posts/", views.PostListView.as_view(), name="post-list"),
     path("posts/<slug:slug>/", views.PostDetailView.as_view(), name="post-detail"),
     path("log/", views.RecentLogView.as_view(), name="log"),

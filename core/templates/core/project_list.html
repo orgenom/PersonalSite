@@ -1,19 +1,50 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Projects | {{ site_name }}{% endblock %}
 
 {% block content %}
 <!-- #region Projects -->
-<section class="block listing" aria-labelledby="projects-heading">
-    <p class="prompt"><span><span class="prompt__sigil">$</span> ls projects/</span></p>
+<section class="block listing listing--projects" aria-labelledby="projects-heading">
+    <p class="prompt"><span><span class="prompt__sigil">$</span> ls projects/{% if pinned %} --pinned{% endif %}</span></p>
     <h1 class="page-title" id="projects-heading">Projects</h1>
+
+    {% if pinned %}
+    <a class="spotlight{% if not pinned.banner and not pinned_atlas.poster_url %} spotlight--plain{% endif %}" href="{% url 'core:project-detail' pinned.slug %}" data-row>
+        {% if pinned.banner_is_video %}
+        <video class="spotlight__media" src="{% static pinned.banner %}"{% if pinned.banner_poster %} poster="{% static pinned.banner_poster %}"{% endif %} autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
+        {% elif pinned.banner and not pinned.banner_is_atlas %}
+        <img class="spotlight__media" src="{% static pinned.banner %}" alt="">
+        {% elif pinned_atlas.poster_url %}
+        <img class="spotlight__media" src="{{ pinned_atlas.poster_url }}" alt="">
+        {% endif %}
+        <span class="spotlight__text">
+            <span class="spotlight__label">pinned</span>
+            <span class="spotlight__name">{{ pinned.slug }}<span class="project-row__slash">/</span></span>
+            {% if pinned.tagline %}<span class="spotlight__tagline">{{ pinned.tagline }}</span>{% endif %}
+            <span class="spotlight__summary">{{ pinned.summary }}</span>
+            <span class="spotlight__meta">{% if pinned.status %}<span class="status status--{{ pinned.status|slugify }}">{{ pinned.status }}</span>{% endif %}{% if pinned.year %}<span>{{ pinned.year }}</span>{% endif %}</span>
+            <span class="spotlight__go">open →</span>
+        </span>
+    </a>
+    {% endif %}
+
     <ul class="rows listing__rows">
-        {% for project in entries %}
+        {% for project in features %}
             {% include "core/components/project_list_item.html" %}
         {% empty %}
-            <li class="empty">No projects published yet.</li>
+            {% if not pinned %}<li class="empty">No projects published yet.</li>{% endif %}
         {% endfor %}
     </ul>
+
+    {% if lab %}
+    <div class="listing__lab">
+        <p class="prompt"><span><span class="prompt__sigil">$</span> ls projects/lab/</span><span class="prompt__note">small things, finished or not</span></p>
+        <ul class="rows rows--lab">
+            {% for project in lab %}{% include "core/components/project_list_item.html" %}{% endfor %}
+        </ul>
+    </div>
+    {% endif %}
 </section>
 <!-- #endregion -->
 {% endblock %}

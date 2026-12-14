@@ -1,0 +1,14 @@
+{# A project's links: up to three buttons (the first filled), then any others as small links. Expects `entry` (core.content.Project). Set `part` to "buttons" or "more". #}
+{% if part == "buttons" and entry.button_links %}
+<div class="project-links">
+    {% for link in entry.button_links %}
+    <a class="button cut{% if not forloop.first %} button--outline{% endif %}" href="{{ link.url }}"{% if link.external %} target="_blank" rel="noopener"{% endif %}>{{ link.label }}{% if link.external %} ↗<span class="visually-hidden"> (opens in a new tab)</span>{% else %} →{% endif %}</a>
+    {% endfor %}
+</div>
+{% elif part == "more" and entry.more_links %}
+<p class="project-chips">
+    {% for link in entry.more_links %}
+    <a class="chip" href="{{ link.url }}"{% if link.external %} target="_blank" rel="noopener"{% endif %}>{{ link.label }}{% if link.external %} ↗<span class="visually-hidden"> (opens in a new tab)</span>{% endif %}</a>
+    {% endfor %}
+</p>
+{% endif %}

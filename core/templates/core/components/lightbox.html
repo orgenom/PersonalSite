@@ -1,0 +1,15 @@
+{# The full-size screenshot viewer (static/core/js/gallery.js fills and opens it). Expects `gallery` (core.gallery.Gallery). #}
+{{ gallery.as_data|json_script:"gallery-data" }}
+<dialog class="lightbox" aria-label="Screenshots" data-lightbox>
+    <div class="lightbox__bar">
+        <span class="lightbox__file"><span class="prompt__sigil">$</span> open <span data-lightbox-file></span></span>
+        <span class="lightbox__count"><span data-lightbox-count></span> · <button class="lightbox__close" type="button" data-lightbox-close>esc close</button></span>
+    </div>
+    <div class="lightbox__stage">
+        <button class="lightbox__step cut" type="button" data-lightbox-step="-1" aria-label="Previous">‹</button>
+        <div class="lightbox__media" data-lightbox-media></div>
+        <button class="lightbox__step cut" type="button" data-lightbox-step="1" aria-label="Next">›</button>
+    </div>
+    <p class="lightbox__caption" data-lightbox-caption></p>
+    <div class="lightbox__strip" data-lightbox-strip></div>
+</dialog>
