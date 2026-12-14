@@ -49,6 +49,14 @@ atlas = ".codeatlas/praxis.atlas.json"
 source = "desktop"
 also = { api = "praxis-api", bot = "praxis-bot", web = "praxis-web" }
 
+# A class final project. The atlas is not committed there: it is written to .codeatlas/ in a local
+# clone, and refreshes without that clone use the published copy.
+[atlas.blockchainmc]
+title = "BlockchainMC"
+repo = "BlockchainMC"
+atlas = ".codeatlas/blockchainmc.atlas.json"
+source = "bmc"
+
 # Chris's own public repository (orgenom/PyDDNS). The atlas is not committed there: it is written to
 # .codeatlas/ in a local clone, and refreshes without that clone use the published copy.
 [atlas.pyddns]
