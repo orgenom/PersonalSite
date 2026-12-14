@@ -64,3 +64,11 @@ title = "PyDDNS"
 repo = "PyDDNS"
 atlas = ".codeatlas/pyddns.atlas.json"
 source = "pyddns"
+
+# A local-only project with no git repository, so the map has no history layer. The atlas is kept in
+# .codeatlas/ in that folder; refreshes without it use the published copy.
+[atlas.json-viewer]
+title = "JSON Viewer"
+repo = "JsonViewer"
+atlas = ".codeatlas/jsonviewer.atlas.json"
+source = "jsonviewer"
