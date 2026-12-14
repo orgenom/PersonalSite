@@ -5,7 +5,7 @@ year = 2026
 updated = 2026-12-14
 stack = ["TypeScript", "Python", "PyTorch", "ONNX", "Transformers.js"]
 status = "building"
-order = 50
+order = 15
 atlas = "opinonion"
 private = true
 +++
