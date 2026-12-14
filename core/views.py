@@ -1,10 +1,15 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Final
 
-from django.http import FileResponse, Http404, HttpRequest
+from django.conf import settings
+from django.http import FileResponse, Http404, HttpRequest, HttpResponse, JsonResponse
+from django.shortcuts import redirect, render
 from django.template import TemplateDoesNotExist
 from django.template.loader import get_template
+from django.templatetags.static import static
+from django.urls import reverse
+from django.views.decorators.cache import cache_control
 from django.views.generic import TemplateView
 
 from .atlas import find_atlas
@@ -12,6 +17,7 @@ from .changelog import recent_log
 from .content import Entry, Project, get_store
 from .gallery import find_gallery
 from .resume import DOWNLOAD_NAME, load_resume, pdf_path
+from .seo import absolute_url, sitemap_entries
 
 TITLE_TEMPLATE = "core/components/titles/{slug}.svg"
 
@@ -165,6 +171,65 @@ class PostDetailView(ContentDetailView):
 
     entry_type = "posts"
     template_name = "core/post_detail.html"
+#endregion
+
+
+#region Search and sharing
+# Paths crawlers have no reason to visit. The admin path is left out on purpose: listing it would publish it.
+ROBOTS_DISALLOW: Final[tuple[str, ...]] = ("/comments/",)
+ICON_SIZES: Final[tuple[int, ...]] = (192, 512)
+
+
+@cache_control(max_age=86400, public=True)
+def robots_txt(request: HttpRequest) -> HttpResponse:
+    """robots.txt: everything may be crawled except ``ROBOTS_DISALLOW``, and where the sitemap is."""
+    lines = ["User-agent: *", *(f"Disallow: {path}" for path in ROBOTS_DISALLOW), ""]
+    lines.append(f"Sitemap: {absolute_url(reverse('core:sitemap'))}")
+    return HttpResponse("\n".join(lines) + "\n", content_type="text/plain; charset=utf-8")
+
+
+@cache_control(max_age=3600, public=True)
+def sitemap_xml(request: HttpRequest) -> HttpResponse:
+    """sitemap.xml: every public page, from the sections in ``core.seo.SITEMAP_SECTIONS``."""
+    return render(request, "core/sitemap.xml", {"entries": sitemap_entries()}, content_type="application/xml")
+
+
+@cache_control(max_age=86400, public=True)
+def web_manifest(request: HttpRequest) -> JsonResponse:
+    """The web app manifest: name, colours and icons for "add to home screen".
+
+    It is a view rather than a static file so the icon URLs carry their content hashes.
+    """
+    icons = [
+        {"src": static(f"core/icons/icon-{size}.png"), "sizes": f"{size}x{size}", "type": "image/png"}
+        for size in ICON_SIZES
+    ]
+    icons.append(
+        {"src": static("core/icons/icon-maskable-512.png"), "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    )
+    manifest = {
+        "name": settings.SITE_NAME,
+        "short_name": settings.SITE_SHORT_NAME,
+        "description": settings.SITE_DESCRIPTION,
+        "start_url": "/",
+        "display": "browser",
+        "background_color": "#07080d",
+        "theme_color": "#07080d",
+        "icons": icons,
+    }
+    response = JsonResponse(manifest)
+    response["Content-Type"] = "application/manifest+json"
+    return response
+
+
+def favicon_ico(request: HttpRequest) -> HttpResponse:
+    """``/favicon.ico``, which browsers and crawlers ask for whatever the page links: sent to the hashed icon."""
+    return redirect(static("core/icons/favicon.ico"))
+
+
+def apple_touch_icon(request: HttpRequest) -> HttpResponse:
+    """``/apple-touch-icon.png``, which iOS and some link previewers ask for directly."""
+    return redirect(static("core/icons/apple-touch-icon.png"))
 #endregion
 
 

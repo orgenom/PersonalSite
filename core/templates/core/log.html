@@ -1,6 +1,7 @@
 {% extends "base.html" %}
+{% load seo %}
 
-{% block title %}Recent Log | {{ site_name }}{% endblock %}
+{% block meta %}{% page_meta title="Recent Log" description="Every change to this site, newest first, straight from its git history." %}{% endblock %}
 
 {% block content %}
 <!-- #region Log -->

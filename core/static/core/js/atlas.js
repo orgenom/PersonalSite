@@ -5,7 +5,9 @@
  * Three.js app of a few megabytes, so it is only fetched when the visitor asks for it: clicking the link
  * (or pressing "a") swaps the still for an iframe of the shared viewer in embed mode (the map alone), which opens
  * with the viewer's reveal: the map starts closed and unfolds to its deepest level as the camera flies in.
- * Browsers without WebGL keep the default behaviour, which opens the full-screen viewer in a new tab.
+ * Browsers without WebGL keep the default behaviour, which opens the full-screen viewer in a new tab. That is
+ * checked on the first click, not on load: making a WebGL context starts the graphics process, which held a
+ * phone's main thread for about a second before the page could settle.
  *
  * While it loads, a loading screen over the frame shows how far along it is. The page first fetches the
  * viewer's own files itself (listed with their sizes in `data-atlas-preload`), counting the bytes as they
@@ -49,17 +51,26 @@
     }
 
     // #region Helpers
+    /** @type {boolean | null} Whether WebGL works here; null until something first asks. */
+    let webgl = null;
+
     /**
-     * Whether this browser can create a WebGL context, which the viewer needs.
+     * Whether this browser can create a WebGL context, which the viewer needs. Asked only when the visitor opens
+     * the map, never on load (see the top of this file), and answered once; the test context is let go at once.
      * @returns {boolean}
      */
     function hasWebGL() {
-        try {
-            const canvas = document.createElement("canvas");
-            return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
-        } catch {
-            return false;
+        if (webgl === null) {
+            try {
+                const canvas = document.createElement("canvas");
+                const context = canvas.getContext("webgl2") || canvas.getContext("webgl");
+                context?.getExtension("WEBGL_lose_context")?.loseContext();
+                webgl = Boolean(context);
+            } catch {
+                webgl = false;
+            }
         }
+        return webgl;
     }
 
     /**
@@ -454,8 +465,9 @@
     /**
      * Wire up one atlas panel.
      * @param {HTMLElement} panel Element carrying data-atlas and data-atlas-embed.
-     * @returns {{ show: (view: string) => void, play: (story: string) => void } | null} Opens the frame at a view
-     *   (a viewer hash, "" for the default) or playing a story; null when the viewer cannot run here.
+     * @returns {{ show: (view: string) => void, play: (story: string) => void, runs: () => boolean } | null} Opens the
+     *   frame at a view (a viewer hash, "" for the default) or playing a story; `runs` says whether the viewer can
+     *   run here, and must be true before the other two are called. Null when the panel is incomplete.
      */
     function setUp(panel) {
         const frame = panel.querySelector("[data-atlas-frame]");
@@ -468,11 +480,20 @@
         if (!frame || !open || !embed) {
             return null;
         }
-        if (!hasWebGL()) {
+
+        /**
+         * Whether the viewer can run in the frame. When it cannot, the hint says so and the links keep their default:
+         * the full-screen viewer in a new tab.
+         * @returns {boolean}
+         */
+        function runs() {
+            if (hasWebGL()) {
+                return true;
+            }
             if (hint) {
                 hint.textContent = "This browser can't run the 3D viewer here; open it full screen to try.";
             }
-            return null;
+            return false;
         }
 
         const origin = new URL(embed, location.href).origin;
@@ -630,18 +651,24 @@
         }
 
         open.addEventListener("click", (event) => {
+            if (!runs()) {
+                return;
+            }
             event.preventDefault();
             show("", true);
             iframe?.focus();
         });
         watch?.addEventListener("click", (event) => {
+            if (!runs()) {
+                return;
+            }
             event.preventDefault();
             play(panel.dataset.atlasFeatured || "");
         });
         log?.querySelectorAll("[data-atlas-story]").forEach((button) => {
             button.addEventListener("click", () => play(button.getAttribute("data-atlas-story") || ""));
         });
-        return { show, play };
+        return { show, play, runs };
     }
     // #endregion
 
@@ -656,7 +683,7 @@
         }
         event.preventDefault();
         const view = (link.getAttribute("href") || "").slice(GUIDE_PREFIX.length);
-        if (atlas) {
+        if (atlas?.runs()) {
             if (view.startsWith(STORY_PREFIX)) {
                 atlas.play(decodeURIComponent(view.slice(STORY_PREFIX.length)));
             } else {

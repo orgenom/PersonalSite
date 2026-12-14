@@ -1,4 +1,7 @@
 {% extends "base.html" %}
+{% load seo %}
+
+{% block structured_data %}{% website_json_ld %}{% endblock %}
 
 {% block content %}
 <!-- #region Hero -->
@@ -6,7 +9,7 @@
     <p class="prompt"><span><span class="prompt__sigil">$</span> whoami</span></p>
     {# The name drawn as a figlet banner (scripts/make_banner.py); the text stays for screen readers and search. #}
     <h1 class="hero__name" id="hero-name"><span class="visually-hidden">Christian Monegro</span>{% include "core/components/name_banner.svg" %}</h1>
-    <p class="hero__tagline">{{ site_tagline }}</p>
+    {% if site_tagline %}<p class="hero__tagline">{{ site_tagline }}</p>{% endif %}
     {% include "core/components/profile_links.html" %}
 </section>
 <!-- #endregion -->

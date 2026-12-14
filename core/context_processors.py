@@ -11,7 +11,7 @@ def site_identity(_request):
         "site_tagline": getattr(
             settings,
             "SITE_TAGLINE",
-            "A friendly Django boilerplate.",
+            "",
         ),
     }
 
