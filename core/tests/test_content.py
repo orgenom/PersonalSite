@@ -110,6 +110,19 @@ class ContentStoreTests(SimpleTestCase):
             with self.assertRaisesMessage(ContentError, "'year' must be a whole number"):
                 get_store()
 
+    def test_aside_moves_sections_to_the_side(self) -> None:
+        with TemporaryContent() as content:
+            content.write("projects", "x.md", 'title = "X"\naside = ["figure"]', "## Build\n\nB.\n\n## Figure\n\nF.")
+            project = get_store().all("projects")[0]
+        self.assertEqual([s.key for s in project.main_sections], ["build"])
+        self.assertEqual([s.key for s in project.aside_sections], ["figure"])
+
+    def test_aside_naming_a_missing_section_is_reported(self) -> None:
+        with TemporaryContent() as content:
+            content.write("projects", "x.md", 'title = "X"\naside = ["figur"]', "## Figure\n\nF.")
+            with self.assertRaisesMessage(ContentError, "'aside' names no such section: figur"):
+                get_store()
+
     def test_duplicate_slug_is_reported(self) -> None:
         with TemporaryContent() as content:
             content.write("posts", "2026-01-01-same.md", 'title = "A"\ndate = 2026-01-01')

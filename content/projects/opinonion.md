@@ -7,6 +7,7 @@ stack = ["TypeScript", "Python", "PyTorch", "ONNX", "Transformers.js"]
 status = "building"
 order = 15
 atlas = "opinonion"
+aside = ["what-the-decision-models-are-asked"]
 private = true
 +++
 
@@ -32,3 +33,65 @@ Chrome extension which uses a locally-run decision model to mark sentences as ei
 | Jev | 0.820 | 0.801 |
 | Gemini Decisions | 0.808 | 0.813 |
 | Gemini + Jev averaged | 0.826 | 0.824 |
+
+## what the decision models are asked
+
+<figure class="asks">
+<figcaption class="asks__lead">One real article from the training corpus, as the teachers saw it. The whole article goes in once as context, then every question is asked against it.</figcaption>
+<div class="asks__block">
+<p class="asks__tag">context <span>sent once</span></p>
+<p class="asks__quote">You are labeling how each sentence of a news or opinion article is presented. … Judge each sentence in the context of the whole article. Decision order (stop at the first that applies):</p>
+<ol class="asks__order">
+<li>No claim at all <b>context</b></li>
+<li>Voiced by someone other than the author <b>attributed_claim</b></li>
+<li>The author's own prediction or conjecture <b>speculation</b></li>
+<li>The author evaluates <b>opinion</b></li>
+<li>Otherwise <b>asserted_claim</b></li>
+</ol>
+<div class="asks__doc"><span>Title: A Case Study in Competition</span><span>[S1] … [S18]</span><span class="is-on">[S19] Consumers will undoubtedly continue to experience these benefits as more projects are completed.</span><span>[S20] … [S24]</span></div>
+</div>
+<div class="asks__block">
+<p class="asks__tag">per sentence <span>24 × 2 questions</span></p>
+<div class="ask">
+<p class="ask__q"><code>s19</code> Classify sentence [S19]: “Consumers will undoubtedly continue to experience these benefits as more projects are completed.”</p>
+<ul class="ask__opts">
+<li class="is-top" title="the author's own prediction, guess or hedged conjecture"><span class="ask__opt">speculation</span><span class="ask__bar" style="--p: 0.853"></span><span class="ask__p">0.85</span></li>
+<li title="the author's own opinion, judgment, recommendation, sarcasm or loaded framing"><span class="ask__opt">opinion</span><span class="ask__bar" style="--p: 0.119"></span><span class="ask__p">0.12</span></li>
+<li title="a factual claim the author states in their own voice"><span class="ask__opt">asserted_claim</span><span class="ask__bar" style="--p: 0.024"></span><span class="ask__p">0.02</span></li>
+<li title="a claim, quote or opinion attributed to a named or unnamed source"><span class="ask__opt">attributed_claim</span><span class="ask__bar" style="--p: 0.002"></span><span class="ask__p">0.00</span></li>
+<li title="a heading, transition, byline, or sentence with no claim in it"><span class="ask__opt">context</span><span class="ask__bar" style="--p: 0.002"></span><span class="ask__p">0.00</span></li>
+</ul>
+</div>
+<div class="ask">
+<p class="ask__q"><code>t19</code> Persuasion technique in [S19]</p>
+<ul class="ask__opts">
+<li class="is-top" title="more certainty than the evidence allows (clearly, everyone knows, will definitely)"><span class="ask__opt">certainty_mismatch</span><span class="ask__bar" style="--p: 0.911"></span><span class="ask__p">0.91</span></li>
+<li title="presupposes a contested premise, states motives as fact, hides who acted"><span class="ask__opt">slanted_framing</span><span class="ask__bar" style="--p: 0.028"></span><span class="ask__p">0.03</span></li>
+<li title="plain reporting, fair attribution, honest hedging, or no persuasive move"><span class="ask__opt">none</span><span class="ask__bar" style="--p: 0.027"></span><span class="ask__p">0.03</span></li>
+<li title="one cause for a complex outcome, false either/or, slippery slope, straw man"><span class="ask__opt">faulty_reasoning</span><span class="ask__bar" style="--p: 0.010"></span><span class="ask__p">0.01</span></li>
+</ul>
+<p class="ask__more">+ vague_sourcing, misleading_numbers, appeal, loaded_language, each under 0.01</p>
+</div>
+</div>
+<div class="asks__block">
+<p class="asks__tag">per article <span>2 questions</span></p>
+<div class="ask">
+<p class="ask__q"><code>doc_genre</code> What kind of article is this, as a whole?</p>
+<ul class="ask__opts">
+<li class="is-top" title="column, editorial, op-ed, review, or advocacy arguing a position"><span class="ask__opt">opinion</span><span class="ask__bar" style="--p: 0.957"></span><span class="ask__p">0.96</span></li>
+<li title="interprets or explains events, with the author drawing conclusions"><span class="ask__opt">analysis</span><span class="ask__bar" style="--p: 0.036"></span><span class="ask__p">0.04</span></li>
+<li title="mainly reports events and what people said"><span class="ask__opt">news_report</span><span class="ask__bar" style="--p: 0.004"></span><span class="ask__p">0.00</span></li>
+<li title="satire, press release, listing, interview transcript, or anything else"><span class="ask__opt">other</span><span class="ask__bar" style="--p: 0.003"></span><span class="ask__p">0.00</span></li>
+</ul>
+</div>
+<div class="ask">
+<p class="ask__q"><code>doc_headline</code> How does the title relate to the body of the article?</p>
+<ul class="ask__opts">
+<li class="is-top" title="the title states what the body supports, with similar certainty"><span class="ask__opt">fair</span><span class="ask__bar" style="--p: 0.915"></span><span class="ask__p">0.92</span></li>
+<li title="the title withholds the key fact to tease, or uses a hook the body does not back"><span class="ask__opt">clickbait</span><span class="ask__bar" style="--p: 0.043"></span><span class="ask__p">0.04</span></li>
+<li title="the title claims more, or more certainly, than the body supports"><span class="ask__opt">overstates</span><span class="ask__bar" style="--p: 0.042"></span><span class="ask__p">0.04</span></li>
+</ul>
+</div>
+</div>
+<p class="asks__foot">50 questions for this 24-sentence article. Each answer is a probability per option; Gemini Decisions' and Jev's answers are averaged, and that average is what the student learns. Article: <a href="https://fee.org/articles/a-case-study-in-competition/" target="_blank" rel="noopener">“A Case Study in Competition”</a>, FEE, CC BY 4.0.</p>
+</figure>
