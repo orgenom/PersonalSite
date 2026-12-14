@@ -18,3 +18,11 @@ title = "PersonalSite"
 repo = "."
 atlas = ".codeatlas/personalsite.atlas.json"
 source = "personalsite"
+
+# A teammate's repository (FaresMohamed01/jasperlink), so the atlas is not committed there: it is
+# written to .codeatlas/ in a local clone, and refreshes without that clone use the published copy.
+[atlas.jasper-link]
+title = "Jasper Link"
+repo = "JasperLink"
+atlas = ".codeatlas/jasperlink.atlas.json"
+source = "jasperlink"

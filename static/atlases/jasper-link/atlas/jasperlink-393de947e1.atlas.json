@@ -1,0 +1,4233 @@
+{
+  "$schema": "https://codeatlas.dev/schema/atlas/v0.2/atlas.schema.json",
+  "atlas_version": "0.2.0",
+  "meta": {
+    "title": "Jasper Link",
+    "generated_at": "2026-12-14T04:31:02Z",
+    "generator": {
+      "name": "codeatlas-skill",
+      "version": "0.2.0",
+      "profile": "claude"
+    }
+  },
+  "extensions": [
+    {
+      "pack": "core",
+      "version": "0.1"
+    }
+  ],
+  "sources": [
+    {
+      "id": "jasperlink",
+      "name": "Jasper Link",
+      "kind": "git",
+      "url": "https://github.com/FaresMohamed01/jasperlink",
+      "revision": "e729bb4",
+      "url_template": "{url}/blob/{revision}/{path}#L{start}-L{end}",
+      "ignore": [
+        "*.md",
+        "*.log",
+        "package-lock.json"
+      ],
+      "depth": "package",
+      "commands": [
+        {
+          "does": "setup",
+          "cmd": "npm install"
+        },
+        {
+          "does": "run",
+          "cmd": "npm start",
+          "note": "expo start --dev-client: serves the JavaScript bundle to a development build"
+        },
+        {
+          "does": "build",
+          "cmd": "npm run ios",
+          "note": "expo run:ios: builds the native iOS shell and installs it"
+        }
+      ],
+      "needs": [
+        "node",
+        "expo ~48",
+        "react-native 0.71",
+        "cocoapods",
+        "xcode"
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "jasperlink",
+      "kind": "repository",
+      "name": "Jasper Link",
+      "tech": [
+        "javascript",
+        "react-native",
+        "expo",
+        "firebase",
+        "algolia"
+      ],
+      "summary": "Manhattan College's student-only social app: posts, comments, friends, chat and profile search, on Firebase and Algolia.",
+      "source": [
+        {
+          "source": "jasperlink",
+          "path": "package.json"
+        },
+        {
+          "source": "jasperlink",
+          "path": "app.json"
+        },
+        {
+          "source": "jasperlink",
+          "path": "babel.config.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "metro.config.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "firebase.json"
+        },
+        {
+          "source": "jasperlink",
+          "path": "index.js"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "A Manhattan College capstone (May 2023): a social network open only to the college's own students.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "README.md",
+              "lines": [
+                1,
+                2
+              ]
+            },
+            {
+              "source": "jasperlink",
+              "path": "screens/LandingScreen.js",
+              "lines": [
+                23,
+                23
+              ],
+              "x-quote": "Welcome to JasperLink, a social media application"
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "There is no server of its own: every screen talks to Firebase and Algolia straight from the phone.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "firebase.js",
+              "lines": [
+                40,
+                40
+              ],
+              "x-quote": "export { app, firebase, auth, db}"
+            }
+          ]
+        },
+        {
+          "aspect": "history",
+          "text": "Started from an Expo template (the Xcode project is named Capstone) and then given the Jasper Link name.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "app.json",
+              "lines": [
+                3,
+                3
+              ],
+              "x-quote": "\"name\": \"Capstone\","
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 129
+      },
+      "owners": [
+        {
+          "team": "jasperlink-capstone",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/app",
+      "kind": "module",
+      "name": "App (navigation stack)",
+      "parent": "jasperlink",
+      "summary": "Registers the app and declares every screen in one native stack navigator; the landing screen is first.",
+      "tech": [
+        "javascript",
+        "react-navigation"
+      ],
+      "source": [
+        {
+          "source": "jasperlink",
+          "path": "App.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "index.js"
+        }
+      ],
+      "layout": {
+        "importance": 1
+      },
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Every screen is a row in one native stack, each with its header hidden; screens move by name with navigation.navigate.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "App.js",
+              "lines": [
+                25,
+                25
+              ],
+              "x-quote": "const Stack = createNativeStackNavigator();"
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "A screen can only be reached if it has a Stack.Screen row here: navigate() goes by the row's name.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "App.js",
+              "lines": [
+                39,
+                39
+              ],
+              "x-quote": "<Stack.Screen options={{headerShown: false}} name=\"Home\" component={HomeScreen} />"
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "The landing screen is the first row, so every launch starts at the welcome page.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "App.js",
+              "lines": [
+                33,
+                33
+              ],
+              "x-quote": "name=\"LandingScreen\" component={LandingScreen}"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 58
+      },
+      "owners": [
+        {
+          "team": "jasperlink-capstone",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/firebase",
+      "kind": "module",
+      "name": "firebase.js",
+      "parent": "jasperlink",
+      "summary": "Starts the Firebase app once and exports the shared auth, Firestore and compat clients every screen uses.",
+      "tech": [
+        "javascript",
+        "firebase"
+      ],
+      "source": [
+        {
+          "source": "jasperlink",
+          "path": "firebase.js"
+        }
+      ],
+      "tags": [
+        "hub"
+      ],
+      "layout": {
+        "importance": 0.9
+      },
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Initialises Firebase twice, once through the compat API (used for auth and Storage uploads) and once through the modular API (auth, Firestore).",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "firebase.js",
+              "lines": [
+                30,
+                38
+              ],
+              "x-quote": "if (!firebase.apps.length) {"
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "One file so every screen shares the same project configuration and clients.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "firebase.js",
+              "lines": [
+                1,
+                1
+              ]
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 30
+      },
+      "owners": [
+        {
+          "team": "jasperlink-capstone",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/style",
+      "kind": "module",
+      "name": "Style.js",
+      "parent": "jasperlink",
+      "summary": "One StyleSheet holding the styles for every screen and shared component.",
+      "tech": [
+        "javascript",
+        "react-native"
+      ],
+      "source": [
+        {
+          "source": "jasperlink",
+          "path": "Style.js"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Keeps layout out of the screen files: each screen imports `styles` and refers to named entries.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "modules/NavBar.js",
+              "lines": [
+                5,
+                5
+              ],
+              "x-quote": "import { styles } from '../Style';"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 1101
+      },
+      "owners": [
+        {
+          "team": "jasperlink-capstone",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/modules",
+      "kind": "package",
+      "name": "modules",
+      "parent": "jasperlink",
+      "summary": "Shared pieces drawn on many screens: header bar, bottom nav bar, menu banner and the like/comment/share bar.",
+      "tech": [
+        "javascript",
+        "react-native"
+      ],
+      "source": [
+        {
+          "source": "jasperlink",
+          "path": "modules"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Pieces repeated on most screens: the JasperLink header, the five-button bottom bar and the post action bar.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "modules/NavBar.js",
+              "lines": [
+                7,
+                7
+              ],
+              "x-quote": "const NavBar = () => {"
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "The bottom bar jumps to Home, Search, AddPosts, Settings and FullProfile.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "modules/NavBar.js",
+              "lines": [
+                13,
+                13
+              ],
+              "x-quote": "navigation.navigate('Home')"
+            },
+            {
+              "source": "jasperlink",
+              "path": "modules/NavBar.js",
+              "lines": [
+                53,
+                53
+              ],
+              "x-quote": "navigation.navigate('FullProfile')"
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "The menu banner offers Friends, Help and Bookmarks under names (ViewFriends, Help, Bookmarks) that have no row in the stack.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "modules/TopBanner.js",
+              "lines": [
+                55,
+                64
+              ],
+              "x-quote": "navigation.navigate('ViewFriends')"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 217
+      },
+      "owners": [
+        {
+          "team": "jasperlink-capstone",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/screens",
+      "kind": "package",
+      "name": "screens",
+      "parent": "jasperlink",
+      "summary": "One file per screen in the navigation stack, plus the Algolia search widgets.",
+      "tech": [
+        "javascript",
+        "react-native"
+      ],
+      "source": [
+        {
+          "source": "jasperlink",
+          "path": "screens"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "React Native has no URL router; each file here is one named screen in App's stack.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "App.js",
+              "lines": [
+                5,
+                5
+              ],
+              "x-quote": "import SignUpScreen from './screens/SignUpScreen';"
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Screens fetch with one-shot getDocs queries on mount, except the chat room, which listens live.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/HomeScreen.js",
+              "lines": [
+                25,
+                25
+              ],
+              "x-quote": "const snapshot = await getDocs(posts_query)"
+            },
+            {
+              "source": "jasperlink",
+              "path": "screens/ChatRoom.js",
+              "lines": [
+                14,
+                14
+              ],
+              "x-quote": "onSnapshot(chatting"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 1713
+      },
+      "owners": [
+        {
+          "team": "jasperlink-capstone",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/ios",
+      "kind": "package",
+      "name": "iOS shell",
+      "parent": "jasperlink",
+      "summary": "The Expo-generated Xcode project and CocoaPods setup that hosts the React Native bundle on iPhone.",
+      "tech": [
+        "objective-c",
+        "xcode",
+        "cocoapods"
+      ],
+      "source": [
+        {
+          "source": "jasperlink",
+          "path": "ios"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Generated by Expo's prebuild so the app can use native modules in a development build.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "package.json",
+              "lines": [
+                7,
+                7
+              ],
+              "x-quote": "\"ios\": \"expo run:ios\","
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "CocoaPods links React Native and the Expo modules in through autolinking.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "ios/Podfile",
+              "lines": [
+                1,
+                1
+              ],
+              "x-quote": "require File.join(File.dirname(`node --print \"require.resolve('expo/package.json')\"`), \"scripts/autolinking\")"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 897
+      },
+      "owners": [
+        {
+          "team": "jasperlink-capstone",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/assets",
+      "kind": "asset_set",
+      "name": "assets",
+      "parent": "jasperlink",
+      "summary": "Logos, icons, backgrounds and splash images the screens load with require().",
+      "tech": [],
+      "source": [
+        {
+          "source": "jasperlink",
+          "path": "assets"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Bundled with the app: logos, form icons, backgrounds and the splash and app icons.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "app.json",
+              "lines": [
+                8,
+                8
+              ],
+              "x-quote": "\"icon\": \"./assets/icon.png\","
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "files": 20,
+        "bytes": 5500365,
+        "unused": 5
+      },
+      "owners": [
+        {
+          "team": "jasperlink-capstone",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/firestore",
+      "kind": "datastore",
+      "name": "Cloud Firestore",
+      "parent": "jasperlink",
+      "summary": "The app's only database: users, posts, comments, friends, chats and reactions, read and written straight from the client.",
+      "tech": [
+        "firestore"
+      ],
+      "source": [
+        {
+          "source": "jasperlink",
+          "path": "firebase.js",
+          "lines": [
+            38,
+            38
+          ],
+          "x-quote": "const db = getFirestore(app);"
+        }
+      ],
+      "origin": "external",
+      "layout": {
+        "importance": 0.9
+      },
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "No security rules or indexes are kept in the repository; firebase.json deploys functions only.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "firebase.json",
+              "lines": [
+                2,
+                2
+              ],
+              "x-quote": "\"functions\": ["
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "The client reads and writes it directly, so Firestore and its rules are the whole backend."
+        }
+      ],
+      "owners": [
+        {
+          "team": "jasperlink-capstone",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/storage",
+      "kind": "datastore",
+      "name": "Firebase Storage",
+      "parent": "jasperlink",
+      "summary": "Holds uploaded post photos and profile pictures under /images/.",
+      "tech": [
+        "firebase-storage"
+      ],
+      "source": [
+        {
+          "source": "jasperlink",
+          "path": "screens/AddPosts.js",
+          "lines": [
+            75,
+            75
+          ],
+          "x-quote": "const ref = firebase.storage().ref().child(`/images/${post}`)"
+        }
+      ],
+      "origin": "external",
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "The app uploads a blob, then saves the download URL into the post or profile document.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/AddPosts.js",
+              "lines": [
+                89,
+                89
+              ],
+              "x-quote": "snapshot.snapshot.ref.getDownloadURL().then((url) => {"
+            }
+          ]
+        }
+      ],
+      "owners": [
+        {
+          "team": "jasperlink-capstone",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/external",
+      "kind": "cluster",
+      "name": "Hosted services",
+      "parent": "jasperlink",
+      "summary": "Services the app talks to over the network.",
+      "tech": [],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Grouped so the hosted services stand apart from the app's own code."
+        }
+      ],
+      "owners": [
+        {
+          "team": "jasperlink-capstone",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/student",
+      "kind": "actor",
+      "name": "A student",
+      "parent": "jasperlink",
+      "summary": "A Manhattan College student with an @manhattan.edu email address.",
+      "notes": [
+        {
+          "aspect": "rule",
+          "text": "Only students with a verified @manhattan.edu address get past login.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/SignUpScreen.js",
+              "lines": [
+                156,
+                156
+              ],
+              "x-quote": "Please enter a valid MC email address"
+            }
+          ]
+        }
+      ],
+      "owners": [
+        {
+          "team": "jasperlink-capstone",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/screens/auth",
+      "kind": "package",
+      "name": "Landing, sign-up, login",
+      "parent": "jasperlink/screens",
+      "summary": "Welcome page, sign-up limited to @manhattan.edu addresses with email verification, and login with password reset.",
+      "tech": [
+        "javascript",
+        "firebase-auth"
+      ],
+      "source": [
+        {
+          "source": "jasperlink",
+          "path": "screens/LandingScreen.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/SignUpScreen.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/LoginScreen.js"
+        }
+      ],
+      "tags": [
+        "entry-point"
+      ],
+      "notes": [
+        {
+          "aspect": "rule",
+          "text": "Sign-up only accepts addresses ending in @manhattan.edu: the closed-domain promise of the app.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/SignUpScreen.js",
+              "lines": [
+                26,
+                26
+              ],
+              "x-quote": "const pattern = new RegExp(\"^[a-zA-Z0-9+_.-]+@manhattan.edu$\");"
+            }
+          ]
+        },
+        {
+          "aspect": "when",
+          "text": "A new student starts here from the landing page; a returning one goes to Login.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/LandingScreen.js",
+              "lines": [
+                27,
+                27
+              ],
+              "x-quote": "navigation.navigate('SignUp')"
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Login only moves on to Home once Firebase reports the email as verified.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/LoginScreen.js",
+              "lines": [
+                23,
+                24
+              ],
+              "x-quote": "if (user.emailVerified) {"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 321
+      },
+      "owners": [
+        {
+          "team": "jasperlink-capstone",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/screens/feed",
+      "kind": "package",
+      "name": "Feed and posting",
+      "parent": "jasperlink/screens",
+      "summary": "Home feed of every post newest first, the new-post screen with camera and photo upload, and the user's own saved posts.",
+      "tech": [
+        "javascript",
+        "firestore"
+      ],
+      "source": [
+        {
+          "source": "jasperlink",
+          "path": "screens/HomeScreen.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/AddPosts.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/Archives.js"
+        }
+      ],
+      "tags": [
+        "entry-point"
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Each new post is stored in its own posts sub-collection, so the feed reads them back with a collection-group query on 'posts'.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/AddPosts.js",
+              "lines": [
+                102,
+                102
+              ],
+              "x-quote": "addDoc(collection(db,`posts/${post}/`,\"posts\"),{"
+            },
+            {
+              "source": "jasperlink",
+              "path": "screens/HomeScreen.js",
+              "lines": [
+                17,
+                17
+              ],
+              "x-quote": "collectionGroup (db, 'posts')"
+            }
+          ]
+        },
+        {
+          "aspect": "when",
+          "text": "Home loads on open and again on pull-to-refresh.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/HomeScreen.js",
+              "lines": [
+                106,
+                106
+              ],
+              "x-quote": "<RefreshControl refreshing={refresh} onRefresh={fetchData} />"
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Archives is the same query filtered to the signed-in student's email.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/Archives.js",
+              "lines": [
+                15,
+                15
+              ],
+              "x-quote": "where (\"Email\", \"==\", auth.currentUser?.email)"
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "A post photo is stored at /images/ named after the post's text, so two posts with the same text share one file.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/AddPosts.js",
+              "lines": [
+                75,
+                75
+              ],
+              "x-quote": "const ref = firebase.storage().ref().child(`/images/${post}`)"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 355
+      },
+      "owners": [
+        {
+          "team": "jasperlink-capstone",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/screens/comments",
+      "kind": "package",
+      "name": "Comments",
+      "parent": "jasperlink/screens",
+      "summary": "Write a comment against a post title, and list every comment.",
+      "tech": [
+        "javascript",
+        "firestore"
+      ],
+      "source": [
+        {
+          "source": "jasperlink",
+          "path": "screens/Comments.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/UserComments.js"
+        }
+      ],
+      "tags": [
+        "entry-point"
+      ],
+      "notes": [
+        {
+          "aspect": "when",
+          "text": "Opened from the comment icon under any post in the feed.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "modules/PostCard.js",
+              "lines": [
+                103,
+                103
+              ],
+              "x-quote": "onPressIn={() => navigation.navigate(\"comments\")}"
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "A comment names its post by title typed in by the student, not by the post's id.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/Comments.js",
+              "lines": [
+                50,
+                50
+              ],
+              "x-quote": "placeholder = \"Enter the post title\""
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 146
+      },
+      "owners": [
+        {
+          "team": "jasperlink-capstone",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/screens/profile",
+      "kind": "package",
+      "name": "Profile and settings",
+      "parent": "jasperlink/screens",
+      "summary": "Own profile view and edit (school, major, GPA, photo), the settings menu and the About Us page.",
+      "tech": [
+        "javascript",
+        "firestore"
+      ],
+      "source": [
+        {
+          "source": "jasperlink",
+          "path": "screens/Profile.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/FullProfile.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/Settings.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/AboutUs.js"
+        }
+      ],
+      "tags": [
+        "entry-point"
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "A student profile is academic: school, major, GPA and free-form notes on research.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/Profile.js",
+              "lines": [
+                198,
+                198
+              ],
+              "x-quote": "placeholder = \"Additional Research, Notes, and etc...\""
+            }
+          ]
+        },
+        {
+          "aspect": "when",
+          "text": "Edit is reached from Settings; the bottom bar's profile button opens the read-only view.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/Settings.js",
+              "lines": [
+                33,
+                33
+              ],
+              "x-quote": "navigation.navigate('Profile')"
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Users documents are keyed by email, so the profile is read and updated by the signed-in email.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/Profile.js",
+              "lines": [
+                33,
+                33
+              ],
+              "x-quote": "updateDoc(doc(db,`users/${auth.currentUser?.email}`),{"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 390
+      },
+      "owners": [
+        {
+          "team": "jasperlink-capstone",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/screens/search",
+      "kind": "package",
+      "name": "Search and friends",
+      "parent": "jasperlink/screens",
+      "summary": "Algolia people search, another student's profile with add/remove friend, and the friend list.",
+      "tech": [
+        "javascript",
+        "algolia",
+        "react-instantsearch"
+      ],
+      "source": [
+        {
+          "source": "jasperlink",
+          "path": "screens/Search.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/SearchBox.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/InfiniteHits.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/RefinementList.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/SearchProfiles.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/Friends.js"
+        }
+      ],
+      "tags": [
+        "entry-point"
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "People search runs on Algolia rather than Firestore, which has no full-text search.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/Search.js",
+              "lines": [
+                13,
+                13
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Built from react-instantsearch-native widgets: a search box, a refinement list on Username and infinite hits.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/Search.js",
+              "lines": [
+                39,
+                47
+              ],
+              "x-quote": "<SearchBox />"
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "A hit passes the student's name and email to the profile screen, which then reads Firestore.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/InfiniteHits.js",
+              "lines": [
+                25,
+                26
+              ],
+              "x-quote": "itemId: item.Name,"
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Remove Friend blanks the friends document instead of deleting it.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/SearchProfiles.js",
+              "lines": [
+                98,
+                100
+              ],
+              "x-quote": "updateDoc(doc(db,`friends/${itemEmail}`),{"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 387
+      },
+      "owners": [
+        {
+          "team": "jasperlink-capstone",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/screens/messaging",
+      "kind": "package",
+      "name": "Messaging",
+      "parent": "jasperlink/screens",
+      "summary": "Inbox listing friends, and a live chat room built on Gifted Chat.",
+      "tech": [
+        "javascript",
+        "firestore",
+        "gifted-chat"
+      ],
+      "source": [
+        {
+          "source": "jasperlink",
+          "path": "screens/DirectMessage.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/ChatRoom.js"
+        }
+      ],
+      "tags": [
+        "entry-point"
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "The chat UI is Gifted Chat; each message keeps Gifted Chat's own fields (_id, createdAt, text, user).",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/ChatRoom.js",
+              "lines": [
+                32,
+                32
+              ],
+              "x-quote": "const { _id, createdAt, text, user } = messages[0];"
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "All rooms read the one chats collection, ordered by time: messages are not split by conversation.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/ChatRoom.js",
+              "lines": [
+                12,
+                12
+              ],
+              "x-quote": "const chatting = query(collection(db, \"chats\") , orderBy(\"createdAt\", \"desc\"));"
+            }
+          ]
+        },
+        {
+          "aspect": "when",
+          "text": "The inbox opens from the menu banner's Direct Messages entry.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "modules/TopBanner.js",
+              "lines": [
+                58,
+                58
+              ],
+              "x-quote": "navigation.navigate('Messaging')"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 114
+      },
+      "owners": [
+        {
+          "team": "jasperlink-capstone",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/ios/main",
+      "kind": "module",
+      "name": "main.m + AppDelegate",
+      "parent": "jasperlink/ios",
+      "summary": "Where the iOS app starts: hands control to the React Native bridge, which loads the bundle's 'main' component.",
+      "tech": [
+        "objective-c",
+        "react-native"
+      ],
+      "source": [
+        {
+          "source": "jasperlink",
+          "path": "ios/Capstone/main.m"
+        },
+        {
+          "source": "jasperlink",
+          "path": "ios/Capstone/AppDelegate.mm"
+        },
+        {
+          "source": "jasperlink",
+          "path": "ios/Capstone/AppDelegate.h"
+        }
+      ],
+      "tags": [
+        "entry-point"
+      ],
+      "notes": [
+        {
+          "aspect": "when",
+          "text": "Runs each time the app is launched on iOS.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "ios/Capstone/main.m"
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Debug builds fetch the bundle from the Metro dev server; release builds load main.jsbundle from the app.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "ios/Capstone/AppDelegate.mm",
+              "lines": [
+                21,
+                25
+              ],
+              "x-quote": "#if DEBUG"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 66
+      },
+      "owners": [
+        {
+          "team": "jasperlink-capstone",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/firestore/users",
+      "kind": "table",
+      "name": "users",
+      "parent": "jasperlink/firestore",
+      "summary": "One document per student, keyed by email: name, school, major, GPA, info, photo URL. Indexed by Algolia.",
+      "tech": [
+        "firestore"
+      ],
+      "source": [
+        {
+          "source": "jasperlink",
+          "path": "screens/SignUpScreen.js",
+          "lines": [
+            74,
+            74
+          ],
+          "x-quote": "setDoc(doc(db,`users`,`${auth.currentUser?.email}`),{"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "rule",
+          "text": "The document id is the student's email address.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/SignUpScreen.js",
+              "lines": [
+                74,
+                74
+              ],
+              "x-quote": "setDoc(doc(db,`users`,`${auth.currentUser?.email}`),{"
+            }
+          ]
+        }
+      ],
+      "owners": [
+        {
+          "team": "jasperlink-capstone",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ],
+      "tags": [
+        "pii"
+      ]
+    },
+    {
+      "id": "jasperlink/firestore/posts",
+      "kind": "table",
+      "name": "posts",
+      "parent": "jasperlink/firestore",
+      "summary": "Posts as sub-collections named 'posts', read across the app with a collection-group query.",
+      "tech": [
+        "firestore"
+      ],
+      "source": [
+        {
+          "source": "jasperlink",
+          "path": "screens/AddPosts.js",
+          "lines": [
+            102,
+            102
+          ],
+          "x-quote": "addDoc(collection(db,`posts/${post}/`,\"posts\"),{"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Fields: timestamp (server time), Email, post text and image URL.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/AddPosts.js",
+              "lines": [
+                103,
+                106
+              ],
+              "x-quote": "timestamp: serverTimestamp(),"
+            }
+          ]
+        }
+      ],
+      "owners": [
+        {
+          "team": "jasperlink-capstone",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/firestore/comments",
+      "kind": "table",
+      "name": "comments",
+      "parent": "jasperlink/firestore",
+      "summary": "Comments filed under each commenter's email, read back with a collection-group query.",
+      "tech": [
+        "firestore"
+      ],
+      "source": [
+        {
+          "source": "jasperlink",
+          "path": "screens/Comments.js",
+          "lines": [
+            20,
+            20
+          ],
+          "x-quote": "addDoc (collection (db,`comments/${auth.currentUser?.email}/`,\"comments\"), {"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Fields: timestamp, Email, the post title and the comment text.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/Comments.js",
+              "lines": [
+                21,
+                24
+              ],
+              "x-quote": "timestamp: serverTimestamp(),"
+            }
+          ]
+        }
+      ],
+      "owners": [
+        {
+          "team": "jasperlink-capstone",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/firestore/friends",
+      "kind": "table",
+      "name": "friends",
+      "parent": "jasperlink/firestore",
+      "summary": "One document per friendship naming both students' emails.",
+      "tech": [
+        "firestore"
+      ],
+      "source": [
+        {
+          "source": "jasperlink",
+          "path": "screens/SearchProfiles.js",
+          "lines": [
+            84,
+            84
+          ],
+          "x-quote": "setDoc(doc(db,`friends/${itemEmail}`),{"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Email is the student who added the friend, Email2 the friend.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/SearchProfiles.js",
+              "lines": [
+                85,
+                86
+              ],
+              "x-quote": "Email: auth.currentUser?.email,"
+            }
+          ]
+        }
+      ],
+      "owners": [
+        {
+          "team": "jasperlink-capstone",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/firestore/chats",
+      "kind": "table",
+      "name": "chats",
+      "parent": "jasperlink/firestore",
+      "summary": "Chat messages in Gifted Chat's shape, streamed live to the chat room.",
+      "tech": [
+        "firestore"
+      ],
+      "source": [
+        {
+          "source": "jasperlink",
+          "path": "screens/ChatRoom.js",
+          "lines": [
+            12,
+            12
+          ],
+          "x-quote": "const chatting = query(collection(db, \"chats\") , orderBy(\"createdAt\", \"desc\"));"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Read live with onSnapshot, newest first.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/ChatRoom.js",
+              "lines": [
+                14,
+                14
+              ],
+              "x-quote": "const unsubscribe = onSnapshot(chatting, (querySnapshot) => {"
+            }
+          ]
+        }
+      ],
+      "owners": [
+        {
+          "team": "jasperlink-capstone",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/firestore/reactions",
+      "kind": "table",
+      "name": "reactions",
+      "parent": "jasperlink/firestore",
+      "summary": "One document per like, with the liker's email.",
+      "tech": [
+        "firestore"
+      ],
+      "source": [
+        {
+          "source": "jasperlink",
+          "path": "modules/PostCard.js",
+          "lines": [
+            56,
+            56
+          ],
+          "x-quote": "addDoc(collection(db,\"reactions\"), {"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "risk",
+          "text": "A reaction holds only the liker's email and a count, not the post it is for.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "modules/PostCard.js",
+              "lines": [
+                56,
+                58
+              ],
+              "x-quote": "addDoc(collection(db,\"reactions\"), {"
+            }
+          ]
+        }
+      ],
+      "owners": [
+        {
+          "team": "jasperlink-capstone",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/external/firebase-auth",
+      "kind": "external_service",
+      "name": "Firebase Authentication",
+      "parent": "jasperlink/external",
+      "summary": "Email and password accounts, verification mail and password reset.",
+      "tech": [
+        "firebase"
+      ],
+      "origin": "external",
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Sends verification and password-reset emails through the project's auth action URL.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/LoginScreen.js",
+              "lines": [
+                15,
+                15
+              ],
+              "x-quote": "url: 'https://capstoneproject-7ce43.firebaseapp.com/__/auth/action?mode=action&oobCode=code',"
+            }
+          ]
+        }
+      ],
+      "owners": [
+        {
+          "team": "jasperlink-capstone",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/external/algolia",
+      "kind": "external_service",
+      "name": "Algolia search",
+      "parent": "jasperlink/external",
+      "summary": "Hosted search over the 'users' index that powers people search.",
+      "tech": [
+        "algolia"
+      ],
+      "origin": "external",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Gives instant, typo-tolerant name search across students.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/Search.js",
+              "lines": [
+                34,
+                34
+              ],
+              "x-quote": "indexName=\"users\""
+            }
+          ]
+        }
+      ],
+      "owners": [
+        {
+          "team": "jasperlink-capstone",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/external/index-sync",
+      "kind": "external_service",
+      "name": "Index sync functions",
+      "parent": "jasperlink/external",
+      "summary": "Cloud Functions addToIndex, updateIndex and deleteFromIndex that copy users into Algolia. Deployed, but not in this repository.",
+      "tech": [
+        "firebase-functions",
+        "algolia"
+      ],
+      "origin": "external",
+      "notes": [
+        {
+          "aspect": "history",
+          "text": "A committed Firebase CLI log shows these functions being deployed from a functions folder that was never committed.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "firebase-debug.log",
+              "lines": [
+                2,
+                2
+              ]
+            },
+            {
+              "source": "jasperlink",
+              "path": "firebase.json",
+              "lines": [
+                4,
+                4
+              ],
+              "x-quote": "\"source\": \"functions\","
+            }
+          ]
+        },
+        {
+          "aspect": "when",
+          "text": "Firestore triggers on users/{userId}: create, update and delete.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "firebase-debug.log",
+              "lines": [
+                95,
+                95
+              ]
+            },
+            {
+              "source": "jasperlink",
+              "path": "firebase-debug.log",
+              "lines": [
+                102,
+                102
+              ]
+            }
+          ]
+        }
+      ],
+      "owners": [
+        {
+          "team": "jasperlink-capstone",
+          "share": 1,
+          "origin": "proposed"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "jasperlink/auth-loads-assets",
+      "kind": "loads",
+      "from": "jasperlink/screens/auth",
+      "to": "jasperlink/assets",
+      "weight": 11,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/SignUpScreen.js",
+          "lines": [
+            10,
+            10
+          ],
+          "note": "names assets/Red_x.png"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/LandingScreen.js",
+          "lines": [
+            21,
+            21
+          ],
+          "note": "names assets/Landing_Page_Image.jpg"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/LoginScreen.js",
+          "lines": [
+            53,
+            53
+          ],
+          "note": "names assets/background.jpg"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/feed-uses-modules",
+      "kind": "depends_on",
+      "from": "jasperlink/screens/feed",
+      "to": "jasperlink/modules",
+      "weight": 8,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/AddPosts.js",
+          "lines": [
+            9,
+            9
+          ],
+          "note": "names modules/TopHeaderBar.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/Archives.js",
+          "lines": [
+            6,
+            6
+          ],
+          "note": "names modules/NavBar.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/HomeScreen.js",
+          "lines": [
+            6,
+            6
+          ],
+          "note": "names modules/NavBar.js"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/profile-uses-modules",
+      "kind": "depends_on",
+      "from": "jasperlink/screens/profile",
+      "to": "jasperlink/modules",
+      "weight": 8,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/AboutUs.js",
+          "lines": [
+            5,
+            5
+          ],
+          "note": "names modules/TopHeaderBar.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/FullProfile.js",
+          "lines": [
+            8,
+            8
+          ],
+          "note": "names modules/TopHeaderBar.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/Profile.js",
+          "lines": [
+            7,
+            7
+          ],
+          "note": "names modules/TopHeaderBar.js"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/search-uses-modules",
+      "kind": "depends_on",
+      "from": "jasperlink/screens/search",
+      "to": "jasperlink/modules",
+      "weight": 7,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/Friends.js",
+          "lines": [
+            8,
+            8
+          ],
+          "note": "names modules/TopHeaderBar.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/RefinementList.js",
+          "lines": [
+            6,
+            6
+          ],
+          "note": "names modules/NavBar.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/Search.js",
+          "lines": [
+            10,
+            10
+          ],
+          "note": "names modules/NavBar.js"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/feed-loads-assets",
+      "kind": "loads",
+      "from": "jasperlink/screens/feed",
+      "to": "jasperlink/assets",
+      "weight": 5,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/AddPosts.js",
+          "lines": [
+            155,
+            155
+          ],
+          "note": "names assets/camera_icon.png"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/Archives.js",
+          "lines": [
+            70,
+            70
+          ],
+          "note": "names assets/MC_Round_Icon.png"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/HomeScreen.js",
+          "lines": [
+            72,
+            72
+          ],
+          "note": "names assets/MC_Round_Icon.png"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/search-uses-style",
+      "kind": "depends_on",
+      "from": "jasperlink/screens/search",
+      "to": "jasperlink/style",
+      "weight": 5,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/Friends.js",
+          "lines": [
+            6,
+            6
+          ],
+          "note": "names Style.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/InfiniteHits.js",
+          "lines": [
+            6,
+            6
+          ],
+          "note": "names Style.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/RefinementList.js",
+          "lines": [
+            7,
+            7
+          ],
+          "note": "names Style.js"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/app-uses-profile",
+      "kind": "depends_on",
+      "from": "jasperlink/app",
+      "to": "jasperlink/screens/profile",
+      "weight": 4,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "App.js",
+          "lines": [
+            9,
+            9
+          ],
+          "note": "names screens/Profile.js"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/modules-uses-style",
+      "kind": "depends_on",
+      "from": "jasperlink/modules",
+      "to": "jasperlink/style",
+      "weight": 4,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "modules/NavBar.js",
+          "lines": [
+            5,
+            5
+          ],
+          "note": "names Style.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "modules/PostCard.js",
+          "lines": [
+            9,
+            9
+          ],
+          "note": "names Style.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "modules/TopBanner.js",
+          "lines": [
+            5,
+            5
+          ],
+          "note": "names Style.js"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/comments-uses-modules",
+      "kind": "depends_on",
+      "from": "jasperlink/screens/comments",
+      "to": "jasperlink/modules",
+      "weight": 4,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/Comments.js",
+          "lines": [
+            7,
+            7
+          ],
+          "note": "names modules/NavBar.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/UserComments.js",
+          "lines": [
+            6,
+            6
+          ],
+          "note": "names modules/NavBar.js"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/profile-loads-assets",
+      "kind": "loads",
+      "from": "jasperlink/screens/profile",
+      "to": "jasperlink/assets",
+      "weight": 4,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/AboutUs.js",
+          "lines": [
+            24,
+            24
+          ],
+          "note": "names assets/MC_Round_Icon.png"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/Profile.js",
+          "lines": [
+            206,
+            206
+          ],
+          "note": "names assets/camera_icon.png"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/profile-uses-style",
+      "kind": "depends_on",
+      "from": "jasperlink/screens/profile",
+      "to": "jasperlink/style",
+      "weight": 4,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/AboutUs.js",
+          "lines": [
+            4,
+            4
+          ],
+          "note": "names Style.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/FullProfile.js",
+          "lines": [
+            6,
+            6
+          ],
+          "note": "names Style.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/Profile.js",
+          "lines": [
+            6,
+            6
+          ],
+          "note": "names Style.js"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/app-uses-auth",
+      "kind": "depends_on",
+      "from": "jasperlink/app",
+      "to": "jasperlink/screens/auth",
+      "weight": 3,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "App.js",
+          "lines": [
+            5,
+            5
+          ],
+          "note": "names screens/SignUpScreen.js"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/app-uses-feed",
+      "kind": "depends_on",
+      "from": "jasperlink/app",
+      "to": "jasperlink/screens/feed",
+      "weight": 3,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "App.js",
+          "lines": [
+            7,
+            7
+          ],
+          "note": "names screens/HomeScreen.js"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/app-uses-search",
+      "kind": "depends_on",
+      "from": "jasperlink/app",
+      "to": "jasperlink/screens/search",
+      "weight": 3,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "App.js",
+          "lines": [
+            18,
+            18
+          ],
+          "note": "names screens/Search.js"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/modules-loads-assets",
+      "kind": "loads",
+      "from": "jasperlink/modules",
+      "to": "jasperlink/assets",
+      "weight": 3,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "modules/TopHeaderBar.js",
+          "lines": [
+            12,
+            12
+          ],
+          "note": "names assets/Jasper_logo.png"
+        },
+        {
+          "source": "jasperlink",
+          "path": "modules/TopBanner.js",
+          "lines": [
+            34,
+            34
+          ],
+          "note": "names assets/menuIcon.png"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/auth-uses-modules",
+      "kind": "depends_on",
+      "from": "jasperlink/screens/auth",
+      "to": "jasperlink/modules",
+      "weight": 3,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/LandingScreen.js",
+          "lines": [
+            4,
+            4
+          ],
+          "note": "names modules/TopHeaderBar.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/LoginScreen.js",
+          "lines": [
+            7,
+            7
+          ],
+          "note": "names modules/TopHeaderBar.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/SignUpScreen.js",
+          "lines": [
+            9,
+            9
+          ],
+          "note": "names modules/TopHeaderBar.js"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/auth-uses-style",
+      "kind": "depends_on",
+      "from": "jasperlink/screens/auth",
+      "to": "jasperlink/style",
+      "weight": 3,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/LandingScreen.js",
+          "lines": [
+            5,
+            5
+          ],
+          "note": "names Style.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/LoginScreen.js",
+          "lines": [
+            6,
+            6
+          ],
+          "note": "names Style.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/SignUpScreen.js",
+          "lines": [
+            8,
+            8
+          ],
+          "note": "names Style.js"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/feed-uses-firebase",
+      "kind": "depends_on",
+      "from": "jasperlink/screens/feed",
+      "to": "jasperlink/firebase",
+      "weight": 3,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/AddPosts.js",
+          "lines": [
+            4,
+            4
+          ],
+          "note": "names firebase.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/Archives.js",
+          "lines": [
+            4,
+            4
+          ],
+          "note": "names firebase.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/HomeScreen.js",
+          "lines": [
+            4,
+            4
+          ],
+          "note": "names firebase.js"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/feed-uses-style",
+      "kind": "depends_on",
+      "from": "jasperlink/screens/feed",
+      "to": "jasperlink/style",
+      "weight": 3,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/AddPosts.js",
+          "lines": [
+            11,
+            11
+          ],
+          "note": "names Style.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/Archives.js",
+          "lines": [
+            9,
+            9
+          ],
+          "note": "names Style.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/HomeScreen.js",
+          "lines": [
+            11,
+            11
+          ],
+          "note": "names Style.js"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/messaging-uses-firebase",
+      "kind": "depends_on",
+      "from": "jasperlink/screens/messaging",
+      "to": "jasperlink/firebase",
+      "weight": 3,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/DirectMessage.js",
+          "lines": [
+            4,
+            4
+          ],
+          "note": "names firebase.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/ChatRoom.js",
+          "lines": [
+            5,
+            5
+          ],
+          "note": "names firebase.js"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/app-uses-modules",
+      "kind": "depends_on",
+      "from": "jasperlink/app",
+      "to": "jasperlink/modules",
+      "weight": 2,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "App.js",
+          "lines": [
+            10,
+            10
+          ],
+          "note": "names modules/NavBar.js"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/app-uses-comments",
+      "kind": "depends_on",
+      "from": "jasperlink/app",
+      "to": "jasperlink/screens/comments",
+      "weight": 2,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "App.js",
+          "lines": [
+            11,
+            11
+          ],
+          "note": "names screens/Comments.js"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/app-uses-messaging",
+      "kind": "depends_on",
+      "from": "jasperlink/app",
+      "to": "jasperlink/screens/messaging",
+      "weight": 2,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "App.js",
+          "lines": [
+            13,
+            13
+          ],
+          "note": "names screens/DirectMessage.js"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/comments-uses-firebase",
+      "kind": "depends_on",
+      "from": "jasperlink/screens/comments",
+      "to": "jasperlink/firebase",
+      "weight": 2,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/Comments.js",
+          "lines": [
+            5,
+            5
+          ],
+          "note": "names firebase.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/UserComments.js",
+          "lines": [
+            4,
+            4
+          ],
+          "note": "names firebase.js"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/comments-uses-style",
+      "kind": "depends_on",
+      "from": "jasperlink/screens/comments",
+      "to": "jasperlink/style",
+      "weight": 2,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/Comments.js",
+          "lines": [
+            6,
+            6
+          ],
+          "note": "names Style.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/UserComments.js",
+          "lines": [
+            9,
+            9
+          ],
+          "note": "names Style.js"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/messaging-uses-modules",
+      "kind": "depends_on",
+      "from": "jasperlink/screens/messaging",
+      "to": "jasperlink/modules",
+      "weight": 2,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/DirectMessage.js",
+          "lines": [
+            7,
+            7
+          ],
+          "note": "names modules/TopHeaderBar.js"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/profile-uses-firebase",
+      "kind": "depends_on",
+      "from": "jasperlink/screens/profile",
+      "to": "jasperlink/firebase",
+      "weight": 2,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/FullProfile.js",
+          "lines": [
+            5,
+            5
+          ],
+          "note": "names firebase.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/Profile.js",
+          "lines": [
+            4,
+            4
+          ],
+          "note": "names firebase.js"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/search-uses-firebase",
+      "kind": "depends_on",
+      "from": "jasperlink/screens/search",
+      "to": "jasperlink/firebase",
+      "weight": 2,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/Friends.js",
+          "lines": [
+            5,
+            5
+          ],
+          "note": "names firebase.js"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/SearchProfiles.js",
+          "lines": [
+            5,
+            5
+          ],
+          "note": "names firebase.js"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/auth-uses-firebase",
+      "kind": "depends_on",
+      "from": "jasperlink/screens/auth",
+      "to": "jasperlink/firebase",
+      "weight": 1,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/SignUpScreen.js",
+          "lines": [
+            5,
+            5
+          ],
+          "note": "names firebase.js"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/comments-loads-assets",
+      "kind": "loads",
+      "from": "jasperlink/screens/comments",
+      "to": "jasperlink/assets",
+      "weight": 1,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/UserComments.js",
+          "lines": [
+            62,
+            62
+          ],
+          "note": "names assets/MC_Round_Icon.png"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/messaging-loads-assets",
+      "kind": "loads",
+      "from": "jasperlink/screens/messaging",
+      "to": "jasperlink/assets",
+      "weight": 1,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/DirectMessage.js",
+          "lines": [
+            62,
+            62
+          ],
+          "note": "names assets/MC_Round_Icon.png"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/messaging-uses-style",
+      "kind": "depends_on",
+      "from": "jasperlink/screens/messaging",
+      "to": "jasperlink/style",
+      "weight": 1,
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/DirectMessage.js",
+          "lines": [
+            9,
+            9
+          ],
+          "note": "names Style.js"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/ios-main-calls-app",
+      "kind": "calls",
+      "from": "jasperlink/ios/main",
+      "to": "jasperlink/app",
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "ios/Capstone/AppDelegate.mm",
+          "lines": [
+            10,
+            10
+          ],
+          "x-quote": "self.moduleName = @\"main\";"
+        },
+        {
+          "source": "jasperlink",
+          "path": "index.js",
+          "lines": [
+            8,
+            8
+          ],
+          "x-quote": "registerRootComponent(App);"
+        }
+      ],
+      "label": "React Native bridge"
+    },
+    {
+      "id": "jasperlink/auth-calls-firebase-auth",
+      "kind": "calls",
+      "from": "jasperlink/screens/auth",
+      "to": "jasperlink/external/firebase-auth",
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/SignUpScreen.js",
+          "lines": [
+            63,
+            63
+          ],
+          "x-quote": "await firebase.auth().createUserWithEmailAndPassword(Email, Password)"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/LoginScreen.js",
+          "lines": [
+            36,
+            36
+          ],
+          "x-quote": "signInWithEmailAndPassword(auth, Email, Password)"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/LoginScreen.js",
+          "lines": [
+            46,
+            46
+          ],
+          "x-quote": "sendPasswordResetEmail(auth, Email, actionCodeSettings)"
+        }
+      ],
+      "label": "Firebase Auth SDK"
+    },
+    {
+      "id": "jasperlink/auth-writes-users",
+      "kind": "writes",
+      "from": "jasperlink/screens/auth",
+      "to": "jasperlink/firestore/users",
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/SignUpScreen.js",
+          "lines": [
+            74,
+            74
+          ],
+          "x-quote": "setDoc(doc(db,`users`,`${auth.currentUser?.email}`),{"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/feed-reads-posts",
+      "kind": "reads",
+      "from": "jasperlink/screens/feed",
+      "to": "jasperlink/firestore/posts",
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/HomeScreen.js",
+          "lines": [
+            17,
+            17
+          ],
+          "x-quote": "const posts_query = query (collectionGroup (db, 'posts'), orderBy(\"timestamp\", \"desc\"));"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/Archives.js",
+          "lines": [
+            15,
+            15
+          ],
+          "x-quote": "const posts_query = query (collectionGroup (db, 'posts'), where"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/feed-writes-posts",
+      "kind": "writes",
+      "from": "jasperlink/screens/feed",
+      "to": "jasperlink/firestore/posts",
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/AddPosts.js",
+          "lines": [
+            102,
+            102
+          ],
+          "x-quote": "addDoc(collection(db,`posts/${post}/`,\"posts\"),{"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/feed-writes-storage",
+      "kind": "writes",
+      "from": "jasperlink/screens/feed",
+      "to": "jasperlink/storage",
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/AddPosts.js",
+          "lines": [
+            75,
+            76
+          ],
+          "x-quote": "const ref = firebase.storage().ref().child(`/images/${post}`)"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/modules-writes-reactions",
+      "kind": "writes",
+      "from": "jasperlink/modules",
+      "to": "jasperlink/firestore/reactions",
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "modules/PostCard.js",
+          "lines": [
+            56,
+            56
+          ],
+          "x-quote": "addDoc(collection(db,\"reactions\"), {"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/comments-writes-comments",
+      "kind": "writes",
+      "from": "jasperlink/screens/comments",
+      "to": "jasperlink/firestore/comments",
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/Comments.js",
+          "lines": [
+            20,
+            20
+          ],
+          "x-quote": "addDoc (collection (db,`comments/${auth.currentUser?.email}/`,\"comments\"), {"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/comments-reads-comments",
+      "kind": "reads",
+      "from": "jasperlink/screens/comments",
+      "to": "jasperlink/firestore/comments",
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/UserComments.js",
+          "lines": [
+            14,
+            14
+          ],
+          "x-quote": "const comments_query = query (collectionGroup (db, 'comments'));"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/profile-writes-users",
+      "kind": "writes",
+      "from": "jasperlink/screens/profile",
+      "to": "jasperlink/firestore/users",
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/Profile.js",
+          "lines": [
+            33,
+            33
+          ],
+          "x-quote": "updateDoc(doc(db,`users/${auth.currentUser?.email}`),{"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/profile-reads-users",
+      "kind": "reads",
+      "from": "jasperlink/screens/profile",
+      "to": "jasperlink/firestore/users",
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/FullProfile.js",
+          "lines": [
+            13,
+            13
+          ],
+          "x-quote": "const profile = query(collection(db,`users`), where (\"Email\",\"==\", auth.currentUser?.email));"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/profile-writes-storage",
+      "kind": "writes",
+      "from": "jasperlink/screens/profile",
+      "to": "jasperlink/storage",
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/Profile.js",
+          "lines": [
+            104,
+            104
+          ],
+          "x-quote": "const ref = firebase.storage().ref().child(`/images/${auth.currentUser?.email}`)"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/search-calls-algolia",
+      "kind": "calls",
+      "from": "jasperlink/screens/search",
+      "to": "jasperlink/external/algolia",
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/Search.js",
+          "lines": [
+            32,
+            34
+          ],
+          "x-quote": "<InstantSearch"
+        }
+      ],
+      "label": "InstantSearch"
+    },
+    {
+      "id": "jasperlink/search-reads-users",
+      "kind": "reads",
+      "from": "jasperlink/screens/search",
+      "to": "jasperlink/firestore/users",
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/SearchProfiles.js",
+          "lines": [
+            22,
+            22
+          ],
+          "x-quote": "const user = query(collection(db,`users`), where (\"Email\",\"==\", itemEmail));"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/search-writes-friends",
+      "kind": "writes",
+      "from": "jasperlink/screens/search",
+      "to": "jasperlink/firestore/friends",
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/SearchProfiles.js",
+          "lines": [
+            84,
+            84
+          ],
+          "x-quote": "setDoc(doc(db,`friends/${itemEmail}`),{"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/SearchProfiles.js",
+          "lines": [
+            98,
+            98
+          ],
+          "x-quote": "updateDoc(doc(db,`friends/${itemEmail}`),{"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/search-reads-friends",
+      "kind": "reads",
+      "from": "jasperlink/screens/search",
+      "to": "jasperlink/firestore/friends",
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/Friends.js",
+          "lines": [
+            13,
+            13
+          ],
+          "x-quote": "const friends = query (collectionGroup (db, 'friends'),where"
+        },
+        {
+          "source": "jasperlink",
+          "path": "screens/SearchProfiles.js",
+          "lines": [
+            24,
+            24
+          ],
+          "x-quote": "const friend_query= query(collectionGroup(db,`friends`));"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/messaging-reads-friends",
+      "kind": "reads",
+      "from": "jasperlink/screens/messaging",
+      "to": "jasperlink/firestore/friends",
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/DirectMessage.js",
+          "lines": [
+            13,
+            13
+          ],
+          "x-quote": "const read_posts= query (collectionGroup (db, `friends`)"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/messaging-reads-chats",
+      "kind": "reads",
+      "from": "jasperlink/screens/messaging",
+      "to": "jasperlink/firestore/chats",
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/ChatRoom.js",
+          "lines": [
+            14,
+            14
+          ],
+          "x-quote": "const unsubscribe = onSnapshot(chatting, (querySnapshot) => {"
+        }
+      ],
+      "label": "live snapshot"
+    },
+    {
+      "id": "jasperlink/messaging-writes-chats",
+      "kind": "writes",
+      "from": "jasperlink/screens/messaging",
+      "to": "jasperlink/firestore/chats",
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/ChatRoom.js",
+          "lines": [
+            33,
+            33
+          ],
+          "x-quote": "addDoc(collection(db, \"chats\"), {"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/users-notifies-index-sync",
+      "kind": "notifies",
+      "from": "jasperlink/firestore/users",
+      "to": "jasperlink/external/index-sync",
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "firebase-debug.log",
+          "lines": [
+            102,
+            102
+          ],
+          "note": "addToIndex runs on document.create of users/{userId}"
+        },
+        {
+          "source": "jasperlink",
+          "path": "firebase-debug.log",
+          "lines": [
+            518,
+            518
+          ],
+          "note": "updateIndex runs on document.update"
+        }
+      ],
+      "label": "Firestore trigger"
+    },
+    {
+      "id": "jasperlink/index-sync-calls-algolia",
+      "kind": "calls",
+      "from": "jasperlink/external/index-sync",
+      "to": "jasperlink/external/algolia",
+      "summary": "Inferred from the function names: they add, update and delete records in the users index."
+    },
+    {
+      "id": "jasperlink/firebase-calls-firebase-auth",
+      "kind": "calls",
+      "from": "jasperlink/firebase",
+      "to": "jasperlink/external/firebase-auth",
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "firebase.js",
+          "lines": [
+            37,
+            37
+          ],
+          "x-quote": "const auth = getAuth();"
+        }
+      ],
+      "label": "SDK init"
+    },
+    {
+      "id": "jasperlink/auth-opens-feed",
+      "kind": "calls",
+      "from": "jasperlink/screens/auth",
+      "to": "jasperlink/screens/feed",
+      "label": "navigate",
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "screens/LoginScreen.js",
+          "lines": [
+            24,
+            24
+          ],
+          "x-quote": "navigation.navigate(\"Home\")"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/modules-opens-comments",
+      "kind": "calls",
+      "from": "jasperlink/modules",
+      "to": "jasperlink/screens/comments",
+      "label": "navigate",
+      "evidence": [
+        {
+          "source": "jasperlink",
+          "path": "modules/PostCard.js",
+          "lines": [
+            103,
+            103
+          ],
+          "x-quote": "onPressIn={() => navigation.navigate(\"comments\")}"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "React Navigation moves by screen name, so the shared post bar opens the comment screen without importing it; the loop is in navigation, not in code.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "modules/PostCard.js",
+              "lines": [
+                103,
+                103
+              ],
+              "x-quote": "onPressIn={() => navigation.navigate(\"comments\")}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/student-uses-auth",
+      "kind": "calls",
+      "from": "jasperlink/student",
+      "to": "jasperlink/screens/auth",
+      "label": "taps"
+    },
+    {
+      "id": "jasperlink/student-uses-feed",
+      "kind": "calls",
+      "from": "jasperlink/student",
+      "to": "jasperlink/screens/feed",
+      "label": "taps"
+    },
+    {
+      "id": "jasperlink/student-uses-search",
+      "kind": "calls",
+      "from": "jasperlink/student",
+      "to": "jasperlink/screens/search",
+      "label": "taps"
+    },
+    {
+      "id": "jasperlink/student-uses-messaging",
+      "kind": "calls",
+      "from": "jasperlink/student",
+      "to": "jasperlink/screens/messaging",
+      "label": "taps"
+    },
+    {
+      "id": "jasperlink/student-uses-comments",
+      "kind": "calls",
+      "from": "jasperlink/student",
+      "to": "jasperlink/screens/comments",
+      "label": "taps"
+    },
+    {
+      "id": "jasperlink/student-uses-profile",
+      "kind": "calls",
+      "from": "jasperlink/student",
+      "to": "jasperlink/screens/profile",
+      "label": "taps"
+    },
+    {
+      "id": "jasperlink/student-opens-app",
+      "kind": "calls",
+      "from": "jasperlink/student",
+      "to": "jasperlink/ios/main",
+      "label": "launches"
+    }
+  ],
+  "groups": [
+    {
+      "id": "process/jasperlink-app",
+      "kind": "process",
+      "name": "Jasper Link app",
+      "summary": "Everything that runs on the student's phone, in one app process.",
+      "members": [
+        "jasperlink/ios/main",
+        "jasperlink/app",
+        "jasperlink/firebase",
+        "jasperlink/style",
+        "jasperlink/modules",
+        "jasperlink/screens",
+        "jasperlink/assets"
+      ]
+    },
+    {
+      "id": "host/jasperlink-firebase",
+      "kind": "host",
+      "name": "Firebase project",
+      "summary": "The Google-hosted Firebase project the app is configured for.",
+      "members": [
+        "jasperlink/firestore",
+        "jasperlink/storage",
+        "jasperlink/external/firebase-auth",
+        "jasperlink/external/index-sync"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "jasperlink/app-opens",
+      "name": "The app opens",
+      "trigger": "A student taps the Jasper Link icon on their iPhone.",
+      "summary": "The native shell starts React Native, which mounts the screen stack at the landing page.",
+      "steps": [
+        {
+          "at": "jasperlink/ios/main",
+          "caption": "iOS starts the app delegate, which names 'main' as the React Native module.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "ios/Capstone/AppDelegate.mm",
+              "lines": [
+                10,
+                10
+              ],
+              "x-quote": "self.moduleName = @\"main\";"
+            }
+          ],
+          "via": "jasperlink/student-opens-app"
+        },
+        {
+          "at": "jasperlink/app",
+          "caption": "The bundle registers App, and the stack navigator is built.",
+          "via": "jasperlink/ios-main-calls-app",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "index.js",
+              "lines": [
+                8,
+                8
+              ],
+              "x-quote": "registerRootComponent(App);"
+            }
+          ]
+        },
+        {
+          "at": "jasperlink/screens/auth",
+          "caption": "The landing screen shows first, with Sign Up and Login buttons.",
+          "via": "jasperlink/app-uses-auth",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "App.js",
+              "lines": [
+                33,
+                33
+              ],
+              "x-quote": "name=\"LandingScreen\" component={LandingScreen}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/student-signs-up",
+      "name": "A student signs up",
+      "trigger": "A student fills in the sign-up form and taps SIGN UP.",
+      "summary": "Only @manhattan.edu addresses get an account; the profile document is written once the email is verified, then copied into Algolia.",
+      "steps": [
+        {
+          "at": "jasperlink/screens/auth",
+          "caption": "The form checks the address ends in @manhattan.edu and the passwords match.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/SignUpScreen.js",
+              "lines": [
+                62,
+                62
+              ],
+              "x-quote": "if (pattern.test(Email) && Password == confirmPassword){"
+            }
+          ],
+          "via": "jasperlink/student-uses-auth"
+        },
+        {
+          "at": "jasperlink/external/firebase-auth",
+          "caption": "Firebase creates the account and sends a verification email.",
+          "via": "jasperlink/auth-calls-firebase-auth",
+          "carries": "email + password",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/SignUpScreen.js",
+              "lines": [
+                63,
+                66
+              ],
+              "x-quote": "await firebase.auth().createUserWithEmailAndPassword(Email, Password)"
+            }
+          ]
+        },
+        {
+          "at": "jasperlink/firestore/users",
+          "caption": "The profile document is written under the student's email.",
+          "via": "jasperlink/auth-writes-users",
+          "condition": "Only once the email is verified.",
+          "carries": "profile",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/SignUpScreen.js",
+              "lines": [
+                73,
+                74
+              ],
+              "x-quote": "if (user.emailVerified) {"
+            }
+          ]
+        },
+        {
+          "at": "jasperlink/external/index-sync",
+          "caption": "The new users document fires the addToIndex function.",
+          "via": "jasperlink/users-notifies-index-sync",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "firebase-debug.log",
+              "lines": [
+                102,
+                102
+              ]
+            }
+          ]
+        },
+        {
+          "at": "jasperlink/external/algolia",
+          "caption": "The student becomes searchable in the users index.",
+          "via": "jasperlink/index-sync-calls-algolia"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/student-logs-in",
+      "name": "A student logs in and reads the feed",
+      "trigger": "A student enters their email and password and taps SIGN IN.",
+      "steps": [
+        {
+          "at": "jasperlink/screens/auth",
+          "caption": "The login screen sends the email and password.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/LoginScreen.js",
+              "lines": [
+                36,
+                36
+              ],
+              "x-quote": "signInWithEmailAndPassword(auth, Email, Password)"
+            }
+          ],
+          "via": "jasperlink/student-uses-auth"
+        },
+        {
+          "at": "jasperlink/external/firebase-auth",
+          "caption": "Firebase signs the student in.",
+          "via": "jasperlink/auth-calls-firebase-auth",
+          "carries": "email + password"
+        },
+        {
+          "at": "jasperlink/screens/feed",
+          "caption": "A verified student is sent to Home; an unverified one is told so.",
+          "via": "jasperlink/auth-opens-feed",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/LoginScreen.js",
+              "lines": [
+                23,
+                24
+              ],
+              "x-quote": "if (user.emailVerified) {"
+            }
+          ]
+        },
+        {
+          "at": "jasperlink/firestore/posts",
+          "caption": "Home reads every post, newest first, across all posts collections.",
+          "via": "jasperlink/feed-reads-posts",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/HomeScreen.js",
+              "lines": [
+                17,
+                17
+              ],
+              "x-quote": "const posts_query = query (collectionGroup (db, 'posts'), orderBy(\"timestamp\", \"desc\"));"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/student-posts",
+      "name": "A student makes a post",
+      "trigger": "A student writes a post, picks or takes a photo, and taps Create New Post.",
+      "steps": [
+        {
+          "at": "jasperlink/screens/feed",
+          "caption": "The new-post screen takes the text and a photo from the camera or camera roll.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/AddPosts.js",
+              "lines": [
+                32,
+                32
+              ],
+              "x-quote": "const pickImage = async () => {"
+            }
+          ],
+          "via": "jasperlink/student-uses-feed"
+        },
+        {
+          "at": "jasperlink/storage",
+          "caption": "Upload sends the photo to Storage and keeps its download URL.",
+          "via": "jasperlink/feed-writes-storage",
+          "condition": "Only if the student taps Upload.",
+          "carries": "photo",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/AddPosts.js",
+              "lines": [
+                89,
+                89
+              ],
+              "x-quote": "snapshot.snapshot.ref.getDownloadURL().then((url) => {"
+            }
+          ]
+        },
+        {
+          "at": "jasperlink/firestore/posts",
+          "caption": "The post is added with a server timestamp, the author's email and the photo URL.",
+          "via": "jasperlink/feed-writes-posts",
+          "carries": "post",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/AddPosts.js",
+              "lines": [
+                102,
+                106
+              ],
+              "x-quote": "addDoc(collection(db,`posts/${post}/`,\"posts\"),{"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/student-likes",
+      "name": "A student likes a post",
+      "trigger": "A student taps the thumbs-up under a post in the feed.",
+      "steps": [
+        {
+          "at": "jasperlink/screens/feed",
+          "caption": "Each post in the feed draws a like, comment and share bar.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/HomeScreen.js",
+              "lines": [
+                89,
+                89
+              ],
+              "x-quote": "<PostCard navigation={navigation} />"
+            }
+          ],
+          "via": "jasperlink/student-uses-feed"
+        },
+        {
+          "at": "jasperlink/modules",
+          "caption": "The bar turns the thumb green.",
+          "via": "jasperlink/feed-uses-modules",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "modules/PostCard.js",
+              "lines": [
+                99,
+                99
+              ],
+              "x-quote": "color={like ? \"green\" :\"white\"} />"
+            }
+          ]
+        },
+        {
+          "at": "jasperlink/firestore/reactions",
+          "caption": "A reaction document with the student's email is added.",
+          "via": "jasperlink/modules-writes-reactions",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "modules/PostCard.js",
+              "lines": [
+                56,
+                56
+              ],
+              "x-quote": "addDoc(collection(db,\"reactions\"), {"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/student-comments",
+      "name": "A student comments",
+      "trigger": "A student taps the comment icon under a post.",
+      "steps": [
+        {
+          "at": "jasperlink/screens/comments",
+          "caption": "The comment screen asks for the post title and the comment.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/Comments.js",
+              "lines": [
+                50,
+                50
+              ],
+              "x-quote": "placeholder = \"Enter the post title\""
+            }
+          ],
+          "via": "jasperlink/student-uses-comments"
+        },
+        {
+          "at": "jasperlink/firestore/comments",
+          "caption": "The comment is filed under the student's email with a timestamp.",
+          "via": "jasperlink/comments-writes-comments",
+          "carries": "comment",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/Comments.js",
+              "lines": [
+                20,
+                20
+              ],
+              "x-quote": "addDoc (collection (db,`comments/${auth.currentUser?.email}/`,\"comments\"), {"
+            }
+          ]
+        },
+        {
+          "at": "jasperlink/screens/comments",
+          "caption": "The comment list opens and reads every comment back.",
+          "via": "jasperlink/comments-reads-comments",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/UserComments.js",
+              "lines": [
+                14,
+                14
+              ],
+              "x-quote": "const comments_query = query (collectionGroup (db, 'comments'));"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/student-adds-friend",
+      "name": "A student finds and friends someone",
+      "trigger": "A student types a name into Search.",
+      "steps": [
+        {
+          "at": "jasperlink/screens/search",
+          "caption": "Each keystroke refines the Algolia query.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/SearchBox.js",
+              "lines": [
+                29,
+                29
+              ],
+              "x-quote": "onChangeText={value => refine(value)}"
+            }
+          ],
+          "via": "jasperlink/student-uses-search"
+        },
+        {
+          "at": "jasperlink/external/algolia",
+          "caption": "Algolia returns matching students from the users index.",
+          "via": "jasperlink/search-calls-algolia",
+          "carries": "query",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/Search.js",
+              "lines": [
+                34,
+                34
+              ],
+              "x-quote": "indexName=\"users\""
+            }
+          ]
+        },
+        {
+          "at": "jasperlink/screens/search",
+          "caption": "Tapping a hit opens that student's profile.",
+          "via": "jasperlink/search-calls-algolia",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/InfiniteHits.js",
+              "lines": [
+                24,
+                24
+              ],
+              "x-quote": "navigation.navigate('SearchProfiles', {"
+            }
+          ]
+        },
+        {
+          "at": "jasperlink/firestore/users",
+          "caption": "The profile is read from Firestore by email.",
+          "via": "jasperlink/search-reads-users",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/SearchProfiles.js",
+              "lines": [
+                22,
+                22
+              ],
+              "x-quote": "const user = query(collection(db,`users`), where (\"Email\",\"==\", itemEmail));"
+            }
+          ]
+        },
+        {
+          "at": "jasperlink/firestore/friends",
+          "caption": "Add Friend writes a friends document naming both students.",
+          "via": "jasperlink/search-writes-friends",
+          "carries": "friendship",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/SearchProfiles.js",
+              "lines": [
+                84,
+                86
+              ],
+              "x-quote": "setDoc(doc(db,`friends/${itemEmail}`),{"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/student-chats",
+      "name": "Two students chat",
+      "trigger": "A student opens Direct Messages and picks a friend.",
+      "steps": [
+        {
+          "at": "jasperlink/screens/messaging",
+          "caption": "The inbox lists the student's friends.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/DirectMessage.js",
+              "lines": [
+                56,
+                56
+              ],
+              "x-quote": "navigation.navigate('ChatRoom', {name: item.Email})"
+            }
+          ],
+          "via": "jasperlink/student-uses-messaging"
+        },
+        {
+          "at": "jasperlink/firestore/friends",
+          "caption": "Friends are read where the student is the first email.",
+          "via": "jasperlink/messaging-reads-friends",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/DirectMessage.js",
+              "lines": [
+                13,
+                13
+              ],
+              "x-quote": "const read_posts= query (collectionGroup (db, `friends`)"
+            }
+          ]
+        },
+        {
+          "at": "jasperlink/firestore/chats",
+          "caption": "Sending appends the message to the chats collection.",
+          "via": "jasperlink/messaging-writes-chats",
+          "carries": "message",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/ChatRoom.js",
+              "lines": [
+                33,
+                33
+              ],
+              "x-quote": "addDoc(collection(db, \"chats\"), {"
+            }
+          ]
+        },
+        {
+          "at": "jasperlink/screens/messaging",
+          "caption": "Every open chat room gets the new message through a live snapshot.",
+          "via": "jasperlink/messaging-reads-chats",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/ChatRoom.js",
+              "lines": [
+                14,
+                14
+              ],
+              "x-quote": "const unsubscribe = onSnapshot(chatting, (querySnapshot) => {"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/student-edits-profile",
+      "name": "A student edits their profile",
+      "trigger": "A student opens Settings, then Change Profile Information, and saves.",
+      "steps": [
+        {
+          "at": "jasperlink/screens/profile",
+          "caption": "The edit screen takes name, school, major, GPA, notes and a photo.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/Profile.js",
+              "lines": [
+                31,
+                31
+              ],
+              "x-quote": "const ProfileFirestore = async ({users}) => {"
+            }
+          ],
+          "via": "jasperlink/student-uses-profile"
+        },
+        {
+          "at": "jasperlink/storage",
+          "caption": "The photo is uploaded under the student's email.",
+          "via": "jasperlink/profile-writes-storage",
+          "condition": "Only if the student taps Upload.",
+          "carries": "photo",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/Profile.js",
+              "lines": [
+                104,
+                104
+              ],
+              "x-quote": "const ref = firebase.storage().ref().child(`/images/${auth.currentUser?.email}`)"
+            }
+          ]
+        },
+        {
+          "at": "jasperlink/firestore/users",
+          "caption": "Save Information updates the student's users document.",
+          "via": "jasperlink/profile-writes-users",
+          "carries": "profile",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/Profile.js",
+              "lines": [
+                33,
+                33
+              ],
+              "x-quote": "updateDoc(doc(db,`users/${auth.currentUser?.email}`),{"
+            }
+          ]
+        },
+        {
+          "at": "jasperlink/external/index-sync",
+          "caption": "The update fires the updateIndex function.",
+          "via": "jasperlink/users-notifies-index-sync",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "firebase-debug.log",
+              "lines": [
+                518,
+                518
+              ]
+            }
+          ]
+        },
+        {
+          "at": "jasperlink/external/algolia",
+          "caption": "Search results show the new details.",
+          "via": "jasperlink/index-sync-calls-algolia"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/student-not-verified",
+      "name": "An unverified student is turned away",
+      "trigger": "A student signs in before clicking the verification link.",
+      "forks": {
+        "flow": "jasperlink/student-logs-in",
+        "after": 2,
+        "when": "The email is not verified yet."
+      },
+      "steps": [
+        {
+          "at": "jasperlink/screens/auth",
+          "caption": "The app says 'Not Verified!' and stays on the login screen.",
+          "evidence": [
+            {
+              "source": "jasperlink",
+              "path": "screens/LoginScreen.js",
+              "lines": [
+                28,
+                28
+              ],
+              "x-quote": "alert(\"Not Verified!\")"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "id": "jasperlink/first-day",
+      "name": "A student joins Jasper Link",
+      "actor": "a student",
+      "summary": "From installing the app to a first post seen by classmates.",
+      "beats": [
+        {
+          "kind": "flow",
+          "flow": "jasperlink/app-opens"
+        },
+        {
+          "kind": "flow",
+          "flow": "jasperlink/student-signs-up"
+        },
+        {
+          "kind": "moment",
+          "caption": "The student opens the verification email and clicks the link."
+        },
+        {
+          "kind": "flow",
+          "flow": "jasperlink/student-logs-in"
+        },
+        {
+          "kind": "flow",
+          "flow": "jasperlink/student-edits-profile",
+          "caption": "They fill in school, major and a photo."
+        },
+        {
+          "kind": "flow",
+          "flow": "jasperlink/student-posts"
+        }
+      ]
+    },
+    {
+      "id": "jasperlink/daily-use",
+      "name": "A student catches up with classmates",
+      "actor": "a student",
+      "summary": "Reading the feed, reacting, and reaching people.",
+      "beats": [
+        {
+          "kind": "flow",
+          "flow": "jasperlink/student-logs-in"
+        },
+        {
+          "kind": "repeat",
+          "label": "once per post worth answering",
+          "beats": [
+            {
+              "kind": "choice",
+              "branches": [
+                {
+                  "when": "they like it",
+                  "beats": [
+                    {
+                      "kind": "flow",
+                      "flow": "jasperlink/student-likes"
+                    }
+                  ]
+                },
+                {
+                  "when": "they have something to say",
+                  "beats": [
+                    {
+                      "kind": "flow",
+                      "flow": "jasperlink/student-comments"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "flow",
+          "flow": "jasperlink/student-adds-friend"
+        },
+        {
+          "kind": "flow",
+          "flow": "jasperlink/student-chats"
+        }
+      ]
+    }
+  ],
+  "teams": [
+    {
+      "id": "jasperlink-capstone",
+      "name": "Jasper Link capstone team (Manhattan College, 2023)"
+    }
+  ],
+  "owner_rules": [
+    {
+      "origin": "proposed",
+      "source": "jasperlink",
+      "entity": "jasperlink",
+      "teams": [
+        "jasperlink-capstone"
+      ],
+      "file": "jasperlink.proposed.toml"
+    }
+  ],
+  "metric_defs": {
+    "loc": {
+      "label": "Lines of code",
+      "unit": "lines"
+    },
+    "files": {
+      "label": "Files",
+      "unit": "files",
+      "description": "Asset files in the set."
+    },
+    "bytes": {
+      "label": "Size",
+      "unit": "bytes",
+      "description": "All its files together."
+    },
+    "unused": {
+      "label": "Unused",
+      "unit": "files",
+      "description": "Files no code or scene file names. Check before deleting: names can be built at run time."
+    }
+  },
+  "styles": [
+    {
+      "match": {
+        "kind": [
+          "repository",
+          "package",
+          "module"
+        ]
+      },
+      "visual": {
+        "params": {
+          "height": {
+            "bind": "metrics.loc",
+            "scale": "log",
+            "range": [
+              0.4,
+              8
+            ]
+          }
+        }
+      }
+    },
+    {
+      "match": {
+        "kind": [
+          "repository",
+          "package",
+          "module"
+        ]
+      },
+      "visual": {
+        "params": {
+          "color": {
+            "bind": "tech.0",
+            "scale": "categorical"
+          }
+        }
+      }
+    },
+    {
+      "match": {
+        "kind": [
+          "package",
+          "module",
+          "symbol"
+        ],
+        "tags": "hub"
+      },
+      "visual": {
+        "shape": "hub"
+      }
+    },
+    {
+      "match": {
+        "kind": [
+          "package",
+          "module",
+          "symbol"
+        ],
+        "tags": "entry-point"
+      },
+      "visual": {
+        "shape": "beacon",
+        "params": {
+          "emphasis": 0.6,
+          "label": "always"
+        }
+      }
+    },
+    {
+      "match": {
+        "kind": [
+          "package",
+          "module",
+          "symbol"
+        ],
+        "tags": "minor-entry"
+      },
+      "visual": {
+        "shape": "beacon",
+        "params": {
+          "emphasis": 0.2,
+          "opacity": 0.7
+        }
+      }
+    },
+    {
+      "match": {
+        "kind": "interface"
+      },
+      "visual": {
+        "params": {
+          "emphasis": 0.6,
+          "label": "always"
+        }
+      }
+    },
+    {
+      "match": {
+        "tags": "standalone"
+      },
+      "visual": {
+        "params": {
+          "opacity": 0.6
+        }
+      }
+    },
+    {
+      "match": {
+        "origin": "generated"
+      },
+      "visual": {
+        "params": {
+          "surface": "hologram"
+        }
+      }
+    },
+    {
+      "match": {
+        "origin": "vendored"
+      },
+      "visual": {
+        "params": {
+          "opacity": 0.5
+        }
+      }
+    },
+    {
+      "match": {
+        "tags": "tests"
+      },
+      "visual": {
+        "params": {
+          "opacity": 0.45
+        }
+      }
+    },
+    {
+      "match": {
+        "tags": [
+          "tooling",
+          "ci"
+        ]
+      },
+      "visual": {
+        "params": {
+          "surface": "striped"
+        }
+      }
+    },
+    {
+      "match": {
+        "kind": "external_service"
+      },
+      "visual": {
+        "params": {
+          "color": "muted"
+        }
+      }
+    },
+    {
+      "applies_to": "relationships",
+      "match": {
+        "kind": "calls"
+      },
+      "visual": {
+        "params": {
+          "flow": "forward"
+        }
+      }
+    },
+    {
+      "applies_to": "relationships",
+      "match": {
+        "kind": "notifies"
+      },
+      "visual": {
+        "params": {
+          "color": "accent-4",
+          "flow": "forward"
+        }
+      }
+    },
+    {
+      "applies_to": "relationships",
+      "match": {
+        "kind": [
+          "reads",
+          "writes"
+        ]
+      },
+      "visual": {
+        "params": {
+          "color": "accent-3",
+          "flow": "forward"
+        }
+      }
+    },
+    {
+      "applies_to": "relationships",
+      "match": {
+        "kind": [
+          "publishes",
+          "consumes",
+          "generates"
+        ]
+      },
+      "visual": {
+        "params": {
+          "color": "accent-2",
+          "lift": 2
+        }
+      }
+    },
+    {
+      "applies_to": "groups",
+      "match": {
+        "kind": "layer"
+      },
+      "visual": {
+        "params": {
+          "color": "muted"
+        }
+      }
+    }
+  ],
+  "layout": {
+    "strategy": "circuit",
+    "seed": 7
+  },
+  "homes": [
+    {
+      "id": "screen",
+      "for": "screen",
+      "aliases": [
+        "page",
+        "view"
+      ],
+      "where": "screens/",
+      "name": "{Thing}.js",
+      "summary": "Each screen is one file here with a row in App.js's stack.",
+      "example": "screens/HomeScreen.js",
+      "status": "proposed",
+      "source": "jasperlink",
+      "entity": "jasperlink/screens",
+      "health": {
+        "files": 20,
+        "follow": 20,
+        "outliers": [],
+        "why": {}
+      }
+    },
+    {
+      "id": "image",
+      "for": "image",
+      "aliases": [
+        "icon",
+        "logo",
+        "background"
+      ],
+      "where": "assets/",
+      "example": "assets/Jasper_logo.png",
+      "status": "proposed",
+      "source": "jasperlink",
+      "entity": "jasperlink/assets",
+      "health": {
+        "files": 20,
+        "follow": 20,
+        "outliers": [],
+        "why": {}
+      }
+    }
+  ]
+}
