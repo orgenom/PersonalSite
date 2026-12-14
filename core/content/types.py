@@ -23,6 +23,21 @@ def _str_tuple(value: Any, name: str, source: str) -> tuple[str, ...]:
     if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
         raise ContentError(f"{source}: '{name}' must be a list of strings")
     return tuple(item.strip() for item in value if item.strip())
+
+
+def _table_list(value: Any, name: str, source: str, keys: tuple[str, ...]) -> list[dict[str, str]]:
+    """Check a TOML array of tables whose ``keys`` are all required strings, e.g. ``[{label = "", url = ""}]``.
+
+    Raises:
+        ContentError: If ``value`` is not a list of tables, a table misses one of ``keys``, has another key,
+            or holds a value that is not a string.
+    """
+    if not isinstance(value, list) or not all(isinstance(item, dict) for item in value):
+        raise ContentError(f"{source}: '{name}' must be a list of tables, e.g. [{{{keys[0]} = \"...\"}}]")
+    for item in value:
+        if set(item) != set(keys) or not all(isinstance(item[key], str) and item[key].strip() for key in keys):
+            raise ContentError(f"{source}: each '{name}' entry needs exactly {', '.join(keys)}, as text")
+    return [{key: item[key].strip() for key in keys} for item in value]
 #endregion
 
 
@@ -178,12 +193,50 @@ class Post(Entry):
 
 
 #region Projects
+VIDEO_EXTENSIONS: tuple[str, ...] = (".mp4", ".webm")
+PROJECT_TIERS: tuple[str, ...] = ("feature", "lab")
+ATLAS_BANNER = "atlas"
+BUTTON_LINKS = 3  # Links shown as buttons; the rest become small links under the title.
+
+
+@dataclass(frozen=True, slots=True)
+class Link:
+    """A link on a project page.
+
+    Attributes:
+        label: Button text, e.g. ``"download for windows"``.
+        url: Absolute URL, or a site path such as ``/log/``.
+    """
+
+    label: str
+    url: str
+
+    @property
+    def external(self) -> bool:
+        """Whether the link leaves the site (it then opens in a new tab and gets a ↗)."""
+        return self.url.startswith(("http://", "https://"))
+
+
+@dataclass(frozen=True, slots=True)
+class Part:
+    """One named piece of a project, listed beside its write-up (``ls praxis/``).
+
+    Attributes:
+        name: Short name, e.g. ``"api"``.
+        about: What it is, in a few words.
+    """
+
+    name: str
+    about: str
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Project(Entry):
     """A project in ``content/projects/``.
 
-    The body uses ``## problem``, ``## role``, ``## build`` and ``## result`` headings, which the project page
-    lays out as labelled rows; other headings are allowed and render the same way.
+    The body uses ``## problem``, ``## contribution``, ``## build``, ``## features`` and ``## result`` headings,
+    which the project page lays out as labelled rows; other headings are allowed and render the same way.
+    Screenshots are not listed here: drop them in ``static/projects/<slug>/shots/`` (see ``core.gallery``).
 
     Attributes:
         year: Year shown in lists.
@@ -196,6 +249,17 @@ class Project(Entry):
         thumbnail: Static path of an image for the project, e.g. ``core/svg/django.svg``.
         status: Where the project stands, shown as a label when set, e.g. ``"building"``. Free text;
             the intended words are live, building, prototype, paused and archived.
+        tagline: One short line under the title, e.g. ``"Every match is a keeper."``.
+        pinned: Shown first on the projects page, large, with its banner.
+        tier: ``"feature"`` (the main list) or ``"lab"`` (small things, listed below it).
+        updated: When the project last changed, shown beside the status.
+        links: Buttons under the title, first one filled. Past ``BUTTON_LINKS`` they become small links.
+            Without ``links``, ``live_url`` and ``repo_url`` make the buttons.
+        banner: Static path of a video (``.mp4``/``.webm``, plays muted on a loop) or image shown full width
+            at the top of the page, or ``"atlas"`` to put the project's Code Atlas there instead.
+        banner_poster: Static path of a still shown while a video banner loads.
+        parts: The project's pieces, listed beside the write-up.
+        private: The source is private; the page says so instead of linking it.
     """
 
     type_name: ClassVar[str] = "projects"
@@ -209,6 +273,15 @@ class Project(Entry):
     atlas: str = ""
     thumbnail: str = ""
     status: str = ""
+    tagline: str = ""
+    pinned: bool = False
+    tier: str = "feature"
+    updated: dt.date | None = None
+    links: tuple[Link, ...] = ()
+    banner: str = ""
+    banner_poster: str = ""
+    parts: tuple[Part, ...] = ()
+    private: bool = False
 
     @classmethod
     def clean_meta(cls, meta: dict[str, Any], source: str) -> dict[str, Any]:
@@ -219,11 +292,26 @@ class Project(Entry):
         for key in ("year", "order"):
             if key in meta and (not isinstance(meta[key], int) or isinstance(meta[key], bool)):
                 raise ContentError(f"{source}: '{key}' must be a whole number")
-        for key in ("repo_url", "live_url", "atlas", "thumbnail", "status"):
+        for key in ("repo_url", "live_url", "atlas", "thumbnail", "status", "tagline", "tier", "banner", "banner_poster"):
             if key in meta and not isinstance(meta[key], str):
                 raise ContentError(f"{source}: '{key}' must be a string")
-        if "featured" in meta and not isinstance(meta["featured"], bool):
-            raise ContentError(f"{source}: 'featured' must be true or false")
+        for key in ("featured", "pinned", "private"):
+            if key in meta and not isinstance(meta[key], bool):
+                raise ContentError(f"{source}: '{key}' must be true or false")
+        if "tier" in meta and meta["tier"] not in PROJECT_TIERS:
+            raise ContentError(f"{source}: 'tier' must be one of {', '.join(PROJECT_TIERS)}")
+        if "updated" in meta:
+            value = meta["updated"]
+            if isinstance(value, dt.datetime):
+                meta["updated"] = value.date()
+            elif not isinstance(value, dt.date):
+                raise ContentError(f"{source}: 'updated' must be a TOML date such as 2026-12-14")
+        if "links" in meta:
+            meta["links"] = tuple(Link(**item) for item in _table_list(meta["links"], "links", source, ("label", "url")))
+        if "parts" in meta:
+            meta["parts"] = tuple(Part(**item) for item in _table_list(meta["parts"], "parts", source, ("name", "about")))
+        if meta.get("banner") == ATLAS_BANNER and not meta.get("atlas"):
+            raise ContentError(f"{source}: 'banner = \"atlas\"' needs 'atlas' set too")
         return meta
 
     @classmethod
@@ -235,4 +323,43 @@ class Project(Entry):
     def stack_csv(self) -> str:
         """The stack as one comma-separated string, the format the tech icon template tags take."""
         return ",".join(self.stack)
+
+    #region Page helpers
+    @property
+    def all_links(self) -> tuple[Link, ...]:
+        """``links``, or buttons made from ``live_url`` and ``repo_url`` when it is empty."""
+        if self.links:
+            return self.links
+        made = []
+        if self.live_url:
+            made.append(Link("live", self.live_url))
+        if self.repo_url:
+            made.append(Link("source", self.repo_url))
+        return tuple(made)
+
+    @property
+    def button_links(self) -> tuple[Link, ...]:
+        """The links drawn as buttons: the first is the filled one."""
+        return self.all_links[:BUTTON_LINKS]
+
+    @property
+    def more_links(self) -> tuple[Link, ...]:
+        """The links past the buttons, drawn as small links under the title."""
+        return self.all_links[BUTTON_LINKS:]
+
+    @property
+    def banner_is_atlas(self) -> bool:
+        """Whether the Code Atlas is the banner (it then is not repeated lower on the page)."""
+        return self.banner == ATLAS_BANNER
+
+    @property
+    def banner_is_video(self) -> bool:
+        """Whether ``banner`` names a video file."""
+        return self.banner.lower().endswith(VIDEO_EXTENSIONS)
+
+    @property
+    def is_lab(self) -> bool:
+        """Whether the project is listed with the small lab projects."""
+        return self.tier == "lab"
+    #endregion
 #endregion

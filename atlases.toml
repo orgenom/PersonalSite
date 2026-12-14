@@ -34,6 +34,12 @@ repo = "Opinonion"
 atlas = ".codeatlas/opinonion.atlas.json"
 source = "opinonion"
 
+[atlas.monitoring]
+title = "Observability"
+repo = "Observability"
+atlas = ".codeatlas/observability.atlas.json"
+source = "obs"
+
 # Four repositories in one map: the desktop app holds the atlas, the backend, bot and website are
 # mapped beside it as their own sources.
 [atlas.praxis]

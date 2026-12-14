@@ -4,9 +4,13 @@ The banner is drawn as shapes rather than text so it looks the same everywhere: 
 fonts don't include the block and box-drawing characters figlet uses, and fallback fonts don't
 line up. Each word goes on its own line; shorter words are letter-spaced evenly to the widest word.
 
+With --one-line the words share one line, three columns apart: that is how project titles are drawn
+(blocks in the text colour, shadow lines in the accent).
+
 Usage (pyfiglet is only needed here, not by the site):
     pip install pyfiglet
     python scripts/make_banner.py Christian Monegro > core/templates/core/components/name_banner.svg
+    python scripts/make_banner.py --one-line Code Atlas > core/templates/core/components/titles/code-atlas.svg
 """
 
 from __future__ import annotations
@@ -18,6 +22,7 @@ from dataclasses import dataclass
 # region Geometry
 CELL_W = 6  # One character cell, in SVG units (monospace cells are 0.6 as wide as tall).
 CELL_H = 10
+WORD_GAP_COLUMNS = 3  # Blank columns between words in --one-line mode.
 LINE_W = 0.9  # Stroke width of the box-drawing "shadow" lines.
 NEAR, FAR = 3.0, 7.0  # Offsets of a double line's two strokes inside a cell (y for ═, scaled for ║).
 NEAR_X, FAR_X = 1.8, 4.2
@@ -90,7 +95,18 @@ def place_letters(letters: list[list[str]], width_units: float) -> list[Glyph]:
     return glyphs
 
 
-def svg(lines: list[Line], width_units: float, gap_rows: int = 1) -> str:
+def one_line(words: list[list[list[str]]]) -> list[list[str]]:
+    """Join rendered words into one run of letters, with a blank glyph of ``WORD_GAP_COLUMNS`` between words."""
+    height = max(len(rows) for letters in words for rows in letters)
+    joined: list[list[str]] = []
+    for index, letters in enumerate(words):
+        if index:
+            joined.append([" " * WORD_GAP_COLUMNS] * height)
+        joined += [rows + [" " * len(rows[0])] * (height - len(rows)) for rows in letters]
+    return joined
+
+
+def svg(lines: list[Line], width_units: float, gap_rows: int = 1, css_class: str = "banner") -> str:
     """The banner as one SVG: merged rectangles for blocks, thin paths for the shadow lines."""
     parts: list[str] = []
     y_row = 0
@@ -119,7 +135,7 @@ def svg(lines: list[Line], width_units: float, gap_rows: int = 1) -> str:
         y_row += height + gap_rows
     total_height = (y_row - gap_rows) * CELL_H
     return (
-        f'<svg class="banner" viewBox="0 0 {width_units:g} {total_height}" aria-hidden="true" focusable="false" '
+        f'<svg class="{css_class}" viewBox="0 0 {width_units:g} {total_height}" aria-hidden="true" focusable="false" '
         f'xmlns="http://www.w3.org/2000/svg">{"".join(parts)}</svg>\n'
     )
 # endregion
@@ -130,8 +146,15 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("words", nargs="+", help="one line per word")
     parser.add_argument("--font", default="ansi_shadow", help="figlet font (default: ansi_shadow)")
+    parser.add_argument("--one-line", action="store_true", help="all words on one line (project titles)")
     args = parser.parse_args(argv)
     words = [render_word(word, args.font) for word in args.words]
+    if args.one_line:
+        letters = one_line(words)
+        width_units = sum(len(rows[0]) for rows in letters) * CELL_W
+        line = Line(place_letters(letters, width_units), "banner__line banner__line--title")
+        sys.stdout.write(svg([line], width_units, css_class="banner banner--title"))
+        return 0
     width_units = max(sum(len(rows[0]) for rows in letters) for letters in words) * CELL_W
     lines = [
         Line(place_letters(letters, width_units), f"banner__line banner__line--{i + 1}")

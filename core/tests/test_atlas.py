@@ -86,11 +86,20 @@ class AtlasTests(TestCase):
         self.assertContains(response, 'data-hotkey="a"')
         self.assertContains(response, "core/js/atlas.js")
         self.assertNotContains(response, "<iframe")
-        self.assertContains(response, "split--project")
+        self.assertNotContains(response, "atlas--banner")
         self.assertContains(response, "<code>ade459d</code>")
         self.assertContains(response, "Dec 12, 2026")
         self.assertContains(response, '<span class="status status--building">building</span>')
         self.assertContains(response, "the code has likely moved on")
+
+    def test_atlas_as_banner_is_drawn_once_at_the_top(self) -> None:
+        with TemporaryContent() as content:
+            content.write("projects", "demo.md", 'title = "Demo"\natlas = "demo"\nbanner = "atlas"')
+            response = self.client.get(reverse("core:project-detail", args=["demo"]))
+        self.assertContains(response, "atlas--banner", count=1)
+        self.assertContains(response, "data-atlas-embed", count=1)
+        html = response.content.decode()
+        self.assertLess(html.index("atlas--banner"), html.index('id="project-title"'))
 
     def test_live_project_does_not_say_the_code_moved_on(self) -> None:
         with TemporaryContent() as content:

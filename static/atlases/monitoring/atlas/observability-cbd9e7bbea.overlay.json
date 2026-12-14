@@ -1,0 +1,479 @@
+{
+  "overlay_version": "0.1.0",
+  "kind": "history",
+  "atlas": "Observability",
+  "generated_at": "2026-12-14T04:50:05+00:00",
+  "metric_defs": {
+    "churn": {
+      "label": "Commits",
+      "unit": "commits",
+      "description": "How often this changed, over the history read.",
+      "better": "low",
+      "kind": "count",
+      "source": "git"
+    },
+    "churn_90d": {
+      "label": "Commits, last 90 days",
+      "unit": "commits",
+      "description": "How busy this is now: changes in the 90 days before the date shown.",
+      "better": "low",
+      "kind": "count",
+      "source": "git"
+    },
+    "churn_1y": {
+      "label": "Commits, last year",
+      "unit": "commits",
+      "description": "Changes in the year before the date shown.",
+      "better": "low",
+      "kind": "count",
+      "source": "git"
+    },
+    "authors": {
+      "label": "Authors",
+      "unit": "people",
+      "description": "How many people changed this.",
+      "kind": "count",
+      "source": "git"
+    },
+    "owner_share": {
+      "label": "Main author's share",
+      "description": "Share of the commits made by the person who made most of them. 1 means one person; low means many hands.",
+      "kind": "ratio",
+      "source": "git"
+    },
+    "age_days": {
+      "label": "Last changed",
+      "unit": "days ago",
+      "description": "Days since the last change.",
+      "kind": "duration",
+      "source": "git"
+    },
+    "first_days": {
+      "label": "Age",
+      "unit": "days",
+      "description": "Days since the first change git has for it, within the history read.",
+      "kind": "duration",
+      "source": "git"
+    },
+    "growth": {
+      "label": "Lines added, net",
+      "unit": "lines",
+      "description": "Lines added minus lines removed, over the history read.",
+      "kind": "count",
+      "source": "git"
+    },
+    "hotspot": {
+      "label": "Hotspot",
+      "description": "Change frequency weighted by size. High means busy and big.",
+      "better": "low",
+      "kind": "count",
+      "source": "git"
+    }
+  },
+  "entities": {
+    "obs": {
+      "metrics": {
+        "churn": 1,
+        "churn_90d": 1,
+        "churn_1y": 1,
+        "authors": 1,
+        "age_days": 0,
+        "owner_share": 1.0,
+        "first_days": 0,
+        "growth": 8353,
+        "hotspot": 2.26
+      },
+      "series": {
+        "churn": [
+          1
+        ],
+        "churn_90d": [
+          1
+        ],
+        "churn_1y": [
+          1
+        ],
+        "authors": [
+          1
+        ],
+        "age_days": [
+          0
+        ],
+        "hotspot": [
+          2.26
+        ],
+        "loc": [
+          172
+        ]
+      }
+    },
+    "obs/alloy": {
+      "metrics": {
+        "churn": 1,
+        "churn_90d": 1,
+        "churn_1y": 1,
+        "authors": 1,
+        "age_days": 0,
+        "owner_share": 1.0,
+        "first_days": 0,
+        "growth": 87,
+        "hotspot": 1.95
+      },
+      "series": {
+        "churn": [
+          1
+        ],
+        "churn_90d": [
+          1
+        ],
+        "churn_1y": [
+          1
+        ],
+        "authors": [
+          1
+        ],
+        "age_days": [
+          0
+        ],
+        "hotspot": [
+          1.95
+        ],
+        "loc": [
+          79
+        ]
+      }
+    },
+    "obs/blackbox": {
+      "metrics": {
+        "churn": 1,
+        "churn_90d": 1,
+        "churn_1y": 1,
+        "authors": 1,
+        "age_days": 0,
+        "owner_share": 1.0,
+        "first_days": 0,
+        "growth": 15,
+        "hotspot": 1.4
+      },
+      "series": {
+        "churn": [
+          1
+        ],
+        "churn_90d": [
+          1
+        ],
+        "churn_1y": [
+          1
+        ],
+        "authors": [
+          1
+        ],
+        "age_days": [
+          0
+        ],
+        "hotspot": [
+          1.4
+        ],
+        "loc": [
+          15
+        ]
+      }
+    },
+    "obs/build-dashboard": {
+      "metrics": {
+        "churn": 1,
+        "churn_90d": 1,
+        "churn_1y": 1,
+        "authors": 1,
+        "age_days": 0,
+        "owner_share": 1.0,
+        "first_days": 0,
+        "growth": 750,
+        "hotspot": 2.84
+      },
+      "series": {
+        "churn": [
+          1
+        ],
+        "churn_90d": [
+          1
+        ],
+        "churn_1y": [
+          1
+        ],
+        "authors": [
+          1
+        ],
+        "age_days": [
+          0
+        ],
+        "hotspot": [
+          2.84
+        ],
+        "loc": [
+          677
+        ]
+      }
+    },
+    "obs/dashboard": {
+      "metrics": {
+        "churn": 1,
+        "churn_90d": 1,
+        "churn_1y": 1,
+        "authors": 1,
+        "age_days": 0,
+        "owner_share": 1.0,
+        "first_days": 0,
+        "growth": 7107,
+        "hotspot": 3.85
+      },
+      "series": {
+        "churn": [
+          1
+        ],
+        "churn_90d": [
+          1
+        ],
+        "churn_1y": [
+          1
+        ],
+        "authors": [
+          1
+        ],
+        "age_days": [
+          0
+        ],
+        "hotspot": [
+          3.85
+        ],
+        "loc": [
+          7107
+        ]
+      }
+    },
+    "obs/exporters": {
+      "metrics": {
+        "churn": 1,
+        "churn_90d": 1,
+        "churn_1y": 1,
+        "authors": 1,
+        "age_days": 0,
+        "owner_share": 1.0,
+        "first_days": 0,
+        "growth": 38,
+        "hotspot": 1.0
+      },
+      "series": {
+        "churn": [
+          1
+        ],
+        "churn_90d": [
+          1
+        ],
+        "churn_1y": [
+          1
+        ],
+        "authors": [
+          1
+        ],
+        "age_days": [
+          0
+        ],
+        "hotspot": [
+          1.0
+        ]
+      }
+    },
+    "obs/grafana": {
+      "metrics": {
+        "churn": 1,
+        "churn_90d": 1,
+        "churn_1y": 1,
+        "authors": 1,
+        "age_days": 0,
+        "owner_share": 1.0,
+        "first_days": 0,
+        "growth": 7130,
+        "hotspot": 1.52
+      },
+      "series": {
+        "churn": [
+          1
+        ],
+        "churn_90d": [
+          1
+        ],
+        "churn_1y": [
+          1
+        ],
+        "authors": [
+          1
+        ],
+        "age_days": [
+          0
+        ],
+        "hotspot": [
+          1.52
+        ],
+        "loc": [
+          23
+        ]
+      }
+    },
+    "obs/host-facts": {
+      "metrics": {
+        "churn": 1,
+        "churn_90d": 1,
+        "churn_1y": 1,
+        "authors": 1,
+        "age_days": 0,
+        "owner_share": 1.0,
+        "first_days": 0,
+        "growth": 18,
+        "hotspot": 1.45
+      },
+      "series": {
+        "churn": [
+          1
+        ],
+        "churn_90d": [
+          1
+        ],
+        "churn_1y": [
+          1
+        ],
+        "authors": [
+          1
+        ],
+        "age_days": [
+          0
+        ],
+        "hotspot": [
+          1.45
+        ],
+        "loc": [
+          18
+        ]
+      }
+    },
+    "obs/loki": {
+      "metrics": {
+        "churn": 1,
+        "churn_90d": 1,
+        "churn_1y": 1,
+        "authors": 1,
+        "age_days": 0,
+        "owner_share": 1.0,
+        "first_days": 0,
+        "growth": 47,
+        "hotspot": 1.7
+      },
+      "series": {
+        "churn": [
+          1
+        ],
+        "churn_90d": [
+          1
+        ],
+        "churn_1y": [
+          1
+        ],
+        "authors": [
+          1
+        ],
+        "age_days": [
+          0
+        ],
+        "hotspot": [
+          1.7
+        ],
+        "loc": [
+          40
+        ]
+      }
+    },
+    "obs/process-exporter": {
+      "metrics": {
+        "churn": 1,
+        "churn_90d": 1,
+        "churn_1y": 1,
+        "authors": 1,
+        "age_days": 0,
+        "owner_share": 1.0,
+        "first_days": 0,
+        "growth": 5,
+        "hotspot": 1.18
+      },
+      "series": {
+        "churn": [
+          1
+        ],
+        "churn_90d": [
+          1
+        ],
+        "churn_1y": [
+          1
+        ],
+        "authors": [
+          1
+        ],
+        "age_days": [
+          0
+        ],
+        "hotspot": [
+          1.18
+        ],
+        "loc": [
+          5
+        ]
+      }
+    },
+    "obs/prometheus": {
+      "metrics": {
+        "churn": 1,
+        "churn_90d": 1,
+        "churn_1y": 1,
+        "authors": 1,
+        "age_days": 0,
+        "owner_share": 1.0,
+        "first_days": 0,
+        "growth": 116,
+        "hotspot": 2.06
+      },
+      "series": {
+        "churn": [
+          1
+        ],
+        "churn_90d": [
+          1
+        ],
+        "churn_1y": [
+          1
+        ],
+        "authors": [
+          1
+        ],
+        "age_days": [
+          0
+        ],
+        "hotspot": [
+          2.06
+        ],
+        "loc": [
+          104
+        ]
+      }
+    }
+  },
+  "commits": {
+    "obs": 2
+  },
+  "timeline": {
+    "dates": [
+      "2026-12-14T04:50:05+00:00"
+    ],
+    "commits": [
+      2
+    ]
+  }
+}

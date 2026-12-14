@@ -26,14 +26,62 @@ class ProjectPageTests(TestCase):
             response = self.client.get(reverse("core:project-detail", args=["demo"]))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "<h1", count=1)
-        self.assertContains(response, "projects</a>/demo/README.md")
-        self.assertContains(response, "Python · Django · 2025")
+        self.assertContains(response, "projects</a>/demo")
+        self.assertContains(response, "<span>Python · Django</span>")
+        self.assertContains(response, "<span>2025</span>")
         self.assertContains(response, '<dt class="readme__label">problem</dt>', html=True)
         self.assertContains(response, "<strong>works</strong>")
         self.assertContains(response, "Intro paragraph.")
         self.assertContains(response, 'href="https://github.com/x/demo"')
         self.assertContains(response, 'data-hotkey="Escape"')
         self.assertContains(response, "~/projects/demo")
+
+    def test_links_become_buttons_then_chips(self) -> None:
+        links = ", ".join(f'{{ label = "l{i}", url = "https://x/{i}" }}' for i in range(5))
+        with TemporaryContent() as content:
+            content.write("projects", "demo.md", f'title = "Demo"\nlinks = [{links}]\nlive_url = "https://ignored"')
+            response = self.client.get(reverse("core:project-detail", args=["demo"]))
+        self.assertContains(response, 'class="button cut"', count=1 + 1)  # the resume button, then the first link
+        self.assertContains(response, "button--outline", count=2)
+        self.assertContains(response, 'class="chip"', count=2)
+        self.assertNotContains(response, "https://ignored")
+
+    def test_parts_tagline_private_and_video_banner(self) -> None:
+        with TemporaryContent() as content:
+            content.write(
+                "projects", "demo.md",
+                'title = "Demo"\ntagline = "Short line."\nprivate = true\nupdated = 2026-12-11\n'
+                'banner = "projects/demo/banner.mp4"\nparts = [{ name = "api", about = "FastAPI" }]',
+            )
+            response = self.client.get(reverse("core:project-detail", args=["demo"]))
+        self.assertContains(response, "Short line.")
+        self.assertContains(response, "ls demo/")
+        self.assertContains(response, "<dt>api</dt>", html=True)
+        self.assertContains(response, "source private")
+        self.assertContains(response, 'datetime="2026-12-11"')
+        self.assertContains(response, "<video")
+
+    def test_list_pins_one_and_puts_lab_last(self) -> None:
+        with TemporaryContent() as content:
+            content.write("projects", "big.md", 'title = "Big"\npinned = true\ntagline = "The big one."')
+            content.write("projects", "row.md", 'title = "Row"')
+            content.write("projects", "tiny.md", 'title = "Tiny"\ntier = "lab"')
+            response = self.client.get(reverse("core:project-list"))
+        html = response.content.decode()
+        self.assertContains(response, 'class="spotlight spotlight--', count=1)
+        self.assertContains(response, "The big one.")
+        self.assertContains(response, "ls projects/lab/")
+        self.assertLess(html.index("spotlight__name"), html.index("/projects/row/"))
+        self.assertLess(html.index("/projects/row/"), html.index("/projects/tiny/"))
+
+    def test_bad_showcase_fields_are_reported(self) -> None:
+        from core.content import ContentError
+        cases = ('tier = "big"', 'links = ["x"]', 'links = [{ label = "x" }]', 'banner = "atlas"', 'updated = "soon"')
+        for front in cases:
+            with self.subTest(front=front), TemporaryContent() as content:
+                content.write("projects", "demo.md", f'title = "Demo"\n{front}')
+                with self.assertRaises(ContentError):
+                    self.client.get(reverse("core:project-list"))
 
     def test_list_includes_unfeatured_but_not_drafts(self) -> None:
         with TemporaryContent() as content:

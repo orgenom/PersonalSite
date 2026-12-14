@@ -1,25 +1,42 @@
 +++
 title = "Praxis"
-summary = "[ONE-LINE SUMMARY]"
-order = 30
+summary = "Records your games and runs in-house matches on Discord."
+tagline = "Every match is a keeper."
+year = 2026
+updated = 2026-12-11
+stack = ["C#", "Python", "FastAPI", "Astro"]
+status = "building"
+pinned = true
+order = 10
 atlas = "praxis"
-draft = true
+private = true
+links = [
+    { label = "thepraxisapp.com", url = "https://thepraxisapp.com" },
+]
+parts = [
+    { name = "app", about = "Windows app, C# on .NET 10, Velopack updates" },
+    { name = "bot", about = "Discord bot, Python, discord.py" },
+    { name = "api", about = "FastAPI, PostgreSQL, SQLAlchemy, Alembic" },
+    { name = "web", about = "Astro, served by nginx" },
+]
 +++
-
-<!-- Draft: fill in the front matter (year, stack, repo_url) and the sections, then remove `draft = true`. -->
 
 ## problem
 
-[WHAT WAS HARD OR MISSING, IN ONE OR TWO SENTENCES]
+Popular match recorders like Medal and Outplayed serve ads too aggressively and didn't give a good enough experience, so I made my own to share with my friends.
 
-## role
+## contribution
 
-[WHAT YOU OWNED]
+Everything: desktop app, API, bot, website and release pipeline.
 
 ## build
 
-[KEY TECHNICAL DECISIONS AND WHY]
+Four parts behind one contract. The API owns all durable state; the app and bot are clients generated from the same pinned contract. A release only ships when the live API answers with that contract's SHA-256, so app and server never drift.
 
-## result
+## features
 
-[OUTCOME, WITH A NUMBER IF YOU HAVE ONE]
+- Records any game, screen or window, up to 1440p at 240 fps, as plain .mp4
+- Recording library that captures any game's stats
+- Social network for sharing clips, stats and messages
+- In-house matches and ratings in Discord
+- Self-updating Windows installer
