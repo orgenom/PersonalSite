@@ -2,7 +2,7 @@
   "overlay_version": "0.1.0",
   "kind": "history",
   "atlas": "PersonalSite",
-  "generated_at": "2026-12-13T17:30:21+00:00",
+  "generated_at": "2026-12-14T05:21:56+00:00",
   "metric_defs": {
     "churn": {
       "label": "Commits",
@@ -73,15 +73,15 @@
   "entities": {
     "personalsite": {
       "metrics": {
-        "churn": 28,
-        "churn_90d": 27,
-        "churn_1y": 28,
-        "authors": 3,
+        "churn": 33,
+        "churn_90d": 32,
+        "churn_1y": 33,
+        "authors": 4,
         "age_days": 0,
-        "owner_share": 0.5,
-        "first_days": 110,
-        "growth": 9403,
-        "hotspot": 48.51
+        "owner_share": 0.52,
+        "first_days": 111,
+        "growth": 10575,
+        "hotspot": 57.17
       },
       "series": {
         "churn": [
@@ -100,7 +100,7 @@
           10,
           10,
           10,
-          28
+          33
         ],
         "churn_90d": [
           1,
@@ -118,7 +118,7 @@
           9,
           9,
           9,
-          27
+          32
         ],
         "churn_1y": [
           1,
@@ -136,7 +136,7 @@
           10,
           10,
           10,
-          28
+          33
         ],
         "authors": [
           1,
@@ -154,7 +154,7 @@
           2,
           2,
           2,
-          3
+          4
         ],
         "age_days": [
           7,
@@ -190,7 +190,7 @@
           10.0,
           10.0,
           10.0,
-          48.51
+          57.17
         ],
         "loc": [
           0,
@@ -220,7 +220,7 @@
         "authors": 2,
         "age_days": 0,
         "owner_share": 0.83,
-        "first_days": 0,
+        "first_days": 1,
         "growth": 3584,
         "hotspot": 10.96
       },
@@ -362,7 +362,7 @@
         "authors": 2,
         "age_days": 0,
         "owner_share": 0.83,
-        "first_days": 0,
+        "first_days": 1,
         "growth": 646,
         "hotspot": 16.57
       },
@@ -504,7 +504,7 @@
         "authors": 1,
         "age_days": 0,
         "owner_share": 1.0,
-        "first_days": 0,
+        "first_days": 1,
         "growth": 530,
         "hotspot": 8.02
       },
@@ -644,9 +644,9 @@
         "churn_90d": 2,
         "churn_1y": 2,
         "authors": 2,
-        "age_days": 0,
+        "age_days": 1,
         "owner_share": 0.5,
-        "first_days": 0,
+        "first_days": 1,
         "growth": 461,
         "hotspot": 5.23
       },
@@ -739,7 +739,7 @@
           null,
           null,
           null,
-          0
+          1
         ],
         "hotspot": [
           null,
@@ -786,9 +786,9 @@
         "churn_90d": 2,
         "churn_1y": 2,
         "authors": 2,
-        "age_days": 0,
+        "age_days": 1,
         "owner_share": 0.5,
-        "first_days": 0,
+        "first_days": 1,
         "growth": 161,
         "hotspot": 4.23
       },
@@ -881,7 +881,7 @@
           null,
           null,
           null,
-          0
+          1
         ],
         "hotspot": [
           null,
@@ -928,9 +928,9 @@
         "churn_90d": 1,
         "churn_1y": 1,
         "authors": 1,
-        "age_days": 0,
+        "age_days": 1,
         "owner_share": 1.0,
-        "first_days": 0,
+        "first_days": 1,
         "growth": 161,
         "hotspot": 2.17
       },
@@ -1023,7 +1023,7 @@
           null,
           null,
           null,
-          0
+          1
         ],
         "hotspot": [
           null,
@@ -1072,7 +1072,7 @@
         "authors": 2,
         "age_days": 0,
         "owner_share": 0.83,
-        "first_days": 0,
+        "first_days": 1,
         "growth": 1205,
         "hotspot": 18.13
       },
@@ -1212,9 +1212,9 @@
         "churn_90d": 2,
         "churn_1y": 2,
         "authors": 2,
-        "age_days": 0,
+        "age_days": 1,
         "owner_share": 0.5,
-        "first_days": 0,
+        "first_days": 1,
         "growth": 131,
         "hotspot": 4.11
       },
@@ -1307,7 +1307,7 @@
           null,
           null,
           null,
-          0
+          1
         ],
         "hotspot": [
           null,
@@ -1356,7 +1356,7 @@
         "authors": 2,
         "age_days": 0,
         "owner_share": 0.83,
-        "first_days": 0,
+        "first_days": 1,
         "growth": 863,
         "hotspot": 17.26
       },
@@ -1498,7 +1498,7 @@
         "authors": 2,
         "age_days": 0,
         "owner_share": 0.69,
-        "first_days": 110,
+        "first_days": 111,
         "growth": 228,
         "hotspot": 29.83
       },
@@ -1633,15 +1633,15 @@
     },
     "personalsite/core": {
       "metrics": {
-        "churn": 21,
-        "churn_90d": 20,
-        "churn_1y": 21,
-        "authors": 2,
+        "churn": 22,
+        "churn_90d": 21,
+        "churn_1y": 22,
+        "authors": 3,
         "age_days": 0,
-        "owner_share": 0.57,
-        "first_days": 110,
-        "growth": 4639,
-        "hotspot": 25.29
+        "owner_share": 0.55,
+        "first_days": 111,
+        "growth": 5735,
+        "hotspot": 26.49
       },
       "series": {
         "churn": [
@@ -1660,7 +1660,7 @@
           9,
           9,
           9,
-          21
+          22
         ],
         "churn_90d": [
           1,
@@ -1678,7 +1678,7 @@
           8,
           8,
           8,
-          20
+          21
         ],
         "churn_1y": [
           1,
@@ -1696,7 +1696,7 @@
           9,
           9,
           9,
-          21
+          22
         ],
         "authors": [
           1,
@@ -1714,7 +1714,7 @@
           1,
           1,
           1,
-          2
+          3
         ],
         "age_days": [
           7,
@@ -1750,7 +1750,7 @@
           9.0,
           9.0,
           9.0,
-          25.29
+          26.49
         ],
         "loc": [
           0,
@@ -1780,7 +1780,7 @@
         "authors": 1,
         "age_days": 0,
         "owner_share": 1.0,
-        "first_days": 0,
+        "first_days": 1,
         "growth": 118,
         "hotspot": 4.06
       },
@@ -1922,7 +1922,7 @@
         "authors": 1,
         "age_days": 0,
         "owner_share": 1.0,
-        "first_days": 0,
+        "first_days": 1,
         "growth": 91,
         "hotspot": 3.85
       },
@@ -2058,15 +2058,15 @@
     },
     "personalsite/core/content": {
       "metrics": {
-        "churn": 2,
-        "churn_90d": 2,
-        "churn_1y": 2,
-        "authors": 1,
+        "churn": 3,
+        "churn_90d": 3,
+        "churn_1y": 3,
+        "authors": 2,
         "age_days": 0,
-        "owner_share": 1.0,
-        "first_days": 0,
-        "growth": 569,
-        "hotspot": 5.34
+        "owner_share": 0.67,
+        "first_days": 1,
+        "growth": 698,
+        "hotspot": 8.01
       },
       "series": {
         "churn": [
@@ -2085,7 +2085,7 @@
           null,
           null,
           null,
-          2
+          3
         ],
         "churn_90d": [
           null,
@@ -2103,7 +2103,7 @@
           null,
           null,
           null,
-          2
+          3
         ],
         "churn_1y": [
           null,
@@ -2121,7 +2121,7 @@
           null,
           null,
           null,
-          2
+          3
         ],
         "authors": [
           null,
@@ -2139,7 +2139,7 @@
           null,
           null,
           null,
-          1
+          2
         ],
         "age_days": [
           null,
@@ -2175,7 +2175,7 @@
           null,
           null,
           null,
-          5.34
+          8.01
         ],
         "loc": [
           0,
@@ -2200,15 +2200,15 @@
     },
     "personalsite/core/pages": {
       "metrics": {
-        "churn": 8,
-        "churn_90d": 7,
-        "churn_1y": 8,
-        "authors": 2,
+        "churn": 9,
+        "churn_90d": 8,
+        "churn_1y": 9,
+        "authors": 3,
         "age_days": 0,
-        "owner_share": 0.62,
-        "first_days": 110,
-        "growth": 238,
-        "hotspot": 18.28
+        "owner_share": 0.56,
+        "first_days": 111,
+        "growth": 288,
+        "hotspot": 20.57
       },
       "series": {
         "churn": [
@@ -2227,7 +2227,7 @@
           3,
           3,
           3,
-          8
+          9
         ],
         "churn_90d": [
           1,
@@ -2245,7 +2245,7 @@
           2,
           2,
           2,
-          7
+          8
         ],
         "churn_1y": [
           1,
@@ -2263,7 +2263,7 @@
           3,
           3,
           3,
-          8
+          9
         ],
         "authors": [
           1,
@@ -2281,7 +2281,7 @@
           1,
           1,
           1,
-          2
+          3
         ],
         "age_days": [
           7,
@@ -2302,39 +2302,39 @@
           0
         ],
         "hotspot": [
-          1.96,
-          1.96,
-          1.96,
-          1.96,
-          1.96,
-          1.96,
-          1.96,
-          1.96,
-          1.96,
-          3.86,
-          5.8,
-          5.8,
-          5.8,
-          5.8,
-          5.8,
-          18.28
+          1.61,
+          1.61,
+          1.61,
+          1.61,
+          1.61,
+          1.61,
+          1.61,
+          1.61,
+          1.61,
+          3.09,
+          4.67,
+          4.67,
+          4.67,
+          4.67,
+          4.67,
+          20.57
         ],
         "loc": [
-          81,
-          81,
-          81,
-          81,
-          81,
-          81,
-          81,
-          81,
-          81,
-          75,
-          76,
-          76,
-          76,
-          76,
-          76,
+          31,
+          31,
+          31,
+          31,
+          31,
+          31,
+          31,
+          31,
+          31,
+          25,
+          26,
+          26,
+          26,
+          26,
+          26,
           183
         ]
       }
@@ -2345,9 +2345,9 @@
         "churn_90d": 1,
         "churn_1y": 1,
         "authors": 1,
-        "age_days": 38,
+        "age_days": 39,
         "owner_share": 1.0,
-        "first_days": 38,
+        "first_days": 39,
         "growth": 303,
         "hotspot": 2.41
       },
@@ -2440,7 +2440,7 @@
           18,
           25,
           32,
-          38
+          39
         ],
         "hotspot": [
           null,
@@ -2487,9 +2487,9 @@
         "churn_90d": 1,
         "churn_1y": 1,
         "authors": 1,
-        "age_days": 0,
+        "age_days": 1,
         "owner_share": 1.0,
-        "first_days": 0,
+        "first_days": 1,
         "growth": 42,
         "hotspot": 1.62
       },
@@ -2582,7 +2582,7 @@
           null,
           null,
           null,
-          0
+          1
         ],
         "hotspot": [
           null,
@@ -2625,15 +2625,15 @@
     },
     "personalsite/core/tests": {
       "metrics": {
-        "churn": 16,
-        "churn_90d": 15,
-        "churn_1y": 16,
-        "authors": 2,
+        "churn": 17,
+        "churn_90d": 16,
+        "churn_1y": 17,
+        "authors": 3,
         "age_days": 0,
-        "owner_share": 0.69,
-        "first_days": 110,
-        "growth": 1094,
-        "hotspot": 47.33
+        "owner_share": 0.65,
+        "first_days": 111,
+        "growth": 1218,
+        "hotspot": 50.29
       },
       "series": {
         "churn": [
@@ -2652,7 +2652,7 @@
           5,
           5,
           5,
-          16
+          17
         ],
         "churn_90d": [
           1,
@@ -2670,7 +2670,7 @@
           4,
           4,
           4,
-          15
+          16
         ],
         "churn_1y": [
           1,
@@ -2688,7 +2688,7 @@
           5,
           5,
           5,
-          16
+          17
         ],
         "authors": [
           1,
@@ -2706,7 +2706,7 @@
           1,
           1,
           1,
-          2
+          3
         ],
         "age_days": [
           7,
@@ -2727,54 +2727,54 @@
           0
         ],
         "hotspot": [
-          1.54,
-          1.54,
-          1.54,
-          1.54,
-          1.54,
-          1.54,
-          1.54,
-          1.54,
-          1.54,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
           3.0,
-          9.49,
-          11.98,
-          11.98,
-          11.98,
-          11.98,
-          47.33
+          8.2,
+          10.48,
+          10.48,
+          10.48,
+          10.48,
+          50.29
         ],
         "loc": [
-          25,
-          25,
-          25,
-          25,
-          25,
-          25,
-          25,
-          25,
-          25,
           0,
-          226,
-          239,
-          239,
-          239,
-          239,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          102,
+          115,
+          115,
+          115,
+          115,
           898
         ]
       }
     },
     "personalsite/core/ui": {
       "metrics": {
-        "churn": 20,
-        "churn_90d": 19,
-        "churn_1y": 20,
-        "authors": 2,
+        "churn": 21,
+        "churn_90d": 20,
+        "churn_1y": 21,
+        "authors": 3,
         "age_days": 0,
-        "owner_share": 0.55,
-        "first_days": 110,
-        "growth": 2173,
-        "hotspot": 65.47
+        "owner_share": 0.52,
+        "first_days": 111,
+        "growth": 2966,
+        "hotspot": 68.75
       },
       "series": {
         "churn": [
@@ -2793,7 +2793,7 @@
           9,
           9,
           9,
-          20
+          21
         ],
         "churn_90d": [
           1,
@@ -2811,7 +2811,7 @@
           8,
           8,
           8,
-          19
+          20
         ],
         "churn_1y": [
           1,
@@ -2829,7 +2829,7 @@
           9,
           9,
           9,
-          20
+          21
         ],
         "authors": [
           1,
@@ -2847,7 +2847,7 @@
           1,
           1,
           1,
-          2
+          3
         ],
         "age_days": [
           7,
@@ -2868,39 +2868,39 @@
           0
         ],
         "hotspot": [
-          2.93,
-          2.93,
-          2.93,
-          2.93,
-          2.93,
-          2.93,
-          2.93,
-          2.93,
-          2.93,
-          12.47,
-          22.24,
-          29.89,
-          29.89,
-          29.89,
-          29.89,
-          65.47
+          1.8,
+          1.8,
+          1.8,
+          1.8,
+          1.8,
+          1.8,
+          1.8,
+          1.8,
+          1.8,
+          10.86,
+          19.97,
+          28.03,
+          28.03,
+          28.03,
+          28.03,
+          68.75
         ],
         "loc": [
-          846,
-          846,
-          846,
-          846,
-          846,
-          846,
-          846,
-          846,
-          846,
-          1303,
-          1495,
-          2086,
-          2086,
-          2086,
-          2086,
+          53,
+          53,
+          53,
+          53,
+          53,
+          53,
+          53,
+          53,
+          53,
+          510,
+          702,
+          1293,
+          1293,
+          1293,
+          1293,
           1868
         ]
       }
@@ -2911,9 +2911,9 @@
         "churn_90d": 3,
         "churn_1y": 4,
         "authors": 3,
-        "age_days": 0,
+        "age_days": 1,
         "owner_share": 0.5,
-        "first_days": 110,
+        "first_days": 111,
         "growth": 61,
         "hotspot": 7.08
       },
@@ -3006,7 +3006,7 @@
           18,
           25,
           32,
-          0
+          1
         ],
         "hotspot": [
           1.4,
@@ -3048,15 +3048,15 @@
     },
     "personalsite/scripts": {
       "metrics": {
-        "churn": 6,
-        "churn_90d": 6,
-        "churn_1y": 6,
-        "authors": 2,
+        "churn": 11,
+        "churn_90d": 11,
+        "churn_1y": 11,
+        "authors": 3,
         "age_days": 0,
-        "owner_share": 0.83,
-        "first_days": 37,
-        "growth": 839,
-        "hotspot": 17.11
+        "owner_share": 0.82,
+        "first_days": 38,
+        "growth": 915,
+        "hotspot": 31.36
       },
       "series": {
         "churn": [
@@ -3075,7 +3075,7 @@
           1,
           1,
           1,
-          6
+          11
         ],
         "churn_90d": [
           null,
@@ -3093,7 +3093,7 @@
           1,
           1,
           1,
-          6
+          11
         ],
         "churn_1y": [
           null,
@@ -3111,7 +3111,7 @@
           1,
           1,
           1,
-          6
+          11
         ],
         "authors": [
           null,
@@ -3129,7 +3129,7 @@
           1,
           1,
           1,
-          2
+          3
         ],
         "age_days": [
           null,
@@ -3165,7 +3165,7 @@
           1.0,
           1.0,
           1.0,
-          17.11
+          31.36
         ],
         "loc": [
           0,
@@ -3190,15 +3190,15 @@
     },
     "personalsite/scripts/atlas": {
       "metrics": {
-        "churn": 1,
-        "churn_90d": 1,
-        "churn_1y": 1,
-        "authors": 1,
+        "churn": 6,
+        "churn_90d": 6,
+        "churn_1y": 6,
+        "authors": 2,
         "age_days": 0,
-        "owner_share": 1.0,
+        "owner_share": 0.83,
         "first_days": 0,
-        "growth": 443,
-        "hotspot": 2.59
+        "growth": 496,
+        "hotspot": 15.55
       },
       "series": {
         "churn": [
@@ -3217,7 +3217,7 @@
           null,
           null,
           null,
-          1
+          6
         ],
         "churn_90d": [
           null,
@@ -3235,7 +3235,7 @@
           null,
           null,
           null,
-          1
+          6
         ],
         "churn_1y": [
           null,
@@ -3253,7 +3253,7 @@
           null,
           null,
           null,
-          1
+          6
         ],
         "authors": [
           null,
@@ -3271,7 +3271,7 @@
           null,
           null,
           null,
-          1
+          2
         ],
         "age_days": [
           null,
@@ -3307,7 +3307,7 @@
           null,
           null,
           null,
-          2.59
+          15.55
         ],
         "loc": [
           0,
@@ -3332,15 +3332,15 @@
     },
     "personalsite/scripts/banner": {
       "metrics": {
-        "churn": 2,
-        "churn_90d": 2,
-        "churn_1y": 2,
-        "authors": 1,
+        "churn": 3,
+        "churn_90d": 3,
+        "churn_1y": 3,
+        "authors": 2,
         "age_days": 0,
-        "owner_share": 1.0,
+        "owner_share": 0.67,
         "first_days": 0,
-        "growth": 145,
-        "hotspot": 4.23
+        "growth": 168,
+        "hotspot": 6.34
       },
       "series": {
         "churn": [
@@ -3359,7 +3359,7 @@
           null,
           null,
           null,
-          2
+          3
         ],
         "churn_90d": [
           null,
@@ -3377,7 +3377,7 @@
           null,
           null,
           null,
-          2
+          3
         ],
         "churn_1y": [
           null,
@@ -3395,7 +3395,7 @@
           null,
           null,
           null,
-          2
+          3
         ],
         "authors": [
           null,
@@ -3413,7 +3413,7 @@
           null,
           null,
           null,
-          1
+          2
         ],
         "age_days": [
           null,
@@ -3449,7 +3449,7 @@
           null,
           null,
           null,
-          4.23
+          6.34
         ],
         "loc": [
           0,
@@ -3478,9 +3478,9 @@
         "churn_90d": 1,
         "churn_1y": 1,
         "authors": 1,
-        "age_days": 0,
+        "age_days": 1,
         "owner_share": 1.0,
-        "first_days": 0,
+        "first_days": 1,
         "growth": 108,
         "hotspot": 2.01
       },
@@ -3573,7 +3573,7 @@
           null,
           null,
           null,
-          0
+          1
         ],
         "hotspot": [
           null,
@@ -3620,9 +3620,9 @@
         "churn_90d": 3,
         "churn_1y": 3,
         "authors": 2,
-        "age_days": 0,
+        "age_days": 1,
         "owner_share": 0.67,
-        "first_days": 37,
+        "first_days": 38,
         "growth": 143,
         "hotspot": 6.35
       },
@@ -3715,7 +3715,7 @@
           17,
           24,
           31,
-          0
+          1
         ],
         "hotspot": [
           null,
@@ -3758,7 +3758,7 @@
     }
   },
   "commits": {
-    "personalsite": 35
+    "personalsite": 41
   },
   "couplings": [
     {
@@ -3786,23 +3786,6 @@
       "since": "2026-12-13T00:01:17-05:00"
     },
     {
-      "a": "personalsite/core/pages",
-      "b": "personalsite/core/tests",
-      "shared": 6,
-      "degree": 0.75,
-      "linked": false,
-      "expected": "tests",
-      "since": "2026-12-13T03:43:16+00:00"
-    },
-    {
-      "a": "personalsite/core/pages",
-      "b": "personalsite/core/ui",
-      "shared": 6,
-      "degree": 0.75,
-      "linked": true,
-      "since": "2026-12-13T03:43:16+00:00"
-    },
-    {
       "a": "personalsite/comments/moderation",
       "b": "personalsite/comments/tests",
       "shared": 3,
@@ -3811,10 +3794,27 @@
       "since": "2026-12-13T00:35:39-05:00"
     },
     {
+      "a": "personalsite/core/pages",
+      "b": "personalsite/core/tests",
+      "shared": 6,
+      "degree": 0.67,
+      "linked": false,
+      "expected": "tests",
+      "since": "2026-12-13T03:43:16+00:00"
+    },
+    {
+      "a": "personalsite/core/pages",
+      "b": "personalsite/core/ui",
+      "shared": 6,
+      "degree": 0.67,
+      "linked": true,
+      "since": "2026-12-13T03:43:16+00:00"
+    },
+    {
       "a": "personalsite/core/tests",
       "b": "personalsite/core/ui",
       "shared": 11,
-      "degree": 0.69,
+      "degree": 0.65,
       "linked": false,
       "expected": "tests",
       "since": "2026-11-12T15:11:30-05:00"
@@ -3823,7 +3823,7 @@
       "a": "personalsite/config",
       "b": "personalsite/core/pages",
       "shared": 5,
-      "degree": 0.62,
+      "degree": 0.56,
       "linked": true,
       "since": "2026-12-13T03:43:16+00:00"
     },
@@ -3862,7 +3862,7 @@
       "2026-11-23T13:32:24-04:00",
       "2026-11-30T13:32:24-04:00",
       "2026-12-07T13:32:24-04:00",
-      "2026-12-13T17:30:21+00:00"
+      "2026-12-14T05:21:56+00:00"
     ],
     "commits": [
       1,
@@ -3880,7 +3880,7 @@
       0,
       0,
       0,
-      23
+      29
     ]
   }
 }
