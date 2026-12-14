@@ -1,19 +1,30 @@
 /**
- * Click-to-load Code Atlas panel, and links in the write-up that steer it.
+ * Click-to-load Code Atlas panel, its story log, and links in the write-up that steer it.
  *
  * The project page shows a still image of the atlas with an "open atlas" link. The 3D viewer is a
  * Three.js app of a few megabytes, so it is only fetched when the visitor asks for it: clicking the link
  * (or pressing "a") swaps the still for an iframe of the shared viewer in embed mode (the map alone).
  * Browsers without WebGL keep the default behaviour, which opens the full-screen viewer in a new tab.
  *
+ * An atlas with stories leads with its first one ("watch the story"), and once open lists them in a log
+ * beside the frame. The viewer is opened with `stories=page`: it plays a story on the map exactly as the
+ * full viewer does, leaves its own story dock out, and talks to this page with postMessage. It says which
+ * chapter it is on (`{source: "codeatlas", type: "story", ...}`) and takes `{target: "codeatlas", type:
+ * "open" | "play" | "pause" | "next" | "back" | "chapter" | "close"}` (CodeAtlas docs/viewer.md, "Stories on
+ * the page").
+ *
  * A link in the project's Markdown written as `[the publish flow](#atlas:flow=codeatlas/publish@0&play=1)`
  * opens the frame (if it is not open yet) at that view: anything after "#atlas:" becomes the viewer's
- * hash (`flow=<id>@<step>`, `play=1`, `sel=entity:<id>`, `open=<ids>`, `lens=<name>`).
+ * hash (`flow=<id>@<step>`, `play=1`, `sel=entity:<id>`, `open=<ids>`, `lens=<name>`). `#atlas:story=<id>`
+ * plays that story instead.
  */
 (() => {
     "use strict";
 
     const GUIDE_PREFIX = "#atlas:";
+    const STORY_PREFIX = "story=";
+    const HINT = "drag to move · scroll to zoom · click a part to read it · double-click to expand";
+    const STORY_HINT = "click a chapter to jump to it · drag to move · scroll to zoom · double-click to expand";
 
     // #region Helpers
     /**
@@ -28,18 +39,212 @@
             return false;
         }
     }
+
+    /**
+     * Make an element with a class and text. Atlas text only ever reaches the page as text.
+     * @param {string} tag
+     * @param {string} className
+     * @param {string} [text]
+     * @returns {HTMLElement}
+     */
+    function make(tag, className, text) {
+        const element = document.createElement(tag);
+        element.className = className;
+        if (text) {
+            element.textContent = text;
+        }
+        return element;
+    }
+
+    /**
+     * Make an element of " · "-joined pieces that each stay on one line, so a narrow log wraps between them.
+     * @param {string} tag
+     * @param {string} className
+     * @param {string[]} parts
+     * @returns {HTMLElement}
+     */
+    function pieces(tag, className, parts) {
+        const element = make(tag, className);
+        parts.forEach((part, i) => {
+            if (i) {
+                element.append(" · ");
+            }
+            element.append(make("span", "atlas__piece", part));
+        });
+        return element;
+    }
+    // #endregion
+
+    // #region Story log
+    /**
+     * @typedef {{ label: string, kind: string, pass: string | null }} Chapter
+     * @typedef {{ story: { id: string, name: string, summary: string | null } | null, chapters?: Chapter[],
+     *   chapter?: number, caption?: string, playing?: boolean, seconds?: number }} Reading
+     */
+
+    /**
+     * The log beside the frame: the list of stories, or the one open as its chapters.
+     * @param {HTMLElement} log The `[data-atlas-log]` element.
+     * @param {(command: Record<string, unknown>) => void} send Sends a command to the viewer.
+     * @param {(id: string | null) => void} onStory Told which story is open, or null.
+     * @returns {(reading: Reading) => void} Draws the viewer's latest reading.
+     */
+    function storyLog(log, send, onStory) {
+        const list = /** @type {HTMLElement} */ (log.querySelector("[data-atlas-log-list]"));
+        const view = /** @type {HTMLElement} */ (log.querySelector("[data-atlas-log-story]"));
+        const ids = [...log.querySelectorAll("[data-atlas-story]")].map((button) => button.getAttribute("data-atlas-story"));
+        /** Which story (and which chapters) the log is drawn for, so a step only updates it. */
+        let shown = "";
+        /** @type {HTMLElement[]} */
+        let rows = [];
+        /** @type {HTMLButtonElement | null} */
+        let play = null;
+        /** @type {HTMLElement | null} */
+        let summary = null;
+
+        /**
+         * A control button at the foot of the log.
+         * @param {string} text
+         * @param {string} label
+         * @param {() => void} run
+         * @returns {HTMLButtonElement}
+         */
+        function control(text, label, run) {
+            const button = /** @type {HTMLButtonElement} */ (make("button", "atlas__log-control", text));
+            button.type = "button";
+            button.setAttribute("aria-label", label);
+            button.addEventListener("click", run);
+            return button;
+        }
+
+        /**
+         * Draw a newly opened story: its title, its chapters and the controls.
+         * @param {Reading} reading
+         */
+        function build(reading) {
+            const story = /** @type {NonNullable<Reading["story"]>} */ (reading.story);
+            const chapters = reading.chapters || [];
+            const index = ids.indexOf(story.id);
+            const minutes = Math.max(1, Math.round((reading.seconds || 0) / 60));
+            const top = make("div", "atlas__log-top");
+            top.append(
+                pieces("p", "atlas__log-head", [
+                    ...(index >= 0 ? [`◆ story ${index + 1} of ${ids.length}`] : []),
+                    `${chapters.length} chapters`,
+                    `about ${minutes} min`,
+                ]),
+                make("p", "atlas__log-title", story.name),
+            );
+            summary = make("p", "atlas__log-summary", story.summary || "");
+            top.append(summary);
+
+            const ol = make("ol", "atlas__chapters");
+            rows = chapters.map((chapter, i) => {
+                const item = make("li", "atlas__chapter");
+                const button = make("button", "atlas__chapter-button");
+                button.setAttribute("type", "button");
+                button.addEventListener("click", () => send({ type: "chapter", chapter: i }));
+                const text = make("span", "atlas__chapter-text");
+                text.append(make("span", "atlas__chapter-label", chapter.label));
+                if (chapter.pass) {
+                    text.append(pieces("span", "atlas__chapter-pass", `↻ ${chapter.pass}`.split(" · ")));
+                }
+                text.append(make("span", "atlas__chapter-caption"));
+                button.append(make("span", "atlas__chapter-mark"), make("span", "atlas__chapter-number", String(i + 1).padStart(2, "0")), text);
+                item.append(button);
+                ol.append(item);
+                return item;
+            });
+
+            const controls = make("div", "atlas__log-controls");
+            play = control("▶ start", "Play the story", () => send({ type: play?.dataset.playing === "1" ? "pause" : "play" }));
+            controls.append(
+                play,
+                control("‹", "The chapter before", () => send({ type: "back" })),
+                control("›", "The next chapter", () => send({ type: "next" })),
+                control("all stories", "Back to all stories", () => send({ type: "close" })),
+            );
+            view.replaceChildren(top, ol, controls);
+        }
+
+        /**
+         * Keep the chapter being read in sight inside the log, without moving the page.
+         * @param {HTMLElement | undefined} row
+         */
+        function keepInSight(row) {
+            const scroller = row?.parentElement;
+            if (!row || !scroller) {
+                return;
+            }
+            const top = row.offsetTop - scroller.offsetTop;
+            if (top < scroller.scrollTop || top + row.offsetHeight > scroller.scrollTop + scroller.clientHeight) {
+                scroller.scrollTop = Math.max(0, top - scroller.clientHeight / 3);
+            }
+        }
+
+        return (reading) => {
+            if (!reading.story) {
+                shown = "";
+                view.hidden = true;
+                list.hidden = false;
+                onStory(null);
+                return;
+            }
+            const key = `${reading.story.id}|${(reading.chapters || []).map((chapter) => chapter.label).join("|")}`;
+            if (key !== shown) {
+                shown = key;
+                build(reading);
+            }
+            list.hidden = true;
+            view.hidden = false;
+            onStory(reading.story.id);
+            const now = reading.chapter ?? -1;
+            if (summary) {
+                summary.hidden = now >= 0;
+            }
+            rows.forEach((row, i) => {
+                row.classList.toggle("is-done", i < now);
+                row.classList.toggle("is-now", i === now);
+                const mark = row.querySelector(".atlas__chapter-mark");
+                const caption = row.querySelector(".atlas__chapter-caption");
+                const button = row.querySelector("button");
+                if (mark) {
+                    mark.textContent = i < now ? "✓" : i === now ? "▸" : "";
+                }
+                if (caption) {
+                    const label = reading.chapters?.[i]?.label;
+                    caption.textContent = i === now && reading.caption && reading.caption !== label ? reading.caption : "";
+                }
+                if (i === now) {
+                    button?.setAttribute("aria-current", "step");
+                } else {
+                    button?.removeAttribute("aria-current");
+                }
+            });
+            if (play) {
+                play.dataset.playing = reading.playing ? "1" : "0";
+                play.textContent = reading.playing ? "❚❚ pause" : now < 0 ? "▶ start" : "▶ play";
+                play.setAttribute("aria-label", reading.playing ? "Pause the story" : "Play the story");
+            }
+            keepInSight(rows[now]);
+        };
+    }
     // #endregion
 
     // #region Panel
     /**
      * Wire up one atlas panel.
      * @param {HTMLElement} panel Element carrying data-atlas and data-atlas-embed.
-     * @returns {((view: string) => void) | null} Opens the frame at a view (a viewer hash, "" for the default), or null when the viewer cannot run here.
+     * @returns {{ show: (view: string) => void, play: (story: string) => void } | null} Opens the frame at a view
+     *   (a viewer hash, "" for the default) or playing a story; null when the viewer cannot run here.
      */
     function setUp(panel) {
         const frame = panel.querySelector("[data-atlas-frame]");
         const open = /** @type {HTMLAnchorElement | null} */ (panel.querySelector("[data-atlas-open]"));
+        const watch = panel.querySelector("[data-atlas-watch]");
         const hint = panel.querySelector("[data-atlas-hint]");
+        const command = panel.querySelector("[data-atlas-command]");
+        const log = /** @type {HTMLElement | null} */ (panel.querySelector("[data-atlas-log]"));
         const embed = panel.dataset.atlasEmbed;
         if (!frame || !open || !embed) {
             return null;
@@ -51,8 +256,52 @@
             return null;
         }
 
+        const origin = new URL(embed, location.href).origin;
+        const opened = command?.textContent || "";
         /** @type {HTMLIFrameElement | null} */
         let iframe = null;
+        /** The viewer has said it is up; commands sent before then wait here. */
+        let ready = false;
+        /** @type {Record<string, unknown>[]} */
+        let waiting = [];
+
+        /** @param {Record<string, unknown>} message */
+        function send(message) {
+            if (!iframe?.contentWindow || !ready) {
+                waiting.push(message);
+                return;
+            }
+            iframe.contentWindow.postMessage({ target: "codeatlas", ...message }, origin);
+        }
+
+        const draw = log
+            ? storyLog(log, send, (id) => {
+                  if (command) {
+                      command.textContent = id ? `atlas play ${panel.dataset.atlasSlug} --story ${id}` : opened;
+                  }
+              })
+            : null;
+
+        window.addEventListener("message", (event) => {
+            if (!iframe || event.source !== iframe.contentWindow || event.origin !== origin) {
+                return;
+            }
+            const data = event.data;
+            if (!data || typeof data !== "object" || data.source !== "codeatlas") {
+                return;
+            }
+            if (data.type === "stories") {
+                ready = true;
+                if (log) {
+                    log.hidden = false;
+                }
+                const queued = waiting;
+                waiting = [];
+                queued.forEach(send);
+            } else if (data.type === "story" && draw) {
+                draw(data);
+            }
+        });
 
         /** @param {string} view */
         function show(view) {
@@ -70,8 +319,14 @@
             frame.replaceChildren(iframe);
             panel.classList.add("is-open");
             if (hint) {
-                hint.textContent = "drag to move · scroll to zoom · click a part to read it · double-click to expand";
+                hint.textContent = log ? STORY_HINT : HINT;
             }
+        }
+
+        /** @param {string} story */
+        function play(story) {
+            show("");
+            send({ type: "open", story, play: true });
         }
 
         open.addEventListener("click", (event) => {
@@ -79,13 +334,20 @@
             show("");
             iframe?.focus();
         });
-        return show;
+        watch?.addEventListener("click", (event) => {
+            event.preventDefault();
+            play(panel.dataset.atlasFeatured || "");
+        });
+        log?.querySelectorAll("[data-atlas-story]").forEach((button) => {
+            button.addEventListener("click", () => play(button.getAttribute("data-atlas-story") || ""));
+        });
+        return { show, play };
     }
     // #endregion
 
     // #region Guided links
     const panel = /** @type {HTMLElement | null} */ (document.querySelector("[data-atlas]"));
-    const show = panel ? setUp(panel) : null;
+    const atlas = panel ? setUp(panel) : null;
 
     document.addEventListener("click", (event) => {
         const link = /** @type {Element | null} */ (event.target instanceof Element ? event.target : null)?.closest(`a[href^="${GUIDE_PREFIX}"]`);
@@ -94,8 +356,12 @@
         }
         event.preventDefault();
         const view = (link.getAttribute("href") || "").slice(GUIDE_PREFIX.length);
-        if (show) {
-            show(view);
+        if (atlas) {
+            if (view.startsWith(STORY_PREFIX)) {
+                atlas.play(decodeURIComponent(view.slice(STORY_PREFIX.length)));
+            } else {
+                atlas.show(view);
+            }
             panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
         } else {
             // No WebGL here: the full-screen viewer in a new tab, at the same view.

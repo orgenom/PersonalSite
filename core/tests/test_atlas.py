@@ -46,6 +46,17 @@ class AtlasTests(TestCase):
     def tearDown(self) -> None:
         self.override.disable()
         shutil.rmtree(self.static, ignore_errors=True)
+
+    def _write_stories(self) -> None:
+        """Publish the demo atlas file with two stories, one without a summary."""
+        folder = self.static / "atlases" / "demo" / "atlas"
+        folder.mkdir(exist_ok=True)
+        stories = [
+            {"id": "demo/checkout", "name": "A shopper checks out", "summary": "From the cart to a receipt.", "beats": []},
+            {"id": "demo/signup", "name": "A visitor signs up", "beats": []},
+            {"name": "No id, so left out"},
+        ]
+        (folder / "demo-0123456789.atlas.json").write_text(json.dumps({"stories": stories}), encoding="utf-8")
     #endregion
 
     #region Lookup
@@ -70,6 +81,29 @@ class AtlasTests(TestCase):
         shutil.rmtree(self.static / "atlases" / "_viewer")
         self.assertIsNone(find_atlas("demo"))
 
+    def test_reads_the_atlas_stories_and_leaves_them_to_the_page(self) -> None:
+        self._write_stories()
+        atlas = find_atlas("demo")
+        assert atlas is not None
+        self.assertEqual([story.id for story in atlas.stories], ["demo/checkout", "demo/signup"])
+        self.assertEqual(atlas.stories[1].summary, "")
+        assert atlas.featured is not None
+        self.assertEqual(atlas.featured.name, "A shopper checks out")
+        self.assertEqual(atlas.embed_url, f"{VIEWER_URL}?embed=1&full=0&stories=page&{SITE_QUERY}")
+
+    def test_no_stories_without_an_atlas_file_inside_the_folder(self) -> None:
+        atlas = find_atlas("demo")
+        assert atlas is not None
+        self.assertEqual(atlas.stories, ())
+        self.assertIsNone(atlas.featured)
+        outside = self.static / "atlases" / "outside.atlas.json"
+        outside.write_text(json.dumps({"stories": [{"id": "x", "name": "X"}]}), encoding="utf-8")
+        site = self.static / "atlases" / "demo" / "site.json"
+        site.write_text(json.dumps({**SITE, "atlas": "../outside.atlas.json"}), encoding="utf-8")
+        atlas = find_atlas("demo")
+        assert atlas is not None
+        self.assertEqual(atlas.stories, ())
+
     def test_missing_or_unsafe_slugs(self) -> None:
         for slug in ("", "nope", "../demo", "demo/../demo", "_viewer", ".hidden", "a\\b"):
             self.assertIsNone(find_atlas(slug), slug)
@@ -91,6 +125,21 @@ class AtlasTests(TestCase):
         self.assertContains(response, "Dec 12, 2026")
         self.assertContains(response, '<span class="status status--building">building</span>')
         self.assertContains(response, "the code has likely moved on")
+
+    def test_project_page_leads_with_a_story_and_lists_them_beside_the_map(self) -> None:
+        self._write_stories()
+        with TemporaryContent() as content:
+            content.write("projects", "demo.md", 'title = "Demo"\natlas = "demo"')
+            response = self.client.get(reverse("core:project-detail", args=["demo"]))
+        self.assertContains(response, 'data-atlas-featured="demo/checkout"')
+        self.assertContains(response, "stories=page")
+        self.assertContains(response, "watch the story")
+        self.assertContains(response, "explore the map")
+        self.assertContains(response, "◆ a story through the code · 1 of 2")
+        self.assertContains(response, "A shopper checks out", count=2)
+        self.assertContains(response, 'data-atlas-story="demo/signup"')
+        self.assertContains(response, "2 stories through the code")
+        self.assertContains(response, "data-atlas-log hidden")
 
     def test_atlas_as_banner_is_drawn_once_at_the_top(self) -> None:
         with TemporaryContent() as content:

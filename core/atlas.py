@@ -7,14 +7,18 @@
     static/atlases/<slug>.jpg            optional still (or ``.png`` / ``.webp``) shown until it is opened
 
 A project names one with ``atlas = "<slug>"`` in its front matter. Nothing in the deploy rebuilds atlases.
+
+When the atlas has stories, the panel lists them beside the frame and leads with the first one, and the
+viewer is opened with ``stories=page`` so the page, not the viewer's own dock, shows them (atlas.js).
 """
 
 from __future__ import annotations
 
 import json
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
+from functools import lru_cache
 from pathlib import Path
 from urllib.parse import quote
 
@@ -29,6 +33,21 @@ POSTER_EXTENSIONS = (".webp", ".jpg", ".png")
 
 #region Data definitions
 @dataclass(frozen=True, slots=True)
+class AtlasStory:
+    """A user story the atlas tells: what a person does, followed through the code.
+
+    Attributes:
+        id: The story's id in the atlas, which the viewer opens it by.
+        name: Its title.
+        summary: One or two sentences on it, or ``""``.
+    """
+
+    id: str
+    name: str
+    summary: str = ""
+
+
+@dataclass(frozen=True, slots=True)
 class PublishedAtlas:
     """A published atlas the project page can embed.
 
@@ -36,12 +55,14 @@ class PublishedAtlas:
         slug: Folder name under ``static/atlases/``.
         url: The shared viewer opened on this atlas, full screen.
         embed_url: The same in embed mode (``?embed=1``): the map alone, for the panel's frame, without the
-            viewer's own full-screen link (``full=0``), since the panel has one.
+            viewer's own full-screen link (``full=0``), since the panel has one, and with ``stories=page``
+            when there are stories, since the panel shows them.
         poster_url: URL of the still image, or ``""`` when there is none.
         title: Site title from ``site.json`` (falls back to the slug).
         published_at: When the atlas was last published.
         mapped_at: When the exploration skill wrote the atlas, i.e. how old the map of the code is.
         revision: Short commit id of the code the atlas describes (first source), or ``""``.
+        stories: The atlas's user stories, in the atlas's order.
     """
 
     slug: str
@@ -52,6 +73,12 @@ class PublishedAtlas:
     published_at: datetime | None = None
     mapped_at: datetime | None = None
     revision: str = ""
+    stories: tuple[AtlasStory, ...] = field(default_factory=tuple)
+
+    @property
+    def featured(self) -> AtlasStory | None:
+        """The story the panel leads with: the atlas's first, or ``None`` when it has none."""
+        return self.stories[0] if self.stories else None
 #endregion
 
 
@@ -85,6 +112,43 @@ def _revision(site: dict[str, object]) -> str:
     return ""
 
 
+@lru_cache(maxsize=32)
+def _stories_in(path: str, modified: int) -> tuple[AtlasStory, ...]:
+    """The stories of one published atlas file, read once per version of the file.
+
+    Args:
+        path: The atlas file.
+        modified: Its modification time, so a new publish is read again.
+    """
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ()
+    raw = data.get("stories") if isinstance(data, dict) else None
+    if not isinstance(raw, list):
+        return ()
+    found: list[AtlasStory] = []
+    for story in raw:
+        if not isinstance(story, dict):
+            continue
+        story_id, name, summary = story.get("id"), story.get("name"), story.get("summary")
+        if isinstance(story_id, str) and story_id and isinstance(name, str) and name:
+            found.append(AtlasStory(id=story_id, name=name, summary=summary if isinstance(summary, str) else ""))
+    return tuple(found)
+
+
+def _stories(site_path: str, site: dict[str, object]) -> tuple[AtlasStory, ...]:
+    """The stories of the atlas ``site.json`` names, which must sit inside the atlas's own folder."""
+    name = site.get("atlas")
+    if not isinstance(name, str) or not name:
+        return ()
+    folder = Path(site_path).resolve().parent
+    atlas = (folder / name).resolve()
+    if not atlas.is_relative_to(folder) or not atlas.is_file():
+        return ()
+    return _stories_in(str(atlas), atlas.stat().st_mtime_ns)
+
+
 def find_atlas(slug: str) -> PublishedAtlas | None:
     """Return the published atlas for ``slug``, or ``None`` if it or the shared viewer is missing.
 
@@ -106,14 +170,16 @@ def find_atlas(slug: str) -> PublishedAtlas | None:
     # read from a cache. The atlas files site.json names carry their own hashes (scripts/atlas.py).
     viewer = static(f"{prefix}/{viewer_dir}/index.html")
     site_query = f"site={quote(static(f'{prefix}/{slug}/site.json'), safe='/')}"
+    stories = _stories(str(site_path), site)
     return PublishedAtlas(
         slug=slug,
         url=f"{viewer}?{site_query}",
-        embed_url=f"{viewer}?embed=1&full=0&{site_query}",
+        embed_url=f"{viewer}?embed=1&full=0{'&stories=page' if stories else ''}&{site_query}",
         poster_url=static(poster) if poster else "",
         title=str(site.get("title") or slug),
         published_at=_when(site, "published_at", slug),
         mapped_at=_when(site, "generated_at", slug),
         revision=_revision(site),
+        stories=stories,
     )
 #endregion
