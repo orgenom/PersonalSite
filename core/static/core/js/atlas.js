@@ -356,8 +356,11 @@
         function show(view) {
             const src = view ? `${embed}#${view}` : embed;
             if (iframe) {
-                // Same page, new hash: the viewer follows it without reloading.
-                iframe.src = src;
+                // Same page, new hash: the viewer follows it without reloading. With no view, the map
+                // is already up: setting its address again would reload it and lose what it was told.
+                if (view) {
+                    iframe.src = src;
+                }
                 return;
             }
             iframe = document.createElement("iframe");
