@@ -1,10 +1,10 @@
 {
   "site_version": 1,
   "title": "Observability",
-  "atlas": "atlas/observability-b1749ca6f2.atlas.json",
-  "vocab": "vocab-b1749ca6f2.json",
-  "overlay": "atlas/observability-b1749ca6f2.overlay.json",
-  "published_at": "2026-12-14T06:42:15Z",
+  "atlas": "atlas/observability-ce27718ca4.atlas.json",
+  "vocab": "vocab-ce27718ca4.json",
+  "overlay": "atlas/observability-ce27718ca4.overlay.json",
+  "published_at": "2026-12-14T15:58:41Z",
   "generated_at": "2026-12-14T04:29:30Z",
   "sources": [
     {
