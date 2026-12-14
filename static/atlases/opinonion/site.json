@@ -1,0 +1,15 @@
+{
+  "site_version": 1,
+  "title": "Opinonion",
+  "atlas": "atlas/opinonion-fc9eb259f2.atlas.json",
+  "vocab": "vocab-fc9eb259f2.json",
+  "overlay": "atlas/opinonion-fc9eb259f2.overlay.json",
+  "published_at": "2026-12-14T04:44:04Z",
+  "generated_at": "2026-12-14T04:43:29Z",
+  "sources": [
+    {
+      "id": "opinonion",
+      "atlas": "1d0c7a2"
+    }
+  ]
+}
