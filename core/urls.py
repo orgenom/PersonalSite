@@ -32,6 +32,9 @@ urlpatterns = [
     path("", views.HomePageView.as_view(), name="home"),
     path("about/", TemplateView.as_view(template_name="core/about.html"), name="about"),
     path("resume.pdf", views.resume_pdf, name="resume-pdf"),
+    # Standalone privacy policy for the Opinonion browser extension (its Chrome Web Store listing links here).
+    # Not linked from the site; the page comes from Opinonion's docs/store/PRIVACY.md via `npm run privacy`.
+    path("opinonion/privacy/", TemplateView.as_view(template_name="core/opinonion_privacy.html"), name="opinonion-privacy"),
     *_page_paths("projects", "project"),
     *_page_paths("blogs", "blog"),
     path("projects/", views.ProjectListView.as_view(), name="project-list"),
