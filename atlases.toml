@@ -6,6 +6,7 @@
 #           (scripts/atlas.py --workspaces, default: this repository's parent folder)
 #   atlas   the atlas file inside that repository
 #   source  the source id the atlas gives that repository
+#   also    for an atlas of several repositories: the others, as { <source id> = "<folder>" }
 
 [atlas.code-atlas]
 title = "CodeAtlas"
@@ -38,3 +39,12 @@ title = "Observability"
 repo = "Observability"
 atlas = ".codeatlas/observability.atlas.json"
 source = "obs"
+
+# Four repositories in one map: the desktop app holds the atlas, the backend, bot and website are
+# mapped beside it as their own sources.
+[atlas.praxis]
+title = "Praxis"
+repo = "Praxis"
+atlas = ".codeatlas/praxis.atlas.json"
+source = "desktop"
+also = { api = "praxis-api", bot = "praxis-bot", web = "praxis-web" }

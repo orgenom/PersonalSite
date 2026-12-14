@@ -44,7 +44,7 @@ import threading
 import tomllib
 from collections import Counter
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 # region Configuration
@@ -77,6 +77,8 @@ class Entry:
             workspaces folder (``--workspaces``).
         atlas: The atlas file, relative to ``repo``.
         source: The source id the atlas gives that repository (for ``--root``).
+        also: The other repositories an atlas of several maps, by source id: each a folder name under
+            the workspaces folder. The atlas file stays in ``repo``.
     """
 
     slug: str
@@ -84,10 +86,15 @@ class Entry:
     repo: str
     atlas: str
     source: str
+    also: dict[str, str] = field(default_factory=dict)
 
     def repo_dir(self, workspaces: Path) -> Path:
         """Where the mapped repository is on this machine (it may not exist, e.g. in CI)."""
         return ROOT if self.repo == "." else workspaces / self.repo
+
+    def roots(self, workspaces: Path) -> dict[str, Path]:
+        """Every mapped repository by source id, the one holding the atlas first."""
+        return {self.source: self.repo_dir(workspaces), **{source: workspaces / folder for source, folder in self.also.items()}}
 
     def atlas_path(self, workspaces: Path) -> Path:
         """The atlas file the map is published from."""
@@ -108,7 +115,10 @@ def read_manifest(path: Path = MANIFEST) -> dict[str, Entry]:
         missing = [key for key in ("title", "repo", "atlas", "source") if not isinstance(fields.get(key), str)]
         if missing:
             raise SystemExit(f"{path.name}: [atlas.{slug}] needs {', '.join(missing)}")
-        entries[slug] = Entry(slug, fields["title"], fields["repo"], fields["atlas"], fields["source"])
+        also = fields.get("also", {})
+        if not isinstance(also, dict) or not all(isinstance(folder, str) for folder in also.values()):
+            raise SystemExit(f"{path.name}: [atlas.{slug}] also must map source ids to folder names")
+        entries[slug] = Entry(slug, fields["title"], fields["repo"], fields["atlas"], fields["source"], also)
     return entries
 # endregion
 
@@ -195,9 +205,9 @@ def gather(entry: Entry, workspaces: Path, work: Path, history: bool, codeatlas:
         shutil.copy2(path, work / name)
     atlas = work / next(iter(files))
 
-    repo = entry.repo_dir(workspaces)
-    if history and git(repo, "rev-parse", "--git-dir") is not None:
-        run([*codeatlas, "history", str(atlas), "--root", f"{entry.source}={repo}", "--counts-only"])
+    roots = [f"{source}={repo}" for source, repo in entry.roots(workspaces).items() if git(repo, "rev-parse", "--git-dir") is not None]
+    if history and roots:
+        run([*codeatlas, "history", str(atlas), *(arg for root in roots for arg in ("--root", root)), "--counts-only"])
     return atlas
 
 
@@ -324,15 +334,17 @@ def cmd_list(entries: dict[str, Entry], args: argparse.Namespace) -> None:
     """Print each atlas: when it was mapped and published, and how many commits its code has moved on since."""
     for entry in entries.values():
         site = published_site(entry.slug)
-        repo = entry.repo_dir(args.workspaces)
-        revision = next((s.get("atlas") for s in (site or {}).get("sources", []) if s.get("id") == entry.source), None)
-        behind = git(repo, "rev-list", "--count", f"{revision}..HEAD") if revision else None
         print(f"{entry.slug}: {entry.title}")
         if not site:
             print("  not published")
             continue
-        print(f"  mapped {site.get('generated_at') or '?'} at {str(revision or '?')[:7]}, published {site.get('published_at') or '?'}")
-        print(f"  code: {f'{behind} commits since the map' if behind is not None else f'not found at {repo}'}")
+        print(f"  mapped {site.get('generated_at') or '?'}, published {site.get('published_at') or '?'}")
+        revisions = {s.get("id"): s.get("atlas") for s in site.get("sources", [])}
+        for source, repo in entry.roots(args.workspaces).items():
+            revision = revisions.get(source)
+            behind = git(repo, "rev-list", "--count", f"{revision}..HEAD") if revision else None
+            state = f"{behind} commits since the map" if behind is not None else f"not found at {repo}"
+            print(f"  {source} at {str(revision or '?')[:7]}: {state}")
 
 
 def cmd_refresh(entries: dict[str, Entry], args: argparse.Namespace) -> None:
@@ -359,9 +371,11 @@ def cmd_remap(entries: dict[str, Entry], args: argparse.Namespace) -> None:
     for entry in pick(entries, args):
         repo = entry.repo_dir(args.workspaces)
         atlas = entry.atlas_path(args.workspaces)
-        if not repo.is_dir():
-            raise SystemExit(f"{entry.slug}: {repo} not found (pass --workspaces)")
-        print(f"{entry.slug}: mapping {repo}")
+        missing = [str(folder) for folder in entry.roots(args.workspaces).values() if not folder.is_dir()]
+        if missing:
+            raise SystemExit(f"{entry.slug}: {', '.join(missing)} not found (pass --workspaces)")
+        others = {source: folder for source, folder in entry.roots(args.workspaces).items() if source != entry.source}
+        print(f"{entry.slug}: mapping {repo}{''.join(f' and {folder}' for folder in others.values())}")
         if not (repo / ".claude" / "skills" / "codeatlas").is_dir():
             cli = ["--cli", shlex.join(args.codeatlas)] if args.codeatlas != ["codeatlas"] else []
             run([*args.codeatlas, "skill", "install", "--profile", "claude", *cli], cwd=repo)
@@ -371,8 +385,9 @@ def cmd_remap(entries: dict[str, Entry], args: argparse.Namespace) -> None:
             if atlas.is_file()
             else ""
         )
+        also = "".join(f", and {folder} as `{source}`" for source, folder in others.items())
         prompt = (
-            f"Map this repository with CodeAtlas as the source `{entry.source}`, titled \"{entry.title}\". {earlier}"
+            f"Map this repository with CodeAtlas as the source `{entry.source}`{also}{' into one atlas' if others else ''}, titled \"{entry.title}\". {earlier}"
             f"Write the finished atlas to {atlas.relative_to(repo).as_posix()}, replacing any file there. "
             "Keep the work folder outside the repository. Stop when `codeatlas check` passes."
         )
@@ -380,6 +395,8 @@ def cmd_remap(entries: dict[str, Entry], args: argparse.Namespace) -> None:
         if not args.api_key:
             env.pop("ANTHROPIC_API_KEY", None)  # so Claude Code uses the signed-in subscription
         command = ["claude", "-p", prompt, "--permission-mode", "acceptEdits", "--allowedTools", *REMAP_TOOLS]
+        for folder in others.values():
+            command += ["--add-dir", str(folder)]
         if args.model:
             command += ["--model", args.model]
         print("  $", shlex.join(command[:2]) + " ...", flush=True)

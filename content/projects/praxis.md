@@ -8,6 +8,7 @@ stack = ["C#", "Python", "FastAPI", "Astro"]
 status = "building"
 pinned = true
 order = 10
+atlas = "praxis"
 private = true
 links = [
     { label = "thepraxisapp.com", url = "https://thepraxisapp.com" },
