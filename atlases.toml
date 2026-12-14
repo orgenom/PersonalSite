@@ -56,3 +56,11 @@ title = "BlockchainMC"
 repo = "BlockchainMC"
 atlas = ".codeatlas/blockchainmc.atlas.json"
 source = "bmc"
+
+# Chris's own public repository (orgenom/PyDDNS). The atlas is not committed there: it is written to
+# .codeatlas/ in a local clone, and refreshes without that clone use the published copy.
+[atlas.pyddns]
+title = "PyDDNS"
+repo = "PyDDNS"
+atlas = ".codeatlas/pyddns.atlas.json"
+source = "pyddns"
