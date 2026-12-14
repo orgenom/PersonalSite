@@ -2507,6 +2507,16 @@ kbd {
 .atlas__now-why:empty {
     display: none;
 }
+/* What the map is asking: a way to pick at a decision, or whether to go to a step that does not always happen. */
+.atlas__now-ask,
+.atlas__chapter-caption.is-asked {
+    font-size: 12px;
+    line-height: 1.4;
+    color: #ffb454;
+}
+.atlas__now-ask:empty {
+    display: none;
+}
 .atlas__log-pick {
     width: 100%;
     padding: 12px;

@@ -237,9 +237,31 @@
      * @typedef {{ label: string, kind: string, pass: string | null }} Chapter
      * @typedef {{ to: string, from: string | null, text: string, written: boolean }} Reason
      *   Why the story came to this stop, as the map shows it while it travels there.
+     * @typedef {{ ways: { when: string, what: string, why: string | null, chapters: number }[], taken: number,
+     *   waiting: boolean }} Fork
+     *   At a decision: the ways out, which one is taken, and whether the map stopped to ask.
+     * @typedef {{ to: string, why: string | null, when: string }} Ask
+     *   Before a step that does not always happen: the map asks whether to go there.
      * @typedef {{ story: { id: string, name: string, summary: string | null } | null, chapters?: Chapter[],
-     *   chapter?: number, caption?: string, reason?: Reason | null, playing?: boolean, seconds?: number }} Reading
+     *   chapter?: number, caption?: string, reason?: Reason | null, fork?: Fork | null, ask?: Ask | null,
+     *   playing?: boolean, seconds?: number }} Reading
      */
+
+    /**
+     * What the map is asking, said in the log: the map itself has the card with the choices.
+     * @param {Reading} reading
+     * @returns {string}
+     */
+    function askedOf(reading) {
+        if (reading.fork?.waiting) {
+            return "◆ Pick a way on the map";
+        }
+        if (reading.ask) {
+            const when = reading.ask.when.trim().replace(/^only\s+/i, "").replace(/\.$/, "");
+            return `↯ Next stop only ${/^(if|when|while|once|after|before|unless)\b/i.test(when) ? when : `when ${when}`}: go or skip on the map`;
+        }
+        return "";
+    }
 
     /**
      * The log beside the frame: the list of stories, or the one open as its chapters.
@@ -392,7 +414,8 @@
             now.replaceChildren(
                 make("span", "atlas__now-number", at >= 0 ? `${String(at + 1).padStart(2, "0")} / ${String(reading.chapters?.length ?? 0).padStart(2, "0")}` : "the whole route"),
                 make("span", "atlas__now-label", chapter ? chapter.label : reading.story.name),
-                make("span", "atlas__now-why", chapter && reading.reason?.written ? `→ ${reading.reason.text}` : ""),
+                make("span", "atlas__now-why", chapter && reading.reason?.written && !reading.ask ? `→ ${reading.reason.text}` : ""),
+                make("span", "atlas__now-ask", chapter ? askedOf(reading) : ""),
                 make("span", "atlas__now-caption", chapter && reading.caption && reading.caption !== chapter.label ? reading.caption : at < 0 ? reading.story.summary || "" : ""),
             );
             rows.forEach((row, i) => {
@@ -406,7 +429,9 @@
                 }
                 if (caption) {
                     const label = reading.chapters?.[i]?.label;
-                    caption.textContent = i === at && reading.caption && reading.caption !== label ? reading.caption : "";
+                    const asked = i === at ? askedOf(reading) : "";
+                    caption.textContent = asked || (i === at && reading.caption && reading.caption !== label ? reading.caption : "");
+                    caption.classList.toggle("is-asked", Boolean(asked));
                 }
                 if (i === at) {
                     button?.setAttribute("aria-current", "step");
