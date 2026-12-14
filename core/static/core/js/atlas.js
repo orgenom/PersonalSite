@@ -70,7 +70,7 @@
             frame.replaceChildren(iframe);
             panel.classList.add("is-open");
             if (hint) {
-                hint.textContent = "drag to move · scroll to zoom · click a part to read it";
+                hint.textContent = "drag to move · scroll to zoom · click a part to read it · double-click to expand";
             }
         }
 

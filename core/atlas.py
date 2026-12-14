@@ -35,7 +35,8 @@ class PublishedAtlas:
     Attributes:
         slug: Folder name under ``static/atlases/``.
         url: The shared viewer opened on this atlas, full screen.
-        embed_url: The same in embed mode (``?embed=1``): the map alone, for the panel's frame.
+        embed_url: The same in embed mode (``?embed=1``): the map alone, for the panel's frame, without the
+            viewer's own full-screen link (``full=0``), since the panel has one.
         poster_url: URL of the still image, or ``""`` when there is none.
         title: Site title from ``site.json`` (falls back to the slug).
         published_at: When the atlas was last published.
@@ -108,7 +109,7 @@ def find_atlas(slug: str) -> PublishedAtlas | None:
     return PublishedAtlas(
         slug=slug,
         url=f"{viewer}?{site_query}",
-        embed_url=f"{viewer}?embed=1&{site_query}",
+        embed_url=f"{viewer}?embed=1&full=0&{site_query}",
         poster_url=static(poster) if poster else "",
         title=str(site.get("title") or slug),
         published_at=_when(site, "published_at", slug),
