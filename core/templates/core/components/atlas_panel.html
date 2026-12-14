@@ -1,9 +1,23 @@
-{# The project's Code Atlas: a still image until opened, then the 3D viewer in embed mode in a frame. Expects `atlas` (core.atlas.PublishedAtlas) and `entry` (the project); `banner=True` draws it full width at the top of the page. #}
-<section class="block atlas{% if banner %} atlas--banner{% endif %}" aria-labelledby="atlas-heading" data-atlas data-atlas-embed="{{ atlas.embed_url }}">
+{# The project's Code Atlas: a still image until opened, then the 3D viewer in embed mode in a frame. Expects `atlas` (core.atlas.PublishedAtlas) and `entry` (the project); `banner=True` draws it full width at the top of the page. An atlas with stories leads with its first one, and lists them in a log beside the frame once it is open (atlas.js fills the playing story in). #}
+<section class="block atlas{% if banner %} atlas--banner{% endif %}{% if atlas.stories %} atlas--stories{% endif %}" aria-labelledby="atlas-heading" data-atlas data-atlas-slug="{{ atlas.slug }}" data-atlas-embed="{{ atlas.embed_url }}"{% if atlas.featured %} data-atlas-featured="{{ atlas.featured.id }}"{% endif %}>
     <div class="prompt">
-        <h2 class="prompt__command" id="atlas-heading"><span class="prompt__sigil">$</span> atlas open {{ atlas.slug }}</h2>
+        <h2 class="prompt__command" id="atlas-heading"><span class="prompt__sigil">$</span> <span data-atlas-command>atlas open {{ atlas.slug }}</span></h2>
         <a href="{{ atlas.url }}" target="_blank" rel="noopener">full screen ↗<span class="visually-hidden"> (opens in a new tab)</span></a>
     </div>
+    <div class="atlas__stage">
+    {% if atlas.stories %}
+    <aside class="atlas__log" aria-label="Stories" data-atlas-log hidden>
+        <div class="atlas__log-list" data-atlas-log-list>
+            <p class="atlas__log-head">◆ {{ atlas.stories|length }} stor{{ atlas.stories|length|pluralize:"y,ies" }} through the code</p>
+            <ol class="atlas__stories">
+                {% for story in atlas.stories %}
+                <li><button type="button" class="atlas__story" data-atlas-story="{{ story.id }}"><span class="atlas__story-name">{{ story.name }}</span>{% if story.summary %}<span class="atlas__story-summary">{{ story.summary }}</span>{% endif %}</button></li>
+                {% endfor %}
+            </ol>
+        </div>
+        <div class="atlas__log-story" data-atlas-log-story hidden></div>
+    </aside>
+    {% endif %}
     <div class="atlas__frame" data-atlas-frame>
         {% if atlas.poster_url %}
         <img class="atlas__poster" src="{{ atlas.poster_url }}" alt="Still of the {{ atlas.title }} atlas: the code's modules as a 3D map." loading="lazy">
@@ -14,8 +28,21 @@
             <g fill="rgba(244,236,232,0.45)"><circle cx="50" cy="160" r="6"/><circle cx="85" cy="40" r="5"/><circle cx="470" cy="140" r="6"/><circle cx="445" cy="35" r="5"/><circle cx="60" cy="315" r="5"/><circle cx="470" cy="315" r="6"/><circle cx="305" cy="330" r="5"/></g>
         </svg>
         {% endif %}
-        {# Without JavaScript this is a plain link to the full-screen viewer; atlas.js turns it into a click-to-load frame. #}
+        {# Without JavaScript these are plain links to the full-screen viewer; atlas.js turns them into a click-to-load frame. #}
+        {% if atlas.featured %}
+        <div class="atlas__lead">
+            <p class="atlas__lead-kicker">◆ a story through the code{% if atlas.stories|length > 1 %} · 1 of {{ atlas.stories|length }}{% endif %}</p>
+            <p class="atlas__lead-title">{{ atlas.featured.name }}</p>
+            {% if atlas.featured.summary %}<p class="atlas__lead-summary">{{ atlas.featured.summary }}</p>{% endif %}
+            <div class="atlas__lead-actions">
+                <a class="button cut" href="{{ atlas.url }}" target="_blank" rel="noopener" data-atlas-watch>▶ watch the story</a>
+                <a class="button button--outline cut" href="{{ atlas.url }}" target="_blank" rel="noopener" data-atlas-open data-hotkey="a">explore the map</a>
+            </div>
+        </div>
+        {% else %}
         <a class="button cut atlas__open" href="{{ atlas.url }}" target="_blank" rel="noopener" data-atlas-open data-hotkey="a">open atlas ▸</a>
+        {% endif %}
+    </div>
     </div>
     <p class="atlas__hint" data-atlas-hint>The 3D viewer loads when you open it.</p>
     {% if atlas.mapped_at or atlas.revision or entry.status %}
