@@ -235,8 +235,10 @@
     // #region Story log
     /**
      * @typedef {{ label: string, kind: string, pass: string | null }} Chapter
+     * @typedef {{ to: string, from: string | null, text: string, written: boolean }} Reason
+     *   Why the story came to this stop, as the map shows it while it travels there.
      * @typedef {{ story: { id: string, name: string, summary: string | null } | null, chapters?: Chapter[],
-     *   chapter?: number, caption?: string, playing?: boolean, seconds?: number }} Reading
+     *   chapter?: number, caption?: string, reason?: Reason | null, playing?: boolean, seconds?: number }} Reading
      */
 
     /**
@@ -390,6 +392,7 @@
             now.replaceChildren(
                 make("span", "atlas__now-number", at >= 0 ? `${String(at + 1).padStart(2, "0")} / ${String(reading.chapters?.length ?? 0).padStart(2, "0")}` : "the whole route"),
                 make("span", "atlas__now-label", chapter ? chapter.label : reading.story.name),
+                make("span", "atlas__now-why", chapter && reading.reason?.written ? `→ ${reading.reason.text}` : ""),
                 make("span", "atlas__now-caption", chapter && reading.caption && reading.caption !== chapter.label ? reading.caption : at < 0 ? reading.story.summary || "" : ""),
             );
             rows.forEach((row, i) => {

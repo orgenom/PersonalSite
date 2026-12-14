@@ -2112,25 +2112,29 @@
               ],
               "x-quote": "GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH"
             }
-          ]
+          ],
+          "why": "The port is Grafana's, so Grafana answers."
         },
         {
           "at": "obs/dashboard",
           "caption": "The provisioned dashboard JSON lays out the tiles and rows.",
           "via": "obs/grafana-consumes-dashboard",
-          "carries": "dashboard JSON"
+          "carries": "dashboard JSON",
+          "why": "The dashboard's layout lives in a provisioned JSON file."
         },
         {
           "at": "obs/prometheus",
           "caption": "Metric panels run PromQL against Prometheus.",
           "via": "obs/grafana-reads-prometheus",
-          "carries": "PromQL"
+          "carries": "PromQL",
+          "why": "Metric tiles need numbers, and Prometheus holds them."
         },
         {
           "at": "obs/loki",
           "caption": "Log panels and the search box run LogQL against Loki.",
           "via": "obs/grafana-reads-loki",
-          "carries": "LogQL"
+          "carries": "LogQL",
+          "why": "Log panels need lines, and Loki holds them."
         }
       ]
     },
@@ -2156,12 +2160,14 @@
         {
           "at": "obs/node-exporter",
           "caption": "node-exporter is asked for its metrics on 127.0.0.1:9100.",
-          "via": "obs/prometheus-scrapes-node"
+          "via": "obs/prometheus-scrapes-node",
+          "why": "Host numbers come from node-exporter, so it is scraped."
         },
         {
           "at": "obs/host/system",
           "caption": "It reads /proc, /sys and systemd over D-Bus to answer.",
-          "via": "obs/node-reads-system"
+          "via": "obs/node-reads-system",
+          "why": "node-exporter keeps nothing: it reads the kernel each time it is asked."
         }
       ]
     },
@@ -2188,7 +2194,8 @@
         {
           "at": "obs/blackbox",
           "caption": "The blackbox exporter receives the target and module.",
-          "via": "obs/prometheus-scrapes-blackbox"
+          "via": "obs/prometheus-scrapes-blackbox",
+          "why": "Prometheus can't make HTTP checks itself, so the blackbox exporter does."
         },
         {
           "at": "obs/watched/praxis-api",
@@ -2204,7 +2211,8 @@
               ],
               "x-quote": "http_2xx:"
             }
-          ]
+          ],
+          "why": "The target is the service, so the exporter calls it."
         },
         {
           "at": "obs/prometheus",
@@ -2220,7 +2228,8 @@
               ],
               "x-quote": "alert: ServiceDown"
             }
-          ]
+          ],
+          "why": "The probe's answer goes back as a metric Prometheus can alert on."
         }
       ]
     },
@@ -2248,12 +2257,14 @@
           "at": "obs/loki",
           "caption": "It pushes the line to Loki with unit, container, app and level labels.",
           "via": "obs/alloy-writes-loki",
-          "carries": "log line"
+          "carries": "log line",
+          "why": "Loki is where logs are kept and searched."
         },
         {
           "at": "obs/grafana",
           "caption": "The dashboard's log panels query it with LogQL.",
-          "via": "obs/grafana-reads-loki"
+          "via": "obs/grafana-reads-loki",
+          "why": "Stored lines are only useful once the dashboard shows them."
         }
       ]
     },
@@ -2280,23 +2291,27 @@
         {
           "at": "obs/host/system",
           "caption": "It checks for reboot-required and counts pending apt updates.",
-          "via": "obs/hostfacts-reads-system"
+          "via": "obs/hostfacts-reads-system",
+          "why": "Updates and reboots aren't metrics anything exports, so the script checks itself."
         },
         {
           "at": "obs/textfile",
           "caption": "It writes host_facts.prom, replacing the old file in one move.",
           "via": "obs/hostfacts-writes-textfile",
-          "carries": "host_facts.prom"
+          "carries": "host_facts.prom",
+          "why": "The facts have to be somewhere node-exporter can read them."
         },
         {
           "at": "obs/node-exporter",
           "caption": "node-exporter's textfile collector exposes the numbers.",
-          "via": "obs/node-reads-textfile"
+          "via": "obs/node-reads-textfile",
+          "why": "The textfile collector turns the file into metrics."
         },
         {
           "at": "obs/prometheus",
           "caption": "The next scrape stores them for the Updates and Reboot tiles.",
-          "via": "obs/prometheus-scrapes-node"
+          "via": "obs/prometheus-scrapes-node",
+          "why": "Prometheus only learns new numbers on a scrape."
         }
       ]
     },
@@ -2324,12 +2339,14 @@
         {
           "at": "obs/dashboard",
           "caption": "It writes the dashboard JSON in grafana/dashboards/.",
-          "via": "obs/build-generates-dashboard"
+          "via": "obs/build-generates-dashboard",
+          "why": "The dashboard is code: the script writes the JSON Grafana provisions."
         },
         {
           "at": "obs/grafana-ui",
           "caption": "It asks Grafana's admin API to reload provisioned dashboards.",
           "via": "obs/build-calls-ui",
+          "why": "A new file isn't shown until Grafana reloads it.",
           "condition": "Only if Grafana is up and .env holds the password."
         },
         {
@@ -2346,7 +2363,8 @@
               ],
               "x-quote": "updateIntervalSeconds: 30"
             }
-          ]
+          ],
+          "why": "The reload request makes Grafana read the new file now."
         }
       ]
     }

@@ -3239,7 +3239,8 @@
               ],
               "x-quote": "registerRootComponent(App);"
             }
-          ]
+          ],
+          "why": "The native side only starts React Native; the JavaScript App owns the screens."
         },
         {
           "at": "jasperlink/screens/auth",
@@ -3255,7 +3256,8 @@
               ],
               "x-quote": "name=\"LandingScreen\" component={LandingScreen}"
             }
-          ]
+          ],
+          "why": "The stack's first screen is the landing page."
         }
       ]
     },
@@ -3296,12 +3298,14 @@
               ],
               "x-quote": "await firebase.auth().createUserWithEmailAndPassword(Email, Password)"
             }
-          ]
+          ],
+          "why": "Accounts are Firebase's, so the form hands it the email and password."
         },
         {
           "at": "jasperlink/firestore/users",
           "caption": "The profile document is written under the student's email.",
           "via": "jasperlink/auth-writes-users",
+          "why": "Once the email is verified, the student needs a profile others can see.",
           "condition": "Only once the email is verified.",
           "carries": "profile",
           "evidence": [
@@ -3329,12 +3333,14 @@
                 102
               ]
             }
-          ]
+          ],
+          "why": "A new profile has to reach search, and a Cloud Function watches for it."
         },
         {
           "at": "jasperlink/external/algolia",
           "caption": "The student becomes searchable in the users index.",
-          "via": "jasperlink/index-sync-calls-algolia"
+          "via": "jasperlink/index-sync-calls-algolia",
+          "why": "The function copies the profile into Algolia's index."
         }
       ]
     },
@@ -3363,7 +3369,8 @@
           "at": "jasperlink/external/firebase-auth",
           "caption": "Firebase signs the student in.",
           "via": "jasperlink/auth-calls-firebase-auth",
-          "carries": "email + password"
+          "carries": "email + password",
+          "why": "Firebase checks the password."
         },
         {
           "at": "jasperlink/screens/feed",
@@ -3379,7 +3386,8 @@
               ],
               "x-quote": "if (user.emailVerified) {"
             }
-          ]
+          ],
+          "why": "Signed in and verified, the student goes to the feed."
         },
         {
           "at": "jasperlink/firestore/posts",
@@ -3395,7 +3403,8 @@
               ],
               "x-quote": "const posts_query = query (collectionGroup (db, 'posts'), orderBy(\"timestamp\", \"desc\"));"
             }
-          ]
+          ],
+          "why": "The feed is the posts collections."
         }
       ]
     },
@@ -3424,6 +3433,7 @@
           "at": "jasperlink/storage",
           "caption": "Upload sends the photo to Storage and keeps its download URL.",
           "via": "jasperlink/feed-writes-storage",
+          "why": "Firestore holds text, so the photo goes to Storage first.",
           "condition": "Only if the student taps Upload.",
           "carries": "photo",
           "evidence": [
@@ -3453,7 +3463,8 @@
               ],
               "x-quote": "addDoc(collection(db,`posts/${post}/`,\"posts\"),{"
             }
-          ]
+          ],
+          "why": "With the photo's URL known, the post itself is written."
         }
       ]
     },
@@ -3492,7 +3503,8 @@
               ],
               "x-quote": "color={like ? \"green\" :\"white\"} />"
             }
-          ]
+          ],
+          "why": "The like bar is a shared component in modules."
         },
         {
           "at": "jasperlink/firestore/reactions",
@@ -3508,7 +3520,8 @@
               ],
               "x-quote": "addDoc(collection(db,\"reactions\"), {"
             }
-          ]
+          ],
+          "why": "A like is a document, so it outlives the screen."
         }
       ]
     },
@@ -3548,7 +3561,8 @@
               ],
               "x-quote": "addDoc (collection (db,`comments/${auth.currentUser?.email}/`,\"comments\"), {"
             }
-          ]
+          ],
+          "why": "Comments are stored in their own collection."
         },
         {
           "at": "jasperlink/screens/comments",
@@ -3564,7 +3578,8 @@
               ],
               "x-quote": "const comments_query = query (collectionGroup (db, 'comments'));"
             }
-          ]
+          ],
+          "why": "The list shows what was written, read back from Firestore."
         }
       ]
     },
@@ -3604,7 +3619,8 @@
               ],
               "x-quote": "indexName=\"users\""
             }
-          ]
+          ],
+          "why": "Search by name is Algolia's job, not Firestore's."
         },
         {
           "at": "jasperlink/screens/search",
@@ -3620,7 +3636,8 @@
               ],
               "x-quote": "navigation.navigate('SearchProfiles', {"
             }
-          ]
+          ],
+          "why": "A hit is only a name; the profile screen shows the rest."
         },
         {
           "at": "jasperlink/firestore/users",
@@ -3636,7 +3653,8 @@
               ],
               "x-quote": "const user = query(collection(db,`users`), where (\"Email\",\"==\", itemEmail));"
             }
-          ]
+          ],
+          "why": "The full profile lives in Firestore."
         },
         {
           "at": "jasperlink/firestore/friends",
@@ -3653,7 +3671,8 @@
               ],
               "x-quote": "setDoc(doc(db,`friends/${itemEmail}`),{"
             }
-          ]
+          ],
+          "why": "A friendship is a document of its own."
         }
       ]
     },
@@ -3692,7 +3711,8 @@
               ],
               "x-quote": "const read_posts= query (collectionGroup (db, `friends`)"
             }
-          ]
+          ],
+          "why": "The inbox is the student's friends list."
         },
         {
           "at": "jasperlink/firestore/chats",
@@ -3709,7 +3729,8 @@
               ],
               "x-quote": "addDoc(collection(db, \"chats\"), {"
             }
-          ]
+          ],
+          "why": "A sent message is a document in chats."
         },
         {
           "at": "jasperlink/screens/messaging",
@@ -3725,7 +3746,8 @@
               ],
               "x-quote": "const unsubscribe = onSnapshot(chatting, (querySnapshot) => {"
             }
-          ]
+          ],
+          "why": "A live snapshot shows it in every open room at once."
         }
       ]
     },
@@ -3754,6 +3776,7 @@
           "at": "jasperlink/storage",
           "caption": "The photo is uploaded under the student's email.",
           "via": "jasperlink/profile-writes-storage",
+          "why": "Firestore holds text, so the photo goes to Storage first.",
           "condition": "Only if the student taps Upload.",
           "carries": "photo",
           "evidence": [
@@ -3783,7 +3806,8 @@
               ],
               "x-quote": "updateDoc(doc(db,`users/${auth.currentUser?.email}`),{"
             }
-          ]
+          ],
+          "why": "The new details are saved on the profile."
         },
         {
           "at": "jasperlink/external/index-sync",
@@ -3798,12 +3822,14 @@
                 518
               ]
             }
-          ]
+          ],
+          "why": "A changed profile has to reach search, and a Cloud Function watches for it."
         },
         {
           "at": "jasperlink/external/algolia",
           "caption": "Search results show the new details.",
-          "via": "jasperlink/index-sync-calls-algolia"
+          "via": "jasperlink/index-sync-calls-algolia",
+          "why": "The function updates Algolia's copy."
         }
       ]
     },

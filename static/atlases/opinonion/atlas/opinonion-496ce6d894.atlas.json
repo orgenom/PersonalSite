@@ -5268,7 +5268,8 @@
           ],
           "state": {
             "to": "running"
-          }
+          },
+          "why": "The side panel can't touch the page; the service worker runs the analysis."
         },
         {
           "at": "opinonion/extension/content",
@@ -5284,7 +5285,8 @@
               ],
               "x-quote": "extracted = await chrome.tabs.sendMessage(tabId, { type: \"extract\" }"
             }
-          ]
+          ],
+          "why": "Only the content script can read the page."
         },
         {
           "at": "opinonion/extension/extract",
@@ -5301,7 +5303,8 @@
               "x-quote": "const ex = extractFromDom(document);"
             }
           ],
-          "carries": "article text"
+          "carries": "article text",
+          "why": "Extraction has to keep a map back to the page so highlights land on the right text."
         },
         {
           "at": "opinonion/extension/core",
@@ -5318,7 +5321,8 @@
               "x-quote": "const result = await analyzeArticle(extracted.article, {"
             }
           ],
-          "carries": "article text"
+          "carries": "article text",
+          "why": "The text is ready, so the shared pipeline takes over."
         },
         {
           "at": "opinonion/extension/segment",
@@ -5334,7 +5338,8 @@
               ],
               "x-quote": "const segments = segmenter.segment(article.text);"
             }
-          ]
+          ],
+          "why": "Everything after works per sentence, so the text is split first."
         },
         {
           "at": "opinonion/extension/voice",
@@ -5350,7 +5355,8 @@
               ],
               "x-quote": "const voices = voiceDetector.detect(article.text, segments);"
             }
-          ]
+          ],
+          "why": "A quote isn't the author's opinion, so each sentence's voice is set first."
         },
         {
           "at": "opinonion/extension/heuristics",
@@ -5366,7 +5372,8 @@
               ],
               "x-quote": "for (const c of h.detect("
             }
-          ]
+          ],
+          "why": "Cheap, explainable cues come before the model."
         },
         {
           "at": "opinonion/extension/analyzers",
@@ -5383,7 +5390,8 @@
               "x-quote": "const { predictions, model, warnings: aw, document } = await analyzer.analyze("
             }
           ],
-          "carries": "label probabilities"
+          "carries": "label probabilities",
+          "why": "The model gives the labels the cues can't."
         },
         {
           "at": "opinonion/chrome-storage/tab-results",
@@ -5404,7 +5412,8 @@
             "to": "done",
             "of": "opinonion/extension/background"
           },
-          "carries": "AnalysisResult"
+          "carries": "AnalysisResult",
+          "why": "The result has to outlive the panel, so it's kept per tab."
         },
         {
           "at": "opinonion/extension/render",
@@ -5420,7 +5429,8 @@
               ],
               "x-quote": "highlighter.render(r, map!, {"
             }
-          ]
+          ],
+          "why": "The reader sees the result on the page itself."
         },
         {
           "at": "opinonion/extension/sidepanel",
@@ -5436,7 +5446,8 @@
               ],
               "x-quote": "if (msg.type === \"analysis-state\" && msg.tabId === tabId) show(msg.state);"
             }
-          ]
+          ],
+          "why": "The panel lists every sentence too, so it's told the result is in."
         }
       ]
     },
@@ -5485,7 +5496,8 @@
               ],
               "x-quote": "env.allowRemoteModels = false;"
             }
-          ]
+          ],
+          "why": "The offscreen document runs the model the extension ships with."
         }
       ]
     },
@@ -5556,17 +5568,20 @@
               ],
               "x-quote": "probs = backend.classify(sentences, title=title)"
             }
-          ]
+          ],
+          "why": "The server's route parses the request into sentences."
         },
         {
           "at": "opinonion/python/backends",
           "caption": "The backend the server was started with answers.",
-          "via": "opinonion/python.serve-uses-python.backends"
+          "via": "opinonion/python.serve-uses-python.backends",
+          "why": "The server only parses: its backend does the labelling."
         },
         {
           "at": "opinonion/models",
           "caption": "The student checkpoint answers on the GPU.",
           "via": "opinonion/python.backends-reads-models",
+          "why": "The student backend answers from its trained checkpoint.",
           "condition": "Only when served with --backend student."
         }
       ]
@@ -5606,7 +5621,8 @@
               ],
               "x-quote": "if (u) overlay?.showCard(u, e.clientX, e.clientY);"
             }
-          ]
+          ],
+          "why": "The card is drawn by the render module."
         },
         {
           "at": "opinonion/extension/sidepanel",
@@ -5622,7 +5638,8 @@
               ],
               "x-quote": "if (msg.type === \"unit-hovered\""
             }
-          ]
+          ],
+          "why": "The panel follows the hover so the reader can find the row."
         }
       ]
     },
@@ -5661,7 +5678,8 @@
               ],
               "x-quote": "await saveConfig(config);"
             }
-          ]
+          ],
+          "why": "Settings sync across the reader's browsers."
         },
         {
           "at": "opinonion/chrome-storage/secrets",
@@ -5678,7 +5696,8 @@
               "x-quote": "await saveSecrets(secrets);"
             }
           ],
-          "carries": "API keys"
+          "carries": "API keys",
+          "why": "Keys must not sync, so they stay on this machine."
         }
       ]
     },
@@ -5706,7 +5725,8 @@
         {
           "at": "opinonion/extension/static",
           "caption": "Manifest, HTML shells and icons are copied as they are.",
-          "via": "opinonion/extension.build-consumes-extension.static"
+          "via": "opinonion/extension.build-consumes-extension.static",
+          "why": "The static files go into dist/ unchanged."
         },
         {
           "at": "opinonion/extension/contexts",
@@ -5722,7 +5742,8 @@
               ],
               "x-quote": "format: \"iife\","
             }
-          ]
+          ],
+          "why": "The scripts need bundling: one file per extension context."
         }
       ]
     },
@@ -5761,7 +5782,8 @@
               ],
               "x-quote": "seen = {json.loads(line)[\"id\"] for line in f if line.strip()}"
             }
-          ]
+          ],
+          "why": "Fetching resumes, so it checks what the corpus already has."
         },
         {
           "at": "opinonion/python/sources",
@@ -5777,18 +5799,21 @@
               ],
               "x-quote": "for art in SOURCES[source_name](client, limit=limit + len(seen), **opts):"
             }
-          ]
+          ],
+          "why": "Each site is a registered source with its own paging."
         },
         {
           "at": "opinonion/outside/wikinews",
           "caption": "Articles and their licence come back from the site's API.",
           "via": "opinonion/python.sources-calls-outside.wikinews",
-          "carries": "articles with licence"
+          "carries": "articles with licence",
+          "why": "The articles and their licence come from the site's API."
         },
         {
           "at": "opinonion/data/corpus",
           "caption": "Each new article is appended as a JSONL line.",
-          "via": "opinonion/python.corpus-writes-data.corpus"
+          "via": "opinonion/python.corpus-writes-data.corpus",
+          "why": "New articles are appended to the corpus files."
         }
       ]
     },
@@ -5827,12 +5852,14 @@
               ],
               "x-quote": "if not missing:"
             }
-          ]
+          ],
+          "why": "Labelling resumes, so it checks what is already labelled."
         },
         {
           "at": "opinonion/data/corpus",
           "caption": "The article text is split into sentences.",
-          "via": "opinonion/python.corpus-reads-data.corpus"
+          "via": "opinonion/python.corpus-reads-data.corpus",
+          "why": "The articles to label are in the corpus."
         },
         {
           "at": "opinonion/python/backends",
@@ -5848,7 +5875,8 @@
               ],
               "x-quote": "got = backend.classify_heads(texts, title=title, heads=missing)"
             }
-          ]
+          ],
+          "why": "The backend is what gets asked about each sentence."
         },
         {
           "at": "opinonion/outside/gemini",
@@ -5864,13 +5892,15 @@
               ],
               "x-quote": "rpm: float | None = 150, tpm: float | None = 45_000"
             }
-          ]
+          ],
+          "why": "The gemini backend asks Gemini."
         },
         {
           "at": "opinonion/data/teacher",
           "caption": "The full probability vectors are appended per article.",
           "via": "opinonion/python.corpus-writes-data.teacher",
-          "carries": "soft labels"
+          "carries": "soft labels",
+          "why": "The answers are the soft labels the student learns from."
         }
       ]
     },
@@ -5909,23 +5939,27 @@
               ],
               "x-quote": "print(json.dumps(train(args.data, args.out, cfg), indent=2))"
             }
-          ]
+          ],
+          "why": "Training is its own module."
         },
         {
           "at": "opinonion/data/teacher",
           "caption": "Teacher records become sentence and article examples, split by article.",
-          "via": "opinonion/python.train-reads-data.teacher"
+          "via": "opinonion/python.train-reads-data.teacher",
+          "why": "The student learns from the teacher's labels."
         },
         {
           "at": "opinonion/outside/hf-hub",
           "caption": "The base encoder is downloaded with one output per head option.",
-          "via": "opinonion/python.train-calls-outside.hf-hub"
+          "via": "opinonion/python.train-calls-outside.hf-hub",
+          "why": "The student starts from a pretrained encoder on the Hub."
         },
         {
           "at": "opinonion/models",
           "caption": "The best epoch and a per-head temperature are saved.",
           "via": "opinonion/python.train-writes-models",
-          "carries": "checkpoint and calibration"
+          "carries": "checkpoint and calibration",
+          "why": "The best epoch is kept, ready to serve or export."
         }
       ]
     },
@@ -5953,18 +5987,21 @@
         {
           "at": "opinonion/python/export",
           "caption": "Export starts.",
-          "via": "opinonion/python.cli-uses-python.export"
+          "via": "opinonion/python.cli-uses-python.export",
+          "why": "Export is its own module."
         },
         {
           "at": "opinonion/models",
           "caption": "The trained checkpoint is converted to ONNX.",
-          "via": "opinonion/python.export-reads-models"
+          "via": "opinonion/python.export-reads-models",
+          "why": "Export starts from the trained checkpoint."
         },
         {
           "at": "opinonion/student-onnx",
           "caption": "ONNX, int8 copy, tokenizer and calibration land in the extension's static folder.",
           "via": "opinonion/python.export-generates-student-onnx",
-          "carries": "model.onnx"
+          "carries": "model.onnx",
+          "why": "The extension can only run what's in its static folder."
         }
       ]
     },
@@ -6003,12 +6040,14 @@
               ],
               "x-quote": "todo = [r for r in rows if r[\"sentence_id\"] not in done]"
             }
-          ]
+          ],
+          "why": "Eval is its own module, and resumes a run."
         },
         {
           "at": "opinonion/data/eval",
           "caption": "Gold sentences for the chosen split are loaded.",
-          "via": "opinonion/python.eval-reads-data.eval"
+          "via": "opinonion/python.eval-reads-data.eval",
+          "why": "The gold sentences are what each backend is judged on."
         },
         {
           "at": "opinonion/python/backends",
@@ -6024,19 +6063,22 @@
               ],
               "x-quote": "probs = backend.classify([r[\"sentence\"] for r in chunk], isolated=True, both_orders=both_orders)"
             }
-          ]
+          ],
+          "why": "The backend under test labels them."
         },
         {
           "at": "opinonion/outside/jev",
           "caption": "A hosted decision model answers each batch.",
           "via": "opinonion/python.backends-calls-outside.jev",
+          "why": "This preset's model is hosted, so batches go out over HTTPS.",
           "condition": "When the backend is systemone with a Jev preset."
         },
         {
           "at": "opinonion/data/runs",
           "caption": "Predictions are appended as JSONL.",
           "via": "opinonion/python.eval-writes-data.runs",
-          "carries": "probabilities per sentence"
+          "carries": "probabilities per sentence",
+          "why": "Predictions are kept so a run can be scored later."
         }
       ]
     },
@@ -6064,13 +6106,15 @@
         {
           "at": "opinonion/python/eval",
           "caption": "Scoring starts at the chosen level, binary or five-way.",
-          "via": "opinonion/python.cli-uses-python.eval"
+          "via": "opinonion/python.cli-uses-python.eval",
+          "why": "Scoring is part of the eval module."
         },
         {
           "at": "opinonion/data/runs",
           "caption": "Predictions are read back and matched to gold sentences.",
           "via": "opinonion/python.eval-reads-data.runs",
-          "carries": "macro-F1, Brier, ECE"
+          "carries": "macro-F1, Brier, ECE",
+          "why": "The scores come from the stored predictions."
         }
       ]
     },
@@ -6109,12 +6153,14 @@
               ],
               "x-quote": "allow_origin_regex=r\"chrome-extension://.*\""
             }
-          ]
+          ],
+          "why": "uvicorn serves the FastAPI app."
         },
         {
           "at": "opinonion/python/backends",
           "caption": "The student backend is built.",
-          "via": "opinonion/python.serve-uses-python.backends"
+          "via": "opinonion/python.serve-uses-python.backends",
+          "why": "The app is built around one backend."
         },
         {
           "at": "opinonion/models",
@@ -6130,7 +6176,8 @@
               ],
               "x-quote": "self.device = device or (\"cuda\" if torch.cuda.is_available() else \"cpu\")"
             }
-          ]
+          ],
+          "why": "The student backend needs its checkpoint."
         }
       ]
     }

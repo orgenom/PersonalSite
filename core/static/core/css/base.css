@@ -2499,6 +2499,14 @@ kbd {
 .atlas__now-caption:empty {
     display: none;
 }
+.atlas__now-why {
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--accent);
+}
+.atlas__now-why:empty {
+    display: none;
+}
 .atlas__log-pick {
     width: 100%;
     padding: 12px;

@@ -3766,7 +3766,8 @@
               ],
               "x-quote": "entry = store.get(self.entry_type, kwargs[\"slug\"])"
             }
-          ]
+          ],
+          "why": "Django matches the path; the view for project pages takes it from here."
         },
         {
           "at": "personalsite/core/content",
@@ -3782,7 +3783,8 @@
               ],
               "x-quote": "def get_store() -> ContentStore:"
             }
-          ]
+          ],
+          "why": "The view keeps no content itself: entries come from the content store."
         },
         {
           "at": "personalsite/content",
@@ -3799,7 +3801,8 @@
               "x-quote": "for path in sorted(folder.glob(\"*.md\"))"
             }
           ],
-          "carries": "front matter + body"
+          "carries": "front matter + body",
+          "why": "The store's entries are Markdown files in the repository."
         },
         {
           "at": "personalsite/core/atlas",
@@ -3815,7 +3818,8 @@
               ],
               "x-quote": "context[\"atlas\"] = find_atlas(context[\"entry\"].atlas)"
             }
-          ]
+          ],
+          "why": "With the entry loaded, the view asks whether the project has a published atlas."
         },
         {
           "at": "personalsite/atlases",
@@ -3832,6 +3836,7 @@
               "x-quote": "viewer = static(f\"{prefix}/{viewer_dir}/index.html\")"
             }
           ],
+          "why": "An atlas counts only if its files are really in static/atlases.",
           "condition": "Only when the project names an atlas."
         },
         {
@@ -3848,7 +3853,8 @@
               ],
               "x-quote": "data-atlas-embed"
             }
-          ]
+          ],
+          "why": "Everything is found, so the template can draw the page."
         },
         {
           "at": "personalsite/atlases",
@@ -3865,6 +3871,7 @@
               "x-quote": "function show(view) {"
             }
           ],
+          "why": "The poster is a placeholder: the real viewer loads only when asked.",
           "condition": "Only when the visitor clicks and the browser has WebGL."
         }
       ]
@@ -3905,7 +3912,8 @@
               ],
               "x-quote": "limit, window = settings.COMMENT_RATE_LIMIT"
             }
-          ]
+          ],
+          "why": "The form goes to the server, which decides whether a comment is allowed."
         },
         {
           "at": "personalsite/comments/services",
@@ -3922,6 +3930,7 @@
               "x-quote": "def moderate(target_type: str, target: Entry, body: str, name: str = \"\") -> ModerationOutcome:"
             }
           ],
+          "why": "A valid form is handed to the service layer, which owns moderation.",
           "condition": "Unless the honeypot field was filled."
         },
         {
@@ -3938,7 +3947,8 @@
               ],
               "x-quote": "def review(self, submission: Submission) -> ModerationOutcome:"
             }
-          ]
+          ],
+          "why": "The service never judges text itself; the Moderator does."
         },
         {
           "at": "personalsite/comments/backends",
@@ -3954,7 +3964,8 @@
               ],
               "x-quote": "COMMENT_MODERATION = {"
             }
-          ]
+          ],
+          "why": "The Moderator only orders the checks: the backends do the judging."
         },
         {
           "at": "personalsite/gemini",
@@ -3971,6 +3982,7 @@
               "x-quote": "with urlopen(request, timeout=self.timeout) as response:"
             }
           ],
+          "why": "Local checks passed, so the comment goes to Gemini for a second opinion.",
           "condition": "Skipped once a local check has rejected."
         },
         {
@@ -3992,7 +4004,8 @@
           "state": {
             "to": "pending",
             "of": "personalsite/comments/services"
-          }
+          },
+          "why": "With a verdict in hand, the comment can be created."
         },
         {
           "at": "personalsite/sqlite",
@@ -4008,7 +4021,8 @@
               ],
               "x-quote": "message = \"Posted.\" if comment_status == Status.APPROVED"
             }
-          ]
+          ],
+          "why": "A comment has to be stored before the page can show it or the owner review it."
         }
       ]
     },
@@ -4048,7 +4062,8 @@
               ],
               "x-quote": "if not duplicates:"
             }
-          ]
+          ],
+          "why": "Each held comment goes back through the same service the form uses."
         },
         {
           "at": "personalsite/comments/moderation",
@@ -4064,7 +4079,8 @@
               ],
               "x-quote": "outcome = moderator.review(Submission("
             }
-          ]
+          ],
+          "why": "The service hands the stored text to the Moderator again."
         },
         {
           "at": "personalsite/gemini",
@@ -4080,7 +4096,8 @@
               ],
               "x-quote": "def check(self, submission: Submission) -> ModerationResult:"
             }
-          ]
+          ],
+          "why": "The earlier failure was Gemini's, so Gemini is asked again."
         },
         {
           "at": "personalsite/sqlite",
@@ -4096,7 +4113,8 @@
               ],
               "x-quote": "def recheck(comment: Comment, *, duplicates: bool = False) -> Comment:"
             }
-          ]
+          ],
+          "why": "The new verdict has to be saved on the comment."
         }
       ]
     },
@@ -4135,7 +4153,8 @@
               ],
               "x-quote": "@admin.register(Comment)"
             }
-          ]
+          ],
+          "why": "Comments have their own admin page, registered by the comments app."
         },
         {
           "at": "personalsite/sqlite",
@@ -4155,7 +4174,8 @@
           "state": {
             "to": "approved",
             "of": "personalsite/comments/services"
-          }
+          },
+          "why": "The owner's decision is saved to the comment's row."
         }
       ]
     },
@@ -4196,6 +4216,7 @@
               "x-quote": "if args.push:"
             }
           ],
+          "why": "The host pulls from GitHub, so the branch has to be there first.",
           "condition": "Only with --push."
         },
         {
@@ -4212,7 +4233,8 @@
               ],
               "x-quote": "ssh(args.host, script, args.dry_run, tty=bool(INTERACTIVE & set(steps)))"
             }
-          ]
+          ],
+          "why": "Everything else happens on the host, reached over SSH."
         },
         {
           "at": "personalsite/github",
@@ -4228,7 +4250,8 @@
               ],
               "x-quote": "\"sync\": \"git fetch --prune origin"
             }
-          ]
+          ],
+          "why": "The host's clone has to match the branch before it builds."
         },
         {
           "at": "personalsite/scripts/changelog",
@@ -4244,7 +4267,8 @@
               ],
               "x-quote": "# The container has no git, so the Recent Log is written on the host before the image is built."
             }
-          ]
+          ],
+          "why": "The Recent Log needs the commit list, and only the host's clone has git."
         },
         {
           "at": "personalsite/recent-log",
@@ -4261,7 +4285,8 @@
               "x-quote": "DEFAULT_TYPES = (\"feat\", \"fix\", \"style\")"
             }
           ],
-          "carries": "commit list"
+          "carries": "commit list",
+          "why": "The script's output is a file the image will carry."
         },
         {
           "at": "personalsite/deploy",
@@ -4277,7 +4302,8 @@
               ],
               "x-quote": "RUN python manage.py collectstatic --noinput"
             }
-          ]
+          ],
+          "why": "The new code and changelog are in place, so the container is rebuilt."
         },
         {
           "at": "personalsite/config",
@@ -4293,7 +4319,8 @@
               ],
               "x-quote": "CMD [\"gunicorn\", \"personal_site.wsgi:application\""
             }
-          ]
+          ],
+          "why": "The rebuilt image starts the Django app under gunicorn."
         },
         {
           "at": "personalsite/comments/model",
@@ -4309,7 +4336,8 @@
               ],
               "x-quote": "\"migrate\": f\"docker compose exec -T {SERVICE} python manage.py migrate --noinput\""
             }
-          ]
+          ],
+          "why": "The app is up, so its models can migrate the database."
         },
         {
           "at": "personalsite/sqlite",
@@ -4325,7 +4353,8 @@
               ],
               "x-quote": "- site-data:/app/data"
             }
-          ]
+          ],
+          "why": "Migrations change the schema in the SQLite file on the volume."
         }
       ]
     },
@@ -4366,6 +4395,7 @@
               "x-quote": "command = [\"claude\", \"-p\", prompt,"
             }
           ],
+          "why": "A remap needs an agent to read the code again, and Claude Code does that.",
           "condition": "Only for remap."
         },
         {
@@ -4382,7 +4412,8 @@
               ],
               "x-quote": "run([*codeatlas, \"publish\", str(atlas), \"--out\", str(site_dir), \"--title\", entry.title])"
             }
-          ]
+          ],
+          "why": "Whether remapped or not, CodeAtlas turns the atlas into a site."
         },
         {
           "at": "personalsite/atlases",
@@ -4399,7 +4430,8 @@
               "x-quote": "replace_dir(data_tmp, STATIC / entry.slug)"
             }
           ],
-          "carries": "site.json + atlas data"
+          "carries": "site.json + atlas data",
+          "why": "The site is published where Django serves static files."
         }
       ]
     },
@@ -4438,7 +4470,8 @@
               ],
               "x-quote": "context[\"log\"] = recent_log()"
             }
-          ]
+          ],
+          "why": "The URL belongs to the Recent Log view."
         },
         {
           "at": "personalsite/core/changelog",
@@ -4454,7 +4487,8 @@
               ],
               "x-quote": "def recent_log(limit: int | None = None) -> list[LogEntry]:"
             }
-          ]
+          ],
+          "why": "The log's entries come from changelog.py, not from the database."
         },
         {
           "at": "personalsite/recent-log",
@@ -4470,7 +4504,8 @@
               ],
               "x-quote": "path = Path(settings.RECENT_LOG_FILE)"
             }
-          ]
+          ],
+          "why": "changelog.py only parses: the entries are in the file the deploy wrote."
         },
         {
           "at": "personalsite/core/ui",
@@ -4486,7 +4521,8 @@
               ],
               "x-quote": "template_name = \"core/log.html\""
             }
-          ]
+          ],
+          "why": "The entries are ready, so the template lists them."
         }
       ]
     }

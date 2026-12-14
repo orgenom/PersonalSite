@@ -1,10 +1,10 @@
 {
   "site_version": 1,
   "title": "Praxis",
-  "atlas": "atlas/praxis-c504f99064.atlas.json",
-  "vocab": "vocab-c504f99064.json",
-  "overlay": "atlas/praxis-c504f99064.overlay.json",
-  "published_at": "2026-12-14T06:42:23Z",
+  "atlas": "atlas/praxis-7dcbf6283d.atlas.json",
+  "vocab": "vocab-7dcbf6283d.json",
+  "overlay": "atlas/praxis-7dcbf6283d.overlay.json",
+  "published_at": "2026-12-14T15:58:48Z",
   "generated_at": "2026-12-14T05:12:37Z",
   "sources": [
     {

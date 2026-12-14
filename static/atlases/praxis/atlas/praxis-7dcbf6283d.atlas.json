@@ -26027,6 +26027,7 @@
           "at": "api/riot",
           "via": "api/services/lol/worker-uses-api/riot",
           "caption": "archive_missing asks the Riot client for the match document.",
+          "why": "Every Riot call goes through the shared, rate-limited Riot client.",
           "evidence": [
             {
               "source": "api",
@@ -26043,12 +26044,14 @@
           "at": "api/external/riot-api",
           "via": "api/riot-calls-riot-api",
           "caption": "Riot's match-v5 answers, or 404 while the match is not published yet.",
+          "why": "The match document is Riot's, so Riot is asked for it.",
           "carries": "Riot match JSON"
         },
         {
           "at": "api/services/games",
           "via": "api/services/lol/worker-uses-api/services/games",
           "caption": "The match is ingested and each report is matched to its participant.",
+          "why": "A stored match lets each report be confirmed against its players.",
           "evidence": [
             {
               "source": "api",
@@ -26064,12 +26067,14 @@
         {
           "at": "api/repositories",
           "via": "api/services/lol/worker-uses-api/repositories",
-          "caption": "Payload, participants and confirmed report rows are written in their own transaction."
+          "caption": "Payload, participants and confirmed report rows are written in their own transaction.",
+          "why": "Only the repositories write rows."
         },
         {
           "at": "api/postgres",
           "via": "api/repositories-writes-postgres",
           "caption": "lol.match_payloads keeps Riot's match and timeline unchanged.",
+          "why": "The payload is kept as Riot sent it, in the database.",
           "carries": "lol.match_payloads",
           "state": {
             "to": "complete",
@@ -26271,17 +26276,20 @@
         {
           "at": "api/migrations",
           "via": "api/image-runs-migrations",
-          "caption": "alembic upgrade head applies the revision chain."
+          "caption": "alembic upgrade head applies the revision chain.",
+          "why": "The schema must be at head before the app serves anything."
         },
         {
           "at": "api/postgres",
           "via": "api/migrations-writes-postgres",
-          "caption": "Every domain schema is brought to head."
+          "caption": "Every domain schema is brought to head.",
+          "why": "Migrations change the database itself."
         },
         {
           "at": "api/app/lifespan",
           "via": "api/image-builds-app",
           "caption": "uvicorn imports the app; lifespan refuses to start without the JWT secret and bot key.",
+          "why": "With the schema ready, uvicorn imports the app and runs its lifespan.",
           "evidence": [
             {
               "source": "api",
@@ -26298,6 +26306,7 @@
           "at": "api/riot",
           "via": "api/app/lifespan-uses-api/riot",
           "caption": "The shared Riot, deadlock-api and icon clients are created on app.state.",
+          "why": "Every request and worker shares the clients that lifespan creates.",
           "evidence": [
             {
               "source": "api",
@@ -26314,6 +26323,7 @@
           "at": "api/services/sweep",
           "via": "api/app/lifespan-uses-api/services/sweep",
           "caption": "With sync on, the hourly sweep, the League worker and the fetch lane start as tasks.",
+          "why": "The background work runs as tasks started in lifespan.",
           "condition": "Only while SYNC_ENABLED is true.",
           "evidence": [
             {
@@ -26331,6 +26341,7 @@
           "at": "api/services/lol/crawler",
           "via": "api/app/lifespan-uses-api/services/lol/crawler",
           "caption": "The benchmark crawler starts too when it is switched on.",
+          "why": "The crawler is one more background task, off by default.",
           "condition": "Only with BENCHMARK_CRAWL_ENABLED.",
           "evidence": [
             {
@@ -26640,12 +26651,14 @@
         {
           "at": "api/app/main",
           "via": "api/rest-api-calls-main",
-          "caption": "The app routes it to the media routers."
+          "caption": "The app routes it to the media routers.",
+          "why": "Every route lives under /api/v1, mounted in main.py."
         },
         {
           "at": "api/routers/media",
           "via": "api/main-mounts-media",
           "caption": "The handler requires a user and loads the account's entitlements.",
+          "why": "The media routers own uploads.",
           "evidence": [
             {
               "source": "api",
@@ -26661,12 +26674,14 @@
         {
           "at": "api/services/billing",
           "via": "api/routers/media-uses-api/services/billing",
-          "caption": "The entitled gate reads plan and overrides; the free plan allows no recordings."
+          "caption": "The entitled gate reads plan and overrides; the free plan allows no recordings.",
+          "why": "Uploading recordings is a paid feature, so the plan is checked."
         },
         {
           "at": "api/services/media",
           "via": "api/routers/media-uses-api/services/media",
           "caption": "recording_uploads.create checks limits and opens or resumes a multipart upload.",
+          "why": "With the plan known, the upload's size and limits can be checked.",
           "evidence": [
             {
               "source": "api",
@@ -26683,6 +26698,7 @@
           "at": "api/object-storage",
           "via": "api/media-writes-object-storage",
           "caption": "Storage creates the upload in the private bucket; the PC then PUTs parts to signed URLs.",
+          "why": "The file goes to storage directly from the PC, so storage opens the upload.",
           "evidence": [
             {
               "source": "api",
@@ -27088,6 +27104,7 @@
         {
           "at": "bot/praxis_bot/configuration",
           "caption": "The guild's astronomy config is read; off or no channel ends here.",
+          "why": "A server only gets posts when its astronomy config says so.",
           "via": "bot/apod-scheduler-reads-config",
           "evidence": [
             {
@@ -27104,6 +27121,7 @@
         {
           "at": "bot/praxis_bot/api_client",
           "caption": "Last daily post and post history come from the API; due_posts decides what is due.",
+          "why": "Whether a post is due depends on what was posted before, kept by praxis-api.",
           "via": "bot/apod-scheduler-uses-api-client",
           "evidence": [
             {
@@ -27120,6 +27138,7 @@
         {
           "at": "bot/praxis_bot/cogs/astronomy/nasa",
           "caption": "The day's entry is read from the API cache, or from NASA on a miss.",
+          "why": "A post is due, so it needs the day's picture.",
           "via": "bot/cogs-astronomy-scheduler-uses-cogs-astronomy-nasa",
           "condition": "Only when a post is due.",
           "evidence": [
@@ -27137,12 +27156,14 @@
         {
           "at": "praxis/discord",
           "caption": "The APOD card is posted to the configured channel.",
+          "why": "The picture goes to the server's chosen channel.",
           "via": "bot/apod-scheduler-posts-discord",
           "condition": "Unsupported media is recorded as skipped instead."
         },
         {
           "at": "api",
           "caption": "POST /guilds/{id}/apod/posts records the message so it is not posted twice.",
+          "why": "praxis-api records the post so it is not posted twice.",
           "via": "bot/api-client-calls-api-apod",
           "carries": "post record",
           "evidence": [
@@ -27183,11 +27204,13 @@
         {
           "at": "bot/praxis_bot/configuration",
           "caption": "Each platform's status-alerts config is read; off or no channel skips it.",
+          "why": "A server only gets alerts for platforms it switched on.",
           "via": "bot/alerts-reads-config"
         },
         {
           "at": "bot/praxis_bot/api_client",
           "caption": "lol.status refreshes the platform, then lol.incidents lists its incidents.",
+          "why": "Incidents are fetched and stored by praxis-api, reached through the API client.",
           "via": "bot/alerts-uses-api-client",
           "evidence": [
             {
@@ -27204,11 +27227,13 @@
         {
           "at": "api",
           "caption": "praxis-api refreshes stored incidents from Riot and returns them.",
+          "why": "praxis-api is the one that talks to Riot about status.",
           "via": "bot/api-client-calls-api-lol"
         },
         {
           "at": "praxis/discord",
           "caption": "Each new qualifying incident card is posted to the channel.",
+          "why": "New incidents are announced in the configured channel.",
           "via": "bot/alerts-post-discord",
           "condition": "Not archived, at or above min severity, and not posted before.",
           "evidence": [
@@ -27226,6 +27251,7 @@
         {
           "at": "api",
           "caption": "PUT /guilds/{id}/status-alert-posts/{incident} records the message ID.",
+          "why": "praxis-api records the message so the incident is not posted again.",
           "via": "bot/api-client-calls-api-lol",
           "carries": "message ID",
           "evidence": [
@@ -27327,6 +27353,7 @@
         {
           "at": "bot/praxis_bot/interactions",
           "caption": "identify() resolves the Discord user to a Praxis user.",
+          "why": "Every command first needs the Praxis user behind the Discord member.",
           "via": "bot/cogs-riot-link-uses-interactions",
           "evidence": [
             {
@@ -27343,11 +27370,13 @@
         {
           "at": "bot/praxis_bot/api_client",
           "caption": "users.verify starts an account verification.",
+          "why": "Verification is stored by praxis-api, reached through the API client.",
           "via": "bot/link-uses-api-client"
         },
         {
           "at": "api",
           "caption": "POST /users/{id}/account-verifications returns the expected icon and expiry.",
+          "why": "Only praxis-api can start a verification and pick the icon to set.",
           "via": "bot/api-client-calls-api-users",
           "carries": "icon challenge",
           "evidence": [
@@ -27365,11 +27394,13 @@
         {
           "at": "praxis/riot-static",
           "caption": "The card points at the expected icon's image on CommunityDragon.",
+          "why": "The card shows the icon to set, served by CommunityDragon.",
           "via": "bot/link-shows-communitydragon-icon"
         },
         {
           "at": "praxis/discord",
           "caption": "A private card with a Complete verification button is sent.",
+          "why": "The member needs the card, privately, in Discord.",
           "via": "bot/bot-connects-discord",
           "evidence": [
             {
@@ -27410,6 +27441,7 @@
         {
           "at": "bot/praxis_bot/api_client",
           "caption": "users.complete asks the API to finish the verification.",
+          "why": "Finishing is praxis-api's job, reached through the API client.",
           "via": "bot/link-uses-api-client",
           "evidence": [
             {
@@ -27426,12 +27458,14 @@
         {
           "at": "api",
           "caption": "POST /account-verifications/{id}/complete checks the icon and links the account.",
+          "why": "Only praxis-api can read the icon from Riot and link the account.",
           "via": "bot/api-client-calls-api-users",
           "carries": "game profile"
         },
         {
           "at": "praxis/discord",
           "caption": "The card is edited to say the account is linked.",
+          "why": "The member should see the result on the same card.",
           "via": "bot/bot-connects-discord",
           "evidence": [
             {
@@ -27472,6 +27506,7 @@
         {
           "at": "bot/praxis_bot/api_client",
           "caption": "analytics.resolve sends the target with the acting Discord user.",
+          "why": "The target is resolved by praxis-api, reached through the API client.",
           "via": "bot/analytics-uses-api-client",
           "evidence": [
             {
@@ -27488,6 +27523,7 @@
         {
           "at": "api",
           "caption": "POST /lol/players/resolve returns the player; overview and matches follow per page.",
+          "why": "Players and their matches live in praxis-api.",
           "via": "bot/api-client-calls-api-analytics",
           "carries": "lol-analytics-v1",
           "evidence": [
@@ -27505,6 +27541,7 @@
         {
           "at": "bot/praxis_bot/analytics_session",
           "caption": "A Browser opens an owner-only session on the Basic page.",
+          "why": "The pages need a session that only the member who asked can turn.",
           "via": "bot/cogs-riot-analytics-uses-analytics_session",
           "evidence": [
             {
@@ -27521,6 +27558,7 @@
         {
           "at": "bot/praxis_bot/charts",
           "caption": "Graph and death-map pages are drawn to PNG off the event loop.",
+          "why": "The Graph and Death map pages are pictures, drawn off the event loop.",
           "via": "bot/cogs-riot-analytics-uses-charts",
           "condition": "Only on the Graph or Death map page.",
           "evidence": [
@@ -27538,6 +27576,7 @@
         {
           "at": "praxis/discord",
           "caption": "The card and its attachments replace the previous page in place.",
+          "why": "The page is shown on Discord, in place of the last one.",
           "via": "bot/bot-connects-discord",
           "evidence": [
             {
@@ -27578,6 +27617,7 @@
         {
           "at": "bot/praxis_bot/interactions",
           "caption": "identify() resolves the player; LoL lobbies need a linked account.",
+          "why": "Every action first needs the Praxis user behind the Discord member.",
           "via": "bot/cogs-inhouse-uses-interactions",
           "evidence": [
             {
@@ -27594,6 +27634,7 @@
         {
           "at": "bot/praxis_bot/api_client",
           "caption": "inhouse.join posts the player and preferred roles.",
+          "why": "Lobbies are kept by praxis-api, reached through the API client.",
           "via": "bot/inhouse-uses-api-client",
           "evidence": [
             {
@@ -27610,6 +27651,7 @@
         {
           "at": "api",
           "caption": "POST /inhouse/lobbies/{id}/players adds the player; the API assigns captains when full.",
+          "why": "praxis-api owns the lobby and its players.",
           "via": "bot/api-client-calls-api-inhouse",
           "evidence": [
             {
@@ -27626,6 +27668,7 @@
         {
           "at": "praxis/discord",
           "caption": "The lobby message is re-read from the API and edited in place.",
+          "why": "Everyone in the channel should see who joined, on the lobby card.",
           "via": "bot/inhouse-edits-lobby-card"
         }
       ]
@@ -27655,6 +27698,7 @@
         {
           "at": "bot/praxis_bot/api_client",
           "caption": "inhouse.pick posts the draft pick.",
+          "why": "The pick is kept by praxis-api, reached through the API client.",
           "via": "bot/inhouse-uses-api-client",
           "evidence": [
             {
@@ -27671,6 +27715,7 @@
         {
           "at": "api",
           "caption": "POST draft-picks records it; POST start begins the game once teams are full.",
+          "why": "praxis-api owns the draft and starts the game.",
           "via": "bot/api-client-calls-api-inhouse",
           "evidence": [
             {
@@ -27687,12 +27732,14 @@
         {
           "at": "bot/praxis_bot/cogs/inhouse/rotation",
           "caption": "The next lobby for the mode is opened in the same channel.",
+          "why": "A finished draft means a fresh lobby is due.",
           "via": "bot/inhouse-continues-rotation",
           "condition": "Only when the draft is complete."
         },
         {
           "at": "praxis/discord",
           "caption": "An 'Opening lobby' message is posted, then filled from the new lobby.",
+          "why": "The new lobby needs a message in the channel to live on.",
           "via": "bot/rotation-posts-discord",
           "evidence": [
             {
@@ -27709,6 +27756,7 @@
         {
           "at": "api",
           "caption": "POST /guilds/{id}/inhouse/lobbies creates the lobby tied to that message.",
+          "why": "The lobby is tied to that message, and praxis-api keeps it.",
           "via": "bot/api-client-calls-api-inhouse",
           "evidence": [
             {
@@ -27749,6 +27797,7 @@
         {
           "at": "bot/praxis_bot/configuration",
           "caption": "The new value is parsed against the module's schema and merged.",
+          "why": "The value must fit the module's schema before it is stored.",
           "via": "bot/cogs-setup-uses-configuration",
           "evidence": [
             {
@@ -27765,11 +27814,13 @@
         {
           "at": "bot/praxis_bot/api_client",
           "caption": "The guild resource writes the module's config.",
+          "why": "Configs are stored by praxis-api, reached through the API client.",
           "via": "bot/configuration-uses-api-client"
         },
         {
           "at": "api",
           "caption": "PUT /guilds/{id}/modules/... or /settings stores the config.",
+          "why": "praxis-api keeps every server's module config.",
           "via": "bot/api-client-calls-api-guilds",
           "carries": "module config",
           "evidence": [
@@ -27787,6 +27838,7 @@
         {
           "at": "bot/praxis_bot/cogs/inhouse/rotation",
           "caption": "The module's on_change hook runs: inhouse cancels or opens lobbies.",
+          "why": "Inhouse has to act on the change at once: lobbies open or close.",
           "via": "bot/setup-notifies-inhouse-config-change",
           "condition": "Only for modules with a hook (inhouse)."
         }
@@ -27866,11 +27918,13 @@
         {
           "at": "bot/outside/github",
           "caption": "The host fetches and fast-forwards the current branch.",
+          "why": "Deploys pull from GitHub, so the host fetches the branch first.",
           "via": "bot/remote-pulls-github"
         },
         {
           "at": "bot/image",
           "caption": "docker compose builds the image, failing if praxis-api's network is missing.",
+          "why": "The bot runs as a container, built from the pulled code.",
           "via": "bot/remote-builds-image",
           "evidence": [
             {
@@ -27887,6 +27941,7 @@
         {
           "at": "bot/praxis_bot/main",
           "caption": "The container's CMD starts the bot.",
+          "why": "The container's command is what runs the bot.",
           "via": "bot/image-runs-main"
         }
       ]
@@ -27975,12 +28030,14 @@
         {
           "at": "api",
           "caption": "gh api downloads the contract file from praxis-api at the given commit.",
+          "why": "The new contract is in praxis-api, at the given commit.",
           "via": "bot/ci-fetches-api-contract",
           "carries": "OpenAPI JSON"
         },
         {
           "at": "api/contracts",
           "caption": "The pinned file is overwritten; no diff ends the run.",
+          "why": "The bot pins the contract file it generates from.",
           "via": "bot/ci-repins-contract",
           "evidence": [
             {
@@ -27997,16 +28054,19 @@
         {
           "at": "bot/codegen",
           "caption": "generate_models.py regenerates the models from the new pin.",
+          "why": "A new pin means new models.",
           "via": "bot/ci-runs-codegen"
         },
         {
           "at": "bot/praxis_bot/models",
           "caption": "Models for every schema in the bot audience are rewritten; orphans are deleted.",
+          "why": "The generator writes the model files.",
           "via": "bot/codegen-generates-models"
         },
         {
           "at": "bot/tests",
           "caption": "Lint, types and tests run on the regenerated bot.",
+          "why": "Regenerated models must still pass lint, types and tests.",
           "via": "bot/ci-runs-tests",
           "evidence": [
             {
@@ -28023,6 +28083,7 @@
         {
           "at": "bot/outside/github",
           "caption": "Green commits to main; red opens or updates the contract-sync PR.",
+          "why": "The result goes back to GitHub, as a commit or a PR.",
           "via": "bot/ci-pushes-github"
         }
       ]
@@ -28053,6 +28114,7 @@
           "at": "desktop/praxis-app/app",
           "via": "desktop/app-program-uses-app",
           "caption": "OnStartup starts logging, merges the dictionaries and hands over to AppStartup.",
+          "why": "Velopack's hooks are done, so the WPF App can start.",
           "evidence": [
             {
               "source": "desktop",
@@ -28069,6 +28131,7 @@
           "at": "desktop/praxis-app/startup",
           "via": "desktop/praxis-app/app-uses-desktop/praxis-app/startup",
           "caption": "AppStartup shows the window with the sky and the loading screen.",
+          "why": "OnStartup keeps only setup; the slow work belongs to AppStartup.",
           "evidence": [
             {
               "source": "desktop",
@@ -28085,6 +28148,7 @@
           "at": "desktop/praxis-app/services",
           "via": "desktop/praxis-app/startup-uses-desktop/praxis-app/services",
           "caption": "The update flow checks for a newer release alongside the Daemon connection.",
+          "why": "Startup needs its services to check for updates and reach the Daemon.",
           "evidence": [
             {
               "source": "desktop",
@@ -28101,6 +28165,7 @@
           "at": "praxis/github-releases",
           "via": "desktop/app-services-calls-releases",
           "caption": "Velopack reads the release list of the public praxis-releases repository.",
+          "why": "An installed copy asks whether a newer release is out.",
           "carries": "update check",
           "condition": "Only in a copy installed by Setup."
         },
@@ -28108,6 +28173,7 @@
           "at": "desktop/praxis-app/ipc",
           "via": "desktop/praxis-app/startup-uses-desktop/praxis-app/ipc",
           "caption": "The pipe client connects to the Daemon, launching Praxis.Daemon.exe if none answers.",
+          "why": "The App records nothing itself: it needs the Daemon, which owns recording.",
           "evidence": [
             {
               "source": "desktop",
@@ -28124,6 +28190,7 @@
           "at": "desktop/praxis-daemon/pipes",
           "via": "desktop/app-ipc-calls-pipes",
           "caption": "GetStatus and ListCaptureTargets go over the command pipe.",
+          "why": "The App asks the Daemon what it is doing and what it can capture.",
           "carries": "DaemonCommand",
           "evidence": [
             {
@@ -28141,12 +28208,14 @@
           "at": "desktop/praxis-daemon/ipc",
           "via": "desktop/pipes-calls-daemon-ipc",
           "caption": "The Daemon answers with its status, build version and capture targets.",
+          "why": "The Daemon serves the pipe, so it is the one that answers.",
           "carries": "DaemonResponse"
         },
         {
           "at": "desktop/praxis-app/composition",
           "via": "desktop/startup-uses-composition",
           "caption": "AppServices builds every singleton from the connection, LibVLC and the status.",
+          "why": "With the Daemon's answer in hand, every singleton can be built.",
           "evidence": [
             {
               "source": "desktop",
@@ -28163,6 +28232,7 @@
           "at": "desktop/praxis-app/viewmodels",
           "via": "desktop/praxis-app/composition-uses-desktop/praxis-app/viewmodels",
           "caption": "Blocking startup jobs run, then the shell view model is handed to the window and the app fades in.",
+          "why": "The view models need the built services before the window shows them.",
           "evidence": [
             {
               "source": "desktop",
@@ -28324,6 +28394,7 @@
           "at": "desktop/praxis-daemon/host",
           "via": "desktop/praxis-daemon/host-uses-desktop/praxis-daemon/watching",
           "caption": "The host hands the started process to the activity router with the current settings.",
+          "why": "The watcher only sees processes; the host decides what they mean.",
           "evidence": [
             {
               "source": "desktop",
@@ -28340,6 +28411,7 @@
           "at": "desktop/praxis-daemon/activity",
           "via": "desktop/praxis-daemon/host-uses-desktop/praxis-daemon/activity",
           "caption": "The game's activity source gives a session or match edge; the director plans it.",
+          "why": "Each game has its own idea of when a match starts, so its activity source decides.",
           "carries": "GameActivity",
           "evidence": [
             {
@@ -28357,12 +28429,14 @@
           "at": "desktop/praxis-core/activity",
           "via": "desktop/praxis-daemon/activity-uses-desktop/praxis-core/activity",
           "caption": "The pure AutoRecordPlan maps the edge and the game's choice to recorder commands.",
+          "why": "The director keeps no rules itself: a pure plan says what to do with the edge.",
           "carries": "RecorderCommand"
         },
         {
           "at": "desktop/praxis-daemon/recording",
           "via": "desktop/praxis-daemon/activity-uses-desktop/praxis-daemon/recording",
           "caption": "The director starts the engine on the target with the settings' preset and output folder.",
+          "why": "The plan said start, and only the engine can record.",
           "evidence": [
             {
               "source": "desktop",
@@ -28381,12 +28455,14 @@
         {
           "at": "desktop/praxis-video",
           "via": "desktop/praxis-daemon/recording-uses-desktop/praxis-video",
-          "caption": "WGC frames are captured and scaled to NV12 on the shared GPU device."
+          "caption": "WGC frames are captured and scaled to NV12 on the shared GPU device.",
+          "why": "Capture and scaling use the GPU code the Daemon shares with the App."
         },
         {
           "at": "desktop/stores/videos",
           "via": "desktop/daemon-recording-writes-videos",
           "caption": "Mp4Writer encodes H.264 and AAC into a fragmented MP4 as the game is played.",
+          "why": "The encoded frames have to land on disk as the game is played.",
           "carries": "fragmented MP4",
           "evidence": [
             {
@@ -28404,6 +28480,7 @@
           "at": "desktop/praxis-core/library",
           "via": "desktop/praxis-daemon/recording-uses-desktop/praxis-core/library",
           "caption": "On stop the manifest is saved as Finalizing and the video is queued for its in-place finish.",
+          "why": "When the game stops, the recording needs its manifest and its finish.",
           "evidence": [
             {
               "source": "desktop",
@@ -28424,12 +28501,14 @@
           "at": "desktop/stores/recordings",
           "via": "desktop/core-library-writes-recordings",
           "caption": "The manifest lands in %APPDATA%\\Praxis\\Recordings through a temp file moved into place.",
+          "why": "Manifests live apart from the videos, in Praxis's own folder.",
           "carries": "RecordingManifest"
         },
         {
           "at": "desktop/praxis-daemon/ipc",
           "via": "desktop/host-notifies-daemon-ipc",
           "caption": "The host raises the stopped and then the completed recording as events on the event pipe.",
+          "why": "The App may be open and must hear that a recording is done.",
           "carries": "DaemonEvent",
           "evidence": [
             {
@@ -28447,6 +28526,7 @@
           "at": "desktop/praxis-app/ipc",
           "via": "desktop/app-ipc-calls-pipes",
           "caption": "The App reads the event line and LIBRARY shows the new recording's card.",
+          "why": "LIBRARY lives in the App, and only the event pipe reaches it.",
           "condition": "Only while the App is open.",
           "evidence": [
             {
@@ -28521,12 +28601,14 @@
         {
           "at": "desktop/praxis-app/viewmodels",
           "via": "desktop/praxis-app/views-uses-desktop/praxis-app/viewmodels",
-          "caption": "LibraryClipCreator builds the clip request from the selection."
+          "caption": "LibraryClipCreator builds the clip request from the selection.",
+          "why": "The view only collects the range; its view model builds the request."
         },
         {
           "at": "desktop/praxis-app/services",
           "via": "desktop/praxis-app/viewmodels-uses-desktop/praxis-app/services",
           "caption": "The clip service sends QueueClip through the Daemon client.",
+          "why": "Cutting video is the Daemon's job, reached through the clip service.",
           "evidence": [
             {
               "source": "desktop",
@@ -28542,6 +28624,7 @@
           "at": "desktop/praxis-app/ipc",
           "via": "desktop/praxis-app/services-uses-desktop/praxis-app/ipc",
           "caption": "The command is written as one JSON line on the command pipe.",
+          "why": "The Daemon is another process, reached over the named pipe.",
           "carries": "QueueClip",
           "evidence": [
             {
@@ -28558,12 +28641,14 @@
         {
           "at": "desktop/praxis-daemon/pipes",
           "via": "desktop/app-ipc-calls-pipes",
-          "caption": "The command pipe carries the request to the Daemon."
+          "caption": "The command pipe carries the request to the Daemon.",
+          "why": "Commands travel as JSON lines on the command pipe."
         },
         {
           "at": "desktop/praxis-daemon/ipc",
           "via": "desktop/pipes-calls-daemon-ipc",
           "caption": "The server queues the clip and answers at once with its id.",
+          "why": "The Daemon's pipe server reads every command.",
           "evidence": [
             {
               "source": "desktop",
@@ -28584,6 +28669,7 @@
           "at": "desktop/praxis-daemon/background-work",
           "via": "desktop/praxis-daemon/ipc-uses-desktop/praxis-daemon/background-work",
           "caption": "The clip queue waits at the work gate until no recording runs, then cuts on the GPU worker.",
+          "why": "Background work waits for a recording, so the cut is queued, not run now.",
           "state": {
             "to": "processing"
           }
@@ -28592,6 +28678,7 @@
           "at": "desktop/stores/videos",
           "via": "desktop/daemon-work-writes-videos",
           "caption": "The clip's MP4 is written to the Clips folder beside its recording.",
+          "why": "The clip is a new video file, written next to its recording.",
           "carries": "clip MP4",
           "evidence": [
             {
@@ -28612,12 +28699,14 @@
         {
           "at": "desktop/praxis-core/sharing",
           "via": "desktop/praxis-daemon/background-work-uses-desktop/praxis-core/sharing",
-          "caption": "The clip's manifest moves from Queued to done as progress is reported."
+          "caption": "The clip's manifest moves from Queued to done as progress is reported.",
+          "why": "The clip needs its record, and progress reaches the App through it."
         },
         {
           "at": "desktop/stores/clips",
           "via": "desktop/core-sharing-writes-clips",
           "caption": "The manifest is saved in %APPDATA%\\Praxis\\Clips; progress events reach CLIPS over the pipe.",
+          "why": "Clip manifests live in Praxis's own folder, saved by temp file and move.",
           "carries": "ClipManifest"
         }
       ]
@@ -28636,12 +28725,14 @@
         {
           "at": "desktop/praxis-app/viewmodels",
           "via": "desktop/praxis-app/views-uses-desktop/praxis-app/viewmodels",
-          "caption": "The sharing view model starts the share flow."
+          "caption": "The sharing view model starts the share flow.",
+          "why": "The dialog only collects the choice; its view model starts the share."
         },
         {
           "at": "desktop/praxis-app/services",
           "via": "desktop/praxis-app/viewmodels-uses-desktop/praxis-app/services",
           "caption": "ClipShareFlow asks praxis-api for an upload with presigned URLs, then hands the put to the Daemon.",
+          "why": "The upload needs presigned URLs from praxis-api, then the Daemon to send it.",
           "evidence": [
             {
               "source": "desktop",
@@ -28658,6 +28749,7 @@
           "at": "desktop/praxis-app/ipc",
           "via": "desktop/praxis-app/services-uses-desktop/praxis-app/ipc",
           "caption": "QueueUpload is sent on the command pipe.",
+          "why": "The Daemon does the sending, reached over the named pipe.",
           "carries": "UploadRequest",
           "evidence": [
             {
@@ -28674,12 +28766,14 @@
         {
           "at": "desktop/praxis-daemon/pipes",
           "via": "desktop/app-ipc-calls-pipes",
-          "caption": "The command pipe carries the upload job."
+          "caption": "The command pipe carries the upload job.",
+          "why": "Commands travel as JSON lines on the command pipe."
         },
         {
           "at": "desktop/praxis-daemon/ipc",
           "via": "desktop/pipes-calls-daemon-ipc",
           "caption": "The server enqueues the job on the upload queue.",
+          "why": "The Daemon's pipe server reads every command.",
           "evidence": [
             {
               "source": "desktop",
@@ -28695,12 +28789,14 @@
         {
           "at": "desktop/praxis-daemon/background-work",
           "via": "desktop/praxis-daemon/ipc-uses-desktop/praxis-daemon/background-work",
-          "caption": "The upload queue waits at the work gate, then sends the file part by part."
+          "caption": "The upload queue waits at the work gate, then sends the file part by part.",
+          "why": "Uploads wait while a recording runs, so the job joins the queue."
         },
         {
           "at": "api/object-storage",
           "via": "desktop/daemon-work-calls-storage",
           "caption": "Each part is PUT to its presigned URL and its ETag is kept.",
+          "why": "The presigned URLs point at the bucket, so the parts go straight there.",
           "carries": "file part",
           "evidence": [
             {
@@ -28892,12 +28988,14 @@
         {
           "at": "desktop/praxis-app/viewmodels",
           "via": "desktop/praxis-app/views-uses-desktop/praxis-app/viewmodels",
-          "caption": "The library page view model gives the card loader the new list."
+          "caption": "The library page view model gives the card loader the new list.",
+          "why": "The view only draws; its view model owns the list."
         },
         {
           "at": "desktop/praxis-app/services/matches",
           "via": "desktop/praxis-app/viewmodels-uses-desktop/praxis-app/services/matches",
           "caption": "MatchCardLoader runs a disk pass over every card before any network call.",
+          "why": "Cards need match data, which the card loader fetches.",
           "evidence": [
             {
               "source": "desktop",
@@ -28913,23 +29011,27 @@
         {
           "at": "desktop/praxis-app/seed",
           "via": "desktop/app-matches-loads-seed",
-          "caption": "Names and icons come from cached catalogs, else the seed shipped with the build."
+          "caption": "Names and icons come from cached catalogs, else the seed shipped with the build.",
+          "why": "A card needs names and icons before it can draw a champion or item."
         },
         {
           "at": "desktop/praxis-core/matches",
           "via": "desktop/praxis-app/services/matches-uses-desktop/praxis-core/matches",
-          "caption": "The local match store is asked for the recording's match documents."
+          "caption": "The local match store is asked for the recording's match documents.",
+          "why": "An account gates nothing on the PC, so the disk is read first."
         },
         {
           "at": "desktop/stores/matches",
           "via": "desktop/core-matches-reads-matches",
           "caption": "The local copy is read from %APPDATA%\\Praxis\\Matches.",
+          "why": "The local copy is the match as last fetched, kept on the PC.",
           "carries": "match document"
         },
         {
           "at": "desktop/praxis-api/clients",
           "via": "desktop/praxis-app/services/matches-uses-desktop/praxis-api/clients",
           "caption": "The network pass asks praxis-api for cards still waiting for their match.",
+          "why": "Some cards still wait for their match, and only praxis-api has it.",
           "evidence": [
             {
               "source": "desktop",
@@ -28945,6 +29047,7 @@
           "at": "api",
           "via": "desktop/api-clients-calls-api",
           "caption": "praxis-api answers with the match; the card changes in place.",
+          "why": "praxis-api holds the match from the publisher; the App never calls Riot.",
           "carries": "GET matches/{game}/{id}"
         }
       ]
@@ -28975,6 +29078,7 @@
           "at": "desktop/praxis-app/program",
           "via": "desktop/setup-launches-app",
           "caption": "The launch that ends the install carries the chosen folder and autostart choice.",
+          "why": "Velopack's Setup ends by launching the App, with the person's choices.",
           "carries": "setup arguments",
           "evidence": [
             {
@@ -28991,12 +29095,14 @@
         {
           "at": "desktop/praxis-core/config",
           "via": "desktop/praxis-app/program-uses-desktop/praxis-core/config",
-          "caption": "SetupArguments applies the choices to the settings before anything reads them."
+          "caption": "SetupArguments applies the choices to the settings before anything reads them.",
+          "why": "The choices must reach the settings before anything reads them."
         },
         {
           "at": "desktop/stores/settings",
           "via": "desktop/core-config-writes-settings",
-          "caption": "settings.json is saved through a temp file moved into place."
+          "caption": "settings.json is saved through a temp file moved into place.",
+          "why": "Settings live in settings.json, so the choices are saved there."
         }
       ]
     },
@@ -29064,18 +29170,21 @@
           "at": "api/contracts",
           "via": "desktop/contract-sync-generates-contract",
           "caption": "When they differ, the Windows job writes the new contract over the pin.",
+          "why": "The desktop pins the contract its records are made from.",
           "carries": "OpenAPI JSON",
           "condition": "Only when the pin changed."
         },
         {
           "at": "desktop/build/contract-gen",
           "via": "desktop/contract-sync-runs-contract-gen",
-          "caption": "ContractGen regenerates the API records."
+          "caption": "ContractGen regenerates the API records.",
+          "why": "A new pin means new API records."
         },
         {
           "at": "desktop/praxis-api/models",
           "via": "desktop/contract-gen-generates-models",
           "caption": "Green build and tests commit to master; red ones open the contract-sync PR.",
+          "why": "ContractGen writes the generated records.",
           "evidence": [
             {
               "source": "desktop",
@@ -29256,6 +29365,7 @@
           "at": "web/pages",
           "via": "web/site-serves-pages",
           "caption": "nginx serves the prebuilt home page.",
+          "why": "The site is static files, served by nginx.",
           "evidence": [
             {
               "source": "web",
@@ -29272,6 +29382,7 @@
           "at": "web/nginx",
           "via": "web/pages-link-download",
           "caption": "The Download button asks for /download.",
+          "why": "The download button points at /download, which nginx answers.",
           "evidence": [
             {
               "source": "web",
@@ -29288,6 +29399,7 @@
           "at": "praxis/github-releases",
           "via": "web/nginx-redirects-releases",
           "caption": "nginx answers 302 to Praxis-Setup.exe on the latest release.",
+          "why": "The installer lives on the latest GitHub release, so nginx redirects there.",
           "carries": "Praxis-Setup.exe",
           "evidence": [
             {
@@ -29316,12 +29428,14 @@
         {
           "at": "web/pages",
           "via": "web/site-serves-pages",
-          "caption": "nginx serves the page that carries the invite button."
+          "caption": "nginx serves the page that carries the invite button.",
+          "why": "The site is static files, served by nginx."
         },
         {
           "at": "web/site-config",
           "via": "web/pages-uses-site-config",
           "caption": "At build time the page asked site.ts for the invite URL.",
+          "why": "The button's invite URL was built from site.ts.",
           "condition": "Only once the bot's application ID is filled in.",
           "evidence": [
             {
@@ -29338,7 +29452,8 @@
         {
           "at": "praxis/discord",
           "via": "web/site-config-invites-discord",
-          "caption": "Discord's authorize page installs the bot with its commands and permissions."
+          "caption": "Discord's authorize page installs the bot with its commands and permissions.",
+          "why": "Adding a bot to a server is Discord's own authorize page."
         }
       ]
     },
@@ -29367,6 +29482,7 @@
           "at": "web/image",
           "via": "web/deploy-builds-image",
           "caption": "docker compose builds the image: npm ci, then astro build.",
+          "why": "The site is built into an image on the host.",
           "evidence": [
             {
               "source": "web",
@@ -29382,12 +29498,14 @@
         {
           "at": "web/pages",
           "via": "web/image-builds-pages",
-          "caption": "Astro renders the pages to static HTML in dist/."
+          "caption": "Astro renders the pages to static HTML in dist/.",
+          "why": "The image build renders the pages."
         },
         {
           "at": "web/site",
           "via": "web/image-builds-site",
           "caption": "nginx starts serving dist/ on port 8080.",
+          "why": "nginx serves the rendered pages.",
           "evidence": [
             {
               "source": "web",
@@ -29529,12 +29647,14 @@
         {
           "at": "desktop/praxis-app/viewmodels",
           "via": "desktop/praxis-app/views-uses-desktop/praxis-app/viewmodels",
-          "caption": "The library view model hands the list to the card loader."
+          "caption": "The library view model hands the list to the card loader.",
+          "why": "The view only draws; its view model owns the list."
         },
         {
           "at": "desktop/praxis-app/services/matches",
           "via": "desktop/praxis-app/viewmodels-uses-desktop/praxis-app/services/matches",
           "caption": "After the disk pass, the report flow picks the matches praxis-api has not heard of.",
+          "why": "Reporting rides on the card loader, after the disk pass.",
           "evidence": [
             {
               "source": "desktop",
@@ -29551,6 +29671,7 @@
           "at": "desktop/praxis-api/clients",
           "via": "desktop/praxis-app/services/matches-uses-desktop/praxis-api/clients",
           "caption": "MatchApiClient sends PUT matches/{game}/{match_id} with the game client's own documents.",
+          "why": "The report is an HTTP call, and the API clients make those.",
           "carries": "MatchReportIn",
           "evidence": [
             {
@@ -29567,48 +29688,57 @@
         {
           "at": "api/rest-api",
           "via": "desktop/api-clients-calls-api",
-          "caption": "The report arrives as the signed-in account or, signed out, as this install."
+          "caption": "The report arrives as the signed-in account or, signed out, as this install.",
+          "why": "praxis-api is the only service that fetches match data for the desktop."
         },
         {
           "at": "api/app/main",
           "via": "api/rest-api-calls-main",
-          "caption": "The app routes it to the matches router."
+          "caption": "The app routes it to the matches router.",
+          "why": "Every route lives under /api/v1, mounted in main.py."
         },
         {
           "at": "api/routers/matches",
           "via": "api/main-mounts-matches",
-          "caption": "report_match checks guest access and opens the request's store."
+          "caption": "report_match checks guest access and opens the request's store.",
+          "why": "The matches router owns the desktop's one match call."
         },
         {
           "at": "api/services/games",
           "via": "api/routers/matches-uses-api/services/games",
-          "caption": "The game's module records the report and keeps the client's documents."
+          "caption": "The game's module records the report and keeps the client's documents.",
+          "why": "What is per game sits behind its module, found by the game's code."
         },
         {
           "at": "api/services/lol",
           "via": "api/services/games-uses-api/services/lol",
           "caption": "For League, an archive task is queued within the daily budget.",
+          "why": "This is a League match, so League's module queues the fetch.",
           "condition": "Only for League matches."
         },
         {
           "at": "api/postgres",
           "via": "api/repositories-writes-postgres",
-          "caption": "The report, documents and task commit in one transaction."
+          "caption": "The report, documents and task commit in one transaction.",
+          "why": "The report and its documents must survive in one transaction."
         },
         {
           "at": "api/services/lol/worker",
           "via": "api/app/db-uses-api/services/lol/worker",
-          "caption": "The commit wakes the League worker."
+          "caption": "The commit wakes the League worker.",
+          "why": "Riot is called only by the worker, never in the request."
         },
         {
           "at": "api/riot",
           "via": "api/services/lol/worker-uses-api/riot",
-          "caption": "The worker asks the Riot client for the match and its timeline."
+          "caption": "The worker asks the Riot client for the match and its timeline.",
+          "why": "The worker reaches Riot only through the one rate-limited client."
         },
         {
           "at": "api/external/riot-api",
           "via": "api/riot-calls-riot-api",
           "caption": "Riot's copy is fetched; the App gets it, unchanged, on its next report.",
+          "why": "Riot publishes the match; nobody else has it.",
           "carries": "match + timeline"
         }
       ]
@@ -29627,44 +29757,52 @@
         {
           "at": "api/scripts",
           "via": "api/ci-runs-scripts",
-          "caption": "export_contract.py --check fails unless the snapshot equals the app's schema."
+          "caption": "export_contract.py --check fails unless the snapshot equals the app's schema.",
+          "why": "The contract must match the code before anyone depends on it."
         },
         {
           "at": "api/contracts",
           "via": "api/ci-consumes-contract",
-          "caption": "oasdiff compares it with the last snapshot and flags breaking changes."
+          "caption": "oasdiff compares it with the last snapshot and flags breaking changes.",
+          "why": "Breaking changes have to be flagged before clients get them."
         },
         {
           "at": "bot/ci",
           "via": "api/ci-dispatches-bot",
           "caption": "praxis-bot gets api-contract-changed with the commit.",
+          "why": "The bot consumes the contract, so it is told.",
           "carries": "sha + breaking"
         },
         {
           "at": "bot/codegen",
           "via": "bot/ci-runs-codegen",
-          "caption": "The bot re-pins the file and regenerates its models."
+          "caption": "The bot re-pins the file and regenerates its models.",
+          "why": "The bot's models are generated from the pinned contract."
         },
         {
           "at": "bot/praxis_bot/models",
           "via": "bot/codegen-generates-models",
-          "caption": "Models for every schema in the bot's audience are rewritten."
+          "caption": "Models for every schema in the bot's audience are rewritten.",
+          "why": "Generation rewrites the model files."
         },
         {
           "at": "desktop/build/contract-sync",
           "via": "api/ci-dispatches-desktop",
           "caption": "The desktop repository gets the same dispatch.",
+          "why": "The desktop consumes the same contract.",
           "carries": "sha + breaking"
         },
         {
           "at": "desktop/build/contract-gen",
           "via": "desktop/contract-sync-runs-contract-gen",
-          "caption": "ContractGen regenerates the API records from the new pin."
+          "caption": "ContractGen regenerates the API records from the new pin.",
+          "why": "The desktop's records are generated from its pin."
         },
         {
           "at": "desktop/praxis-api/models",
           "via": "desktop/contract-gen-generates-models",
-          "caption": "Green builds commit to master; red ones open a contract-sync PR."
+          "caption": "Green builds commit to master; red ones open a contract-sync PR.",
+          "why": "Generation rewrites the API records."
         }
       ]
     },
@@ -29683,32 +29821,38 @@
           "at": "api/rest-api",
           "via": "desktop/release-calls-api-health",
           "caption": "/health must answer the pinned contract's SHA-256, so the API is deployed first.",
+          "why": "A release must not ship before the API it was built against is deployed.",
           "carries": "contract SHA-256"
         },
         {
           "at": "desktop/praxis-setup",
           "via": "desktop/release-builds-setup",
-          "caption": "Praxis-Setup.exe is built around Velopack's Setup."
+          "caption": "Praxis-Setup.exe is built around Velopack's Setup.",
+          "why": "People download the Setup, so it is built for the release."
         },
         {
           "at": "desktop/build/installer",
           "via": "desktop/release-generates-installer",
-          "caption": "vpk packs the App and the Daemon into full and delta packages."
+          "caption": "vpk packs the App and the Daemon into full and delta packages.",
+          "why": "Velopack ships the App and Daemon as full and delta packages."
         },
         {
           "at": "praxis/github-releases",
           "via": "desktop/release-calls-releases",
-          "caption": "The packages and Praxis-Setup.exe are uploaded to a new release."
+          "caption": "The packages and Praxis-Setup.exe are uploaded to a new release.",
+          "why": "Releases are published on the public praxis-releases repository."
         },
         {
           "at": "web/nginx",
           "via": "web/nginx-redirects-releases",
-          "caption": "The website's /download now resolves to the new installer."
+          "caption": "The website's /download now resolves to the new installer.",
+          "why": "The website's Download link points at the latest release."
         },
         {
           "at": "desktop/praxis-app/services",
           "via": "desktop/app-services-calls-releases",
-          "caption": "Installed Apps find the update through Velopack and offer it."
+          "caption": "Installed Apps find the update through Velopack and offer it.",
+          "why": "Installed copies check that same release list for updates."
         }
       ]
     },
@@ -29726,38 +29870,45 @@
         {
           "at": "bot/praxis_bot/api_client",
           "via": "bot/analytics-uses-api-client",
-          "caption": "The client sends the target with the bot's key and the acting Discord user."
+          "caption": "The client sends the target with the bot's key and the acting Discord user.",
+          "why": "The bot's API client sends every call to praxis-api."
         },
         {
           "at": "api/routers/bot-league",
           "via": "bot/api-client-calls-api-analytics",
-          "caption": "POST lol/players/resolve passes the bot guard."
+          "caption": "POST lol/players/resolve passes the bot guard.",
+          "why": "Analytics are a bot route on praxis-api, behind the bot's key."
         },
         {
           "at": "api/services/lol/analytics",
           "via": "api/routers/bot-league-uses-api/services/lol/analytics",
-          "caption": "The canonical player is found or created."
+          "caption": "The canonical player is found or created.",
+          "why": "A Riot ID has to become one canonical player first."
         },
         {
           "at": "api/riot",
           "via": "api/services/lol/analytics-uses-api/riot",
           "caption": "An unknown Riot ID is looked up with Riot.",
+          "why": "A player never seen before has to be found with Riot.",
           "condition": "Only for a player not seen before."
         },
         {
           "at": "api/postgres",
           "via": "api/repositories-writes-postgres",
-          "caption": "Player rows and a backfill job commit; overview and matches are read back."
+          "caption": "Player rows and a backfill job commit; overview and matches are read back.",
+          "why": "The player and their backfill must be stored before reading them back."
         },
         {
           "at": "bot/praxis_bot/analytics_session",
           "via": "bot/cogs-riot-analytics-uses-analytics_session",
-          "caption": "An owner-only session opens on the Basic page."
+          "caption": "An owner-only session opens on the Basic page.",
+          "why": "The answer is shown in pages, so a session keeps the reader's place."
         },
         {
           "at": "praxis/discord",
           "via": "bot/bot-connects-discord",
-          "caption": "The card is posted in the channel."
+          "caption": "The card is posted in the channel.",
+          "why": "The card belongs in the channel where the member asked."
         }
       ]
     }
