@@ -10,12 +10,9 @@
 <article class="project" aria-labelledby="project-title">
     <p class="prompt"><span><span class="prompt__sigil">$</span> open <a href="{% url 'core:project-list' %}" data-hotkey="Escape">projects</a>/{{ entry.slug }}</span></p>
 
-    <!-- #region Banner -->
-    {% if entry.banner_is_atlas and atlas %}
-        {% include "core/components/atlas_panel.html" with banner=True %}
-    {% elif entry.banner and not entry.banner_is_atlas %}
-        {% include "core/components/project_banner.html" %}
-    {% endif %}
+    <!-- #region Banner: the Code Atlas always leads the page; an image or video banner follows it -->
+    {% if atlas %}{% include "core/components/atlas_panel.html" with banner=True %}{% endif %}
+    {% if entry.banner and not entry.banner_is_atlas %}{% include "core/components/project_banner.html" %}{% endif %}
     <!-- #endregion -->
 
     <!-- #region Title -->
@@ -76,7 +73,6 @@
         <!-- #endregion -->
     </div>
 
-    {% if atlas and not entry.banner_is_atlas %}{% include "core/components/atlas_panel.html" %}{% endif %}
 </article>
 {% if gallery.shots %}{% include "core/components/lightbox.html" %}{% endif %}
 {% endblock %}
