@@ -6,6 +6,12 @@
  * (or pressing "a") swaps the still for an iframe of the shared viewer in embed mode (the map alone).
  * Browsers without WebGL keep the default behaviour, which opens the full-screen viewer in a new tab.
  *
+ * While it loads, a loading screen over the frame shows how far along it is. The page first fetches the
+ * viewer's own files itself (listed with their sizes in `data-atlas-preload`), counting the bytes as they
+ * arrive, because the viewer cannot show any progress until they are all in; the frame then opens the viewer
+ * from the cache, and the screen follows the viewer's own loading steps until the map is drawn. The story log
+ * beside the frame shows as soon as the frame opens, so nothing on the page moves when the map arrives.
+ *
  * An atlas with stories leads with its first one ("watch the story"), and once open lists them in a log
  * beside the frame. The viewer is opened with `stories=page`: it plays a story on the map exactly as the
  * full viewer does, leaves its own story dock out, and talks to this page with postMessage. It says which
@@ -90,6 +96,141 @@
     }
     // #endregion
 
+    // #region Loading screen
+    /** How often the loading screen reads the viewer's own progress. */
+    const POLL_MS = 120;
+    /** A viewer without a loading screen of its own counts as up this long after its page has loaded. */
+    const NO_SCREEN_MS = 1500;
+    /** The loading screen never stays up longer than this, whatever the viewer says. */
+    const GIVE_UP_MS = 90000;
+
+    /**
+     * The loading screen over the frame: what is happening, and a bar of how far along it is.
+     * @returns {{ element: HTMLElement, show: (fraction: number, step?: string, note?: string) => void, done: () => void }}
+     */
+    function loadingScreen() {
+        const element = make("div", "atlas__loading");
+        const step = make("p", "atlas__loading-step");
+        step.setAttribute("role", "status");
+        const track = make("div", "atlas__loading-track");
+        track.setAttribute("role", "progressbar");
+        track.setAttribute("aria-label", "Loading the map");
+        track.setAttribute("aria-valuemin", "0");
+        track.setAttribute("aria-valuemax", "100");
+        const fill = make("div", "atlas__loading-fill");
+        track.append(fill);
+        const note = make("p", "atlas__loading-note");
+        note.setAttribute("aria-hidden", "true");
+        element.append(step, track, note);
+        let at = 0;
+        return {
+            element,
+            show(fraction, label, detail = "") {
+                at = Math.max(at, Math.min(1, fraction));
+                fill.style.transform = `scaleX(${at})`;
+                track.setAttribute("aria-valuenow", String(Math.round(at * 100)));
+                if (label && step.textContent !== label) {
+                    step.textContent = label;
+                }
+                note.textContent = detail;
+            },
+            done() {
+                this.show(1);
+                element.classList.add("is-done");
+                window.setTimeout(() => element.remove(), 600);
+            },
+        };
+    }
+
+    /**
+     * Fetch files into the browser's cache, counting their bytes as they arrive.
+     * @param {[string, number][]} files `[url, bytes]`, bytes uncompressed (what a response body reads as).
+     * @param {(got: number, total: number) => void} onProgress
+     * @returns {Promise<void>} Settles once every file has arrived or failed; a failed one is left to the viewer.
+     */
+    async function preload(files, onProgress) {
+        const total = files.reduce((sum, [, size]) => sum + size, 0);
+        /** @type {Map<string, number>} */
+        const got = new Map();
+        const report = () => onProgress([...got.values()].reduce((sum, n) => sum + n, 0), total);
+        await Promise.all(
+            files.map(async ([url, size]) => {
+                try {
+                    const response = await fetch(url, { credentials: "same-origin" });
+                    const reader = response.ok ? response.body?.getReader() : undefined;
+                    let read = 0;
+                    while (reader) {
+                        const { done, value } = await reader.read();
+                        if (done) {
+                            break;
+                        }
+                        read += value.byteLength;
+                        got.set(url, Math.min(read, size));
+                        report();
+                    }
+                } catch {
+                    // Offline or refused: the viewer asks again and shows its own error.
+                }
+                got.set(url, size);
+                report();
+            }),
+        );
+    }
+
+    /**
+     * Follow the viewer's own loading screen (`#loading` in its page, CodeAtlas src/ui/loading.ts) until the map is up.
+     * @param {HTMLIFrameElement} iframe The frame, already pointed at the viewer.
+     * @param {(fraction: number, step: string) => void} onReading How far the viewer is (0 to 1) and its step.
+     * @param {() => void} onDone Called once, when the map is drawn (or the viewer cannot be followed).
+     */
+    function followViewer(iframe, onReading, onDone) {
+        let loadedAt = 0;
+        let finished = false;
+        /** @type {number | undefined} */
+        let limit;
+        const finish = () => {
+            if (!finished) {
+                finished = true;
+                window.clearInterval(timer);
+                window.clearTimeout(limit);
+                onDone();
+            }
+        };
+        iframe.addEventListener("load", () => {
+            loadedAt = performance.now();
+        });
+        const timer = window.setInterval(() => {
+            /** @type {HTMLElement | null} */
+            let screen = null;
+            try {
+                screen = iframe.contentDocument?.getElementById("loading") ?? null;
+            } catch {
+                // The viewer is on another origin: only its load event can be followed.
+            }
+            if (screen) {
+                if (screen.hidden || screen.classList.contains("loading-done")) {
+                    finish();
+                    return;
+                }
+                const fill = /** @type {HTMLElement | null} */ (screen.querySelector(".loading-fill"));
+                onReading((parseFloat(fill?.style.width || "0") || 0) / 100, screen.querySelector(".loading-step")?.textContent || "");
+            } else if (loadedAt && performance.now() - loadedAt > NO_SCREEN_MS) {
+                finish();
+            }
+        }, POLL_MS);
+        limit = window.setTimeout(finish, GIVE_UP_MS);
+    }
+
+    /**
+     * Sizes for the loading screen's note.
+     * @param {number} bytes
+     * @returns {string}
+     */
+    function kB(bytes) {
+        return Math.round(bytes / 1024).toLocaleString("en");
+    }
+    // #endregion
+
     // #region Story log
     /**
      * @typedef {{ label: string, kind: string, pass: string | null }} Chapter
@@ -162,8 +303,8 @@
             top.append(
                 pieces("p", "atlas__log-head", [
                     ...(index >= 0 ? [`◆ story ${index + 1} of ${ids.length}`] : []),
-                    `${chapters.length} chapters`,
-                    `about ${minutes} min`,
+                    // Left out until the viewer has said them (see `opening` in setUp).
+                    ...(chapters.length ? [`${chapters.length} chapters`, `about ${minutes} min`] : []),
                 ]),
                 make("p", "atlas__log-title", story.name),
             );
@@ -352,10 +493,29 @@
             }
         });
 
+        /** @type {[string, number][]} The viewer's files and their sizes, fetched before the frame opens. */
+        let files = [];
+        try {
+            files = JSON.parse(panel.dataset.atlasPreload || "[]");
+        } catch {
+            files = [];
+        }
+        const codeBytes = files.reduce((sum, [, size]) => sum + size, 0);
+        /** The share of the loading bar for the viewer's files; the viewer's own steps fill the rest. */
+        const codeShare = codeBytes / Math.max(1, codeBytes + Number(panel.dataset.atlasDataBytes || 0));
+        /** While the viewer's files are being fetched the frame has no address yet; this is the one it will open at. */
+        let pending = "";
+
         /** @param {string} view */
         function show(view) {
             const src = view ? `${embed}#${view}` : embed;
             if (iframe) {
+                if (pending) {
+                    if (view) {
+                        pending = src;
+                    }
+                    return;
+                }
                 // Same page, new hash: the viewer follows it without reloading. With no view, the map
                 // is already up: setting its address again would reload it and lose what it was told.
                 if (view) {
@@ -365,19 +525,63 @@
             }
             iframe = document.createElement("iframe");
             iframe.className = "atlas__viewer";
-            iframe.src = src;
             iframe.title = "Code Atlas viewer";
             iframe.setAttribute("allow", "fullscreen");
-            frame.replaceChildren(iframe);
+            const screen = loadingScreen();
+            screen.show(0, "Fetching the viewer");
+            frame.replaceChildren(iframe, screen.element);
             panel.classList.add("is-open");
+            // The log takes its place now, while the map loads, rather than pushing the page down when it is up.
+            if (log) {
+                log.hidden = false;
+            }
             if (hint) {
                 hint.textContent = hintFor(Boolean(log));
             }
+            pending = src;
+            const frameElement = iframe;
+            preload(files, (got, total) => screen.show((codeShare * got) / Math.max(1, total), "Fetching the viewer", `${kB(got)} of ${kB(total)} kB`)).then(() => {
+                frameElement.src = pending;
+                pending = "";
+                followViewer(
+                    frameElement,
+                    (fraction, step) => screen.show(codeShare + (1 - codeShare) * fraction, step || "Starting"),
+                    () => screen.done(),
+                );
+            });
+        }
+
+        /**
+         * The log's reading for a story the viewer has been asked to play but has not opened yet: its name and
+         * summary from the page, no chapters. Drawn at once, so the log takes the story's shape on the click
+         * rather than seconds later when the viewer answers, which would push the page down.
+         * @param {string} story
+         * @returns {Reading | null}
+         */
+        function opening(story) {
+            const button = log?.querySelector(`[data-atlas-story="${CSS.escape(story)}"]`);
+            if (!button) {
+                return null;
+            }
+            return {
+                story: {
+                    id: story,
+                    name: button.querySelector(".atlas__story-name")?.textContent || story,
+                    summary: button.querySelector(".atlas__story-summary")?.textContent || null,
+                },
+                chapters: [],
+                chapter: -1,
+                playing: true,
+            };
         }
 
         /** @param {string} story */
         function play(story) {
             show("");
+            const reading = opening(story);
+            if (draw && reading) {
+                draw(reading);
+            }
             send({ type: "open", story, play: true });
         }
 
