@@ -72,3 +72,11 @@ title = "JSON Viewer"
 repo = "JsonViewer"
 atlas = ".codeatlas/jsonviewer.atlas.json"
 source = "jsonviewer"
+
+# A private repository (orgenom/npc-voice-harness). The atlas is not committed there: it is written
+# to .codeatlas/ in a local clone, and refreshes without that clone use the published copy.
+[atlas.npc-voice-harness]
+title = "npc-voice-harness"
+repo = "npc-voice-harness"
+atlas = ".codeatlas/npc-voice-harness.atlas.json"
+source = "npcvoice"
