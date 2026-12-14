@@ -1069,6 +1069,178 @@ a.log-row:focus-visible .log-row__subject {
     margin: 0;
 }
 
+/* #region Side sections: write-up sections a project moves into the side column (``aside`` front matter) */
+.side-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.side-section .prose {
+    font-size: 14px;
+}
+/* #endregion */
+
+/* #region Asks: a figure of the questions a model is asked and the probabilities it answers with */
+.asks {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.asks__lead,
+.asks__foot {
+    color: var(--muted);
+}
+
+.asks__foot a {
+    color: var(--muted);
+}
+
+.asks__block {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--rule);
+}
+
+.prose .asks__block > * + *,
+.prose .asks > * + * {
+    margin-top: 0;
+}
+
+.asks__tag {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+}
+
+.asks__tag span {
+    color: var(--muted);
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.asks__quote {
+    padding-left: 10px;
+    border-left: 2px solid var(--rule-strong);
+    color: var(--muted);
+    font-style: italic;
+}
+
+.prose .asks__order {
+    margin: 0;
+    padding-left: 1.4em;
+    font-size: 12px;
+}
+
+.asks__order b {
+    font-family: var(--font-mono);
+    font-weight: 400;
+    color: var(--fg);
+}
+
+.asks__order b::before {
+    content: "→ ";
+    color: var(--muted);
+}
+
+.asks__doc {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 10px;
+    background: var(--wash);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.asks__doc .is-on {
+    color: var(--fg);
+    box-shadow: inset 2px 0 0 var(--accent);
+    padding-left: 8px;
+    margin-left: -10px;
+}
+
+.ask {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.prose .ask > * + * {
+    margin-top: 0;
+}
+
+.ask__q {
+    color: var(--fg);
+}
+
+.ask__q code {
+    margin-right: 4px;
+    color: var(--accent);
+}
+
+.prose .ask__opts {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ask__opts li {
+    display: grid;
+    grid-template-columns: 11em minmax(0, 1fr) 2.6em;
+    gap: 8px;
+    align-items: center;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.ask__opt {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* The bar's length is the answer's probability, set per option as --p (0 to 1). */
+.ask__bar {
+    height: 6px;
+    background: linear-gradient(to right, var(--rule-strong) calc(var(--p, 0) * 100%), var(--wash) 0);
+}
+
+.ask__opts .is-top {
+    color: var(--fg);
+}
+
+.ask__opts .is-top .ask__bar {
+    background: linear-gradient(to right, var(--accent) calc(var(--p, 0) * 100%), var(--wash) 0);
+}
+
+.ask__p {
+    text-align: right;
+}
+
+.ask__more {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+}
+/* #endregion */
+
 .gallery__grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));

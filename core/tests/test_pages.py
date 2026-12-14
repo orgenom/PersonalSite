@@ -36,6 +36,15 @@ class ProjectPageTests(TestCase):
         self.assertContains(response, 'data-hotkey="Escape"')
         self.assertContains(response, "~/projects/demo")
 
+    def test_aside_sections_render_in_the_side_column(self) -> None:
+        with TemporaryContent() as content:
+            content.write("projects", "demo.md", 'title = "Demo"\naside = ["figure"]', "## Build\n\nB.\n\n## Figure\n\nSide text.")
+            response = self.client.get(reverse("core:project-detail", args=["demo"]))
+        html = response.content.decode()
+        self.assertContains(response, 'class="side-section side-section--figure"')
+        self.assertNotContains(response, "readme__row--figure")
+        self.assertGreater(html.index("Side text."), html.index('class="project__side"'))
+
     def test_links_become_buttons_then_chips(self) -> None:
         links = ", ".join(f'{{ label = "l{i}", url = "https://x/{i}" }}' for i in range(5))
         with TemporaryContent() as content:

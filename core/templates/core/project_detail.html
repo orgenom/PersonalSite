@@ -39,9 +39,9 @@
         <!-- #region Write-up -->
         <div class="readme">
             {% if entry.intro_html %}<div class="prose">{{ entry.intro_html|safe }}</div>{% endif %}
-            {% if entry.sections %}
+            {% if entry.main_sections %}
             <dl class="readme__rows">
-                {% for section in entry.sections %}
+                {% for section in entry.main_sections %}
                 <div class="readme__row readme__row--{{ section.key }}">
                     <dt class="readme__label">{{ section.title|lower }}</dt>
                     <dd class="readme__body prose">{{ section.html|safe }}</dd>
@@ -52,8 +52,8 @@
         </div>
         <!-- #endregion -->
 
-        <!-- #region Side: parts and screenshots -->
-        {% if entry.parts or entry.private or gallery.shots %}
+        <!-- #region Side: parts, screenshots and aside sections -->
+        {% if entry.parts or entry.private or gallery.shots or entry.aside_sections %}
         <aside class="project__side" aria-label="About {{ entry.title }}">
             {% if entry.parts %}
             <div class="parts">
@@ -65,6 +65,12 @@
             {% endif %}
             {% if entry.private %}<p class="project__note">source private · ask me about it in the comments (c)</p>{% endif %}
             {% if gallery.shots %}{% include "core/components/project_gallery.html" %}{% endif %}
+            {% for section in entry.aside_sections %}
+            <section class="side-section side-section--{{ section.key }}" aria-label="{{ section.title }}">
+                <p class="prompt"><span><span class="prompt__sigil">$</span> {{ section.title|lower }}</span></p>
+                <div class="prose">{{ section.html|safe }}</div>
+            </section>
+            {% endfor %}
         </aside>
         {% endif %}
         <!-- #endregion -->
