@@ -2,6 +2,7 @@
 title = "Praxis"
 summary = "[ONE-LINE SUMMARY]"
 order = 30
+atlas = "praxis"
 draft = true
 +++
 
