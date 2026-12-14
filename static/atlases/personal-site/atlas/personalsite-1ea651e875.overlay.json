@@ -2,7 +2,7 @@
   "overlay_version": "0.1.0",
   "kind": "history",
   "atlas": "PersonalSite",
-  "generated_at": "2026-12-14T05:33:09+00:00",
+  "generated_at": "2026-12-14T05:46:54+00:00",
   "metric_defs": {
     "churn": {
       "label": "Commits",
@@ -73,15 +73,15 @@
   "entities": {
     "personalsite": {
       "metrics": {
-        "churn": 33,
-        "churn_90d": 32,
-        "churn_1y": 33,
+        "churn": 34,
+        "churn_90d": 33,
+        "churn_1y": 34,
         "authors": 4,
         "age_days": 0,
-        "owner_share": 0.52,
+        "owner_share": 0.5,
         "first_days": 111,
-        "growth": 10575,
-        "hotspot": 57.17
+        "growth": 10582,
+        "hotspot": 58.9
       },
       "series": {
         "churn": [
@@ -100,7 +100,7 @@
           10,
           10,
           10,
-          33
+          34
         ],
         "churn_90d": [
           1,
@@ -118,7 +118,7 @@
           9,
           9,
           9,
-          32
+          33
         ],
         "churn_1y": [
           1,
@@ -136,7 +136,7 @@
           10,
           10,
           10,
-          33
+          34
         ],
         "authors": [
           1,
@@ -190,7 +190,7 @@
           10.0,
           10.0,
           10.0,
-          57.17
+          58.9
         ],
         "loc": [
           0,
@@ -1633,15 +1633,15 @@
     },
     "personalsite/core": {
       "metrics": {
-        "churn": 22,
-        "churn_90d": 21,
-        "churn_1y": 22,
+        "churn": 23,
+        "churn_90d": 22,
+        "churn_1y": 23,
         "authors": 3,
         "age_days": 0,
-        "owner_share": 0.55,
+        "owner_share": 0.52,
         "first_days": 111,
-        "growth": 5735,
-        "hotspot": 26.49
+        "growth": 5742,
+        "hotspot": 27.69
       },
       "series": {
         "churn": [
@@ -1660,7 +1660,7 @@
           9,
           9,
           9,
-          22
+          23
         ],
         "churn_90d": [
           1,
@@ -1678,7 +1678,7 @@
           8,
           8,
           8,
-          21
+          22
         ],
         "churn_1y": [
           1,
@@ -1696,7 +1696,7 @@
           9,
           9,
           9,
-          22
+          23
         ],
         "authors": [
           1,
@@ -1750,7 +1750,7 @@
           9.0,
           9.0,
           9.0,
-          26.49
+          27.69
         ],
         "loc": [
           0,
@@ -2625,15 +2625,15 @@
     },
     "personalsite/core/tests": {
       "metrics": {
-        "churn": 17,
-        "churn_90d": 16,
-        "churn_1y": 17,
+        "churn": 18,
+        "churn_90d": 17,
+        "churn_1y": 18,
         "authors": 3,
         "age_days": 0,
-        "owner_share": 0.65,
+        "owner_share": 0.61,
         "first_days": 111,
-        "growth": 1218,
-        "hotspot": 50.29
+        "growth": 1224,
+        "hotspot": 53.25
       },
       "series": {
         "churn": [
@@ -2652,7 +2652,7 @@
           5,
           5,
           5,
-          17
+          18
         ],
         "churn_90d": [
           1,
@@ -2670,7 +2670,7 @@
           4,
           4,
           4,
-          16
+          17
         ],
         "churn_1y": [
           1,
@@ -2688,7 +2688,7 @@
           5,
           5,
           5,
-          17
+          18
         ],
         "authors": [
           1,
@@ -2737,12 +2737,12 @@
           1.0,
           1.0,
           3.0,
-          8.2,
-          10.48,
-          10.48,
-          10.48,
-          10.48,
-          50.29
+          8.1,
+          10.38,
+          10.38,
+          10.38,
+          10.38,
+          53.25
         ],
         "loc": [
           0,
@@ -2755,26 +2755,26 @@
           0,
           0,
           0,
-          102,
-          115,
-          115,
-          115,
-          115,
+          96,
+          109,
+          109,
+          109,
+          109,
           898
         ]
       }
     },
     "personalsite/core/ui": {
       "metrics": {
-        "churn": 21,
-        "churn_90d": 20,
-        "churn_1y": 21,
+        "churn": 22,
+        "churn_90d": 21,
+        "churn_1y": 22,
         "authors": 3,
         "age_days": 0,
-        "owner_share": 0.52,
+        "owner_share": 0.5,
         "first_days": 111,
-        "growth": 2966,
-        "hotspot": 68.75
+        "growth": 2967,
+        "hotspot": 72.02
       },
       "series": {
         "churn": [
@@ -2793,7 +2793,7 @@
           9,
           9,
           9,
-          21
+          22
         ],
         "churn_90d": [
           1,
@@ -2811,7 +2811,7 @@
           8,
           8,
           8,
-          20
+          21
         ],
         "churn_1y": [
           1,
@@ -2829,7 +2829,7 @@
           9,
           9,
           9,
-          21
+          22
         ],
         "authors": [
           1,
@@ -2868,39 +2868,39 @@
           0
         ],
         "hotspot": [
-          1.8,
-          1.8,
-          1.8,
-          1.8,
-          1.8,
-          1.8,
-          1.8,
-          1.8,
-          1.8,
+          1.79,
+          1.79,
+          1.79,
+          1.79,
+          1.79,
+          1.79,
+          1.79,
+          1.79,
+          1.79,
           10.86,
-          19.97,
+          19.96,
           28.03,
           28.03,
           28.03,
           28.03,
-          68.75
+          72.02
         ],
         "loc": [
-          53,
-          53,
-          53,
-          53,
-          53,
-          53,
-          53,
-          53,
-          53,
-          510,
-          702,
-          1293,
-          1293,
-          1293,
-          1293,
+          52,
+          52,
+          52,
+          52,
+          52,
+          52,
+          52,
+          52,
+          52,
+          509,
+          701,
+          1292,
+          1292,
+          1292,
+          1292,
           1868
         ]
       }
@@ -3758,7 +3758,7 @@
     }
   },
   "commits": {
-    "personalsite": 42
+    "personalsite": 44
   },
   "couplings": [
     {
@@ -3794,6 +3794,15 @@
       "since": "2026-12-13T00:35:39-05:00"
     },
     {
+      "a": "personalsite/core/tests",
+      "b": "personalsite/core/ui",
+      "shared": 12,
+      "degree": 0.67,
+      "linked": false,
+      "expected": "tests",
+      "since": "2026-11-12T15:11:30-05:00"
+    },
+    {
       "a": "personalsite/core/pages",
       "b": "personalsite/core/tests",
       "shared": 6,
@@ -3809,15 +3818,6 @@
       "degree": 0.67,
       "linked": true,
       "since": "2026-12-13T03:43:16+00:00"
-    },
-    {
-      "a": "personalsite/core/tests",
-      "b": "personalsite/core/ui",
-      "shared": 11,
-      "degree": 0.65,
-      "linked": false,
-      "expected": "tests",
-      "since": "2026-11-12T15:11:30-05:00"
     },
     {
       "a": "personalsite/config",
@@ -3862,7 +3862,7 @@
       "2026-11-23T13:32:24-04:00",
       "2026-11-30T13:32:24-04:00",
       "2026-12-07T13:32:24-04:00",
-      "2026-12-14T05:33:09+00:00"
+      "2026-12-14T05:46:54+00:00"
     ],
     "commits": [
       1,
@@ -3880,7 +3880,7 @@
       0,
       0,
       0,
-      30
+      32
     ]
   }
 }

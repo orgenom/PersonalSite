@@ -313,10 +313,11 @@ def poster(entry: Entry) -> None:
         )
         try:
             page = browser.new_page(viewport={"width": width, "height": height})
-            page.goto(f"{base}/_viewer/index.html?embed=1&site=../{entry.slug}/site.json")
+            page.goto(f"{base}/_viewer/index.html?embed=1&full=0&site=../{entry.slug}/site.json")
             page.wait_for_selector("#loading", state="hidden", timeout=120_000)
             page.wait_for_timeout(4000)  # the camera settles and names are placed
-            page.add_style_tag(content=".embed-full { display: none !important; }")
+            # The still is a picture of the map: the corner controls are left out.
+            page.add_style_tag(content=".embed-full, .embed-depth { display: none !important; }")
             page.screenshot(path=str(target), type="jpeg", quality=82)
         except Exception as error:  # noqa: BLE001 - any browser failure keeps the old still
             print(f"  poster: failed ({error}); the old still stays")

@@ -53,7 +53,7 @@ class AtlasTests(TestCase):
         atlas = find_atlas("demo")
         assert atlas is not None
         self.assertEqual(atlas.url, f"{VIEWER_URL}?{SITE_QUERY}")
-        self.assertEqual(atlas.embed_url, f"{VIEWER_URL}?embed=1&{SITE_QUERY}")
+        self.assertEqual(atlas.embed_url, f"{VIEWER_URL}?embed=1&full=0&{SITE_QUERY}")
         self.assertEqual(atlas.title, "Demo Atlas")
         assert atlas.published_at is not None and atlas.mapped_at is not None
         self.assertEqual((atlas.published_at.day, atlas.mapped_at.day), (13, 12))
@@ -82,7 +82,7 @@ class AtlasTests(TestCase):
             response = self.client.get(reverse("core:project-detail", args=["demo"]))
         self.assertContains(response, "atlas open demo")
         self.assertContains(response, f'href="{VIEWER_URL}?{SITE_QUERY}"', count=2)
-        self.assertContains(response, f'data-atlas-embed="{VIEWER_URL}?embed=1&amp;{SITE_QUERY}"')
+        self.assertContains(response, f'data-atlas-embed="{VIEWER_URL}?embed=1&amp;full=0&amp;{SITE_QUERY}"')
         self.assertContains(response, 'data-hotkey="a"')
         self.assertContains(response, "core/js/atlas.js")
         self.assertNotContains(response, "<iframe")
