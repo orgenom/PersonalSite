@@ -1,0 +1,13 @@
+{% load static %}<!DOCTYPE html>
+{# The page scripts/make_resume_pdf.py prints to content/resume.pdf. `css_href` points at resume.css on disk, so the print needs no server. #}
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>{{ resume.name }} · Resume</title>
+    <meta name="author" content="{{ resume.name }}">
+    <link rel="stylesheet" href="{{ css_href }}">
+</head>
+<body class="resume-print">
+    {% include "core/components/resume_sheet.html" %}
+</body>
+</html>

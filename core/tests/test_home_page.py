@@ -32,7 +32,7 @@ class HomePageTests(SimpleTestCase):
         response = self.client.get(reverse("core:home"))
         self.assertNotContains(response, '>CM</a>')
         self.assertContains(response, f'href="{reverse("core:about")}"')
-        self.assertContains(response, f'href="{reverse("core:resume-pdf")}"')
+        self.assertContains(response, f'href="{reverse("core:resume")}"')
         self.assertContains(response, '<span class="status-bar__label">home</span>', html=True)
         self.assertContains(response, 'data-hotkey="h" aria-current="page">home</a>')
         about = self.client.get(reverse("core:about"))
@@ -83,12 +83,6 @@ class HomePageTests(SimpleTestCase):
         self.assertContains(response, "No posts published yet.")
         self.assertContains(response, "No projects published yet.")
     # endregion
-
-    def test_resume_pdf(self):
-        response = self.client.get(reverse("core:resume-pdf"))
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response["Content-Type"], "application/pdf")
-        self.assertTrue(response.content.startswith(b"%PDF"))
 
     def test_static_assets_exist(self):
         """The shell's stylesheet and script are found by collectstatic."""

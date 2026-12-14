@@ -1,0 +1,37 @@
+{# The resume as one sheet of paper. Used by the /resume/ page, the resume dialog (resume.js lifts it out of that page) and the PDF (resume_print.html). Expects `resume` (core.resume.Resume). Styles: core/css/resume.css. #}
+<article class="resume" data-resume-sheet>
+    <!-- #region Header -->
+    <header class="resume__header">
+        <h1 class="resume__name">{{ resume.name }}</h1>
+        <p class="resume__contact">
+            {% if resume.location %}<span>{{ resume.location }}</span>{% endif %}
+            {% for link in resume.links %}<a href="{{ link.url }}">{{ link.label }}</a>{% endfor %}
+        </p>
+        {% if resume.summary %}<p class="resume__summary">{{ resume.summary }}</p>{% endif %}
+    </header>
+    <!-- #endregion -->
+
+    <!-- #region Sections -->
+    {% for section in resume.sections %}
+    <section class="resume__section">
+        <h2 class="resume__heading">{{ section.title }}</h2>
+        {% if section.intro %}<p class="resume__intro">{{ section.intro }}</p>{% endif %}
+        {% for entry in section.entries %}
+        <div class="resume__entry">
+            <div class="resume__line">
+                <h3 class="resume__title">{{ entry.title }}{% if entry.org %}<span class="resume__org">{{ entry.org }}</span>{% endif %}{% if entry.url %} <a class="resume__link" href="{{ entry.url }}">{{ entry.link_label|default:entry.url }}</a>{% endif %}</h3>
+                {% if entry.where or entry.dates %}<p class="resume__when">{% if entry.where %}{{ entry.where }}{% endif %}{% if entry.where and entry.dates %} · {% endif %}{{ entry.dates }}</p>{% endif %}
+            </div>
+            {% if entry.note %}<p class="resume__note">{{ entry.note }}</p>{% endif %}
+            {% if entry.bullets %}<ul class="resume__bullets">{% for bullet in entry.bullets %}<li>{{ bullet }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        {% endfor %}
+        {% if section.rows %}
+        <dl class="resume__rows">
+            {% for row in section.rows %}<div class="resume__row"><dt>{{ row.label }}</dt><dd>{{ row.text }}</dd></div>{% endfor %}
+        </dl>
+        {% endif %}
+    </section>
+    {% endfor %}
+    <!-- #endregion -->
+</article>

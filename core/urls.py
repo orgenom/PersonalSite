@@ -31,6 +31,7 @@ def _page_paths(subdir: str, name_prefix: str) -> list:
 urlpatterns = [
     path("", views.HomePageView.as_view(), name="home"),
     path("about/", TemplateView.as_view(template_name="core/about.html"), name="about"),
+    path("resume/", views.ResumeView.as_view(), name="resume"),
     path("resume.pdf", views.resume_pdf, name="resume-pdf"),
     # Standalone privacy policy for the Opinonion browser extension (its Chrome Web Store listing links here).
     # Not linked from the site; the page comes from Opinonion's docs/store/PRIVACY.md via `npm run privacy`.

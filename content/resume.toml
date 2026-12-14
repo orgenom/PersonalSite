@@ -1,0 +1,99 @@
+# The resume shown at /resume/, in the resume dialog, and in resume.pdf (core/resume.py explains the format).
+# After editing, regenerate the PDF:  python scripts/make_resume_pdf.py
+
+name = "Christian Monegro"
+location = "Hartford, CT"
+summary = """
+Production support engineer for a financial-services platform: I write SQL against production databases, trace \
+defects into stored procedures and C# API code, and automate the checks my team used to do by hand. Outside work \
+I design and direct AI coding agents to build larger systems, from a Windows game recorder and its Python backend \
+to an in-browser fact-or-opinion model.
+"""
+links = [
+    { label = "christianmonegro1129@gmail.com", url = "mailto:christianmonegro1129@gmail.com" },
+    { label = "christianmonegro.com", url = "https://christianmonegro.com" },
+    { label = "github.com/orgenom", url = "https://github.com/orgenom" },
+    { label = "linkedin.com/in/christianmonegro", url = "https://www.linkedin.com/in/christianmonegro/" },
+]
+
+#region Experience
+[[sections]]
+title = "Experience"
+
+[[sections.entries]]
+title = "Senior Associate"
+org = "Infosys"
+where = "Hartford, CT"
+dates = "Mar 2024 – Present"
+note = "Production support for a financial-services client's health-benefit and investment-account platform."
+bullets = [
+    "Work the production ticket queue daily, writing T-SQL against SQL Server to look up and correct account data, and the recurring reports of health-plan claim transfers the accounting team uses.",
+    "Built a multi-step SQL check that scans the database for broken accounts and proposes the fix for each; a person reviews and runs it, as the client required.",
+    "Debug stored procedures and the C#/.NET API with Datadog and FullStory session replay, and wrote code fixes for both.",
+    "Write the team's how-to guides and run knowledge-transfer sessions for new members, on a team across six time zones. Now on the development track: .NET, Python and generative AI (Amazon Bedrock).",
+]
+
+[[sections.entries]]
+title = ".NET Full-Stack Training"
+org = "Revature"
+dates = "Feb – Mar 2024"
+bullets = [
+    "C#, ASP.NET Core, SQL Server and Angular; wrote most of the C# service and API layer of a four-person recipe-finder project.",
+]
+#endregion
+
+#region Projects
+[[sections]]
+title = "Projects"
+intro = "Designed and directed with AI coding agents (Claude Code, Copilot): I set the architecture and rules, review the changes and test them."
+
+[[sections.entries]]
+title = "Praxis"
+url = "https://thepraxisapp.com"
+link_label = "thepraxisapp.com"
+note = "Records your games and runs in-house matches on Discord."
+bullets = [
+    "Windows recorder in C#/.NET 10: a tray daemon (Windows Graphics Capture, GPU H.264 encoding) and a WPF app over named pipes; crash-tolerant recordings, 2,574 xUnit tests, 11 releases through an auto-updating installer.",
+    "Python backend on FastAPI, PostgreSQL and async SQLAlchemy: 153 API operations, 78 tables, database-backed job queues for the rate-limited Riot Games API, and 611 integration tests against a real Postgres.",
+    "CI flags breaking OpenAPI changes and has client repositories regenerate their models; API, discord.py bot and Astro site self-hosted with Docker Compose.",
+]
+
+[[sections.entries]]
+title = "Opinonion"
+url = "https://christianmonegro.com/projects/opinonion/"
+link_label = "christianmonegro.com/projects/opinonion"
+note = "Chrome extension that marks each sentence of an article as fact or opinion, entirely on your machine."
+bullets = [
+    "Used two decision models (Gemini Decisions and Jev) as teachers to label about 260,000 sentences, then distilled them into a DeBERTa-v3 student that scores 0.78 on a five-way eval set, within 0.03 of Gemini.",
+    "Quantised to 4-bit weights with int8 embeddings (212 MB) after plain int8 broke it; runs in the browser with Transformers.js, no server or API key.",
+]
+
+[[sections.entries]]
+title = "Also"
+bullets = [
+    "**Code Atlas:** an agent maps a repository into a JSON atlas validated by Pydantic-generated schemas; a Three.js viewer draws it in 3D with live OpenTelemetry, Prometheus and Loki data.",
+    "**This site** (Django, Markdown content, AI-checked comments) and a **home-server observability stack** (Prometheus, Grafana, Loki, dashboard generated from Python).",
+]
+#endregion
+
+#region Education
+[[sections]]
+title = "Education"
+
+[[sections.entries]]
+title = "B.S. Computer Science"
+org = "Manhattan College"
+where = "Bronx, NY"
+dates = "May 2023"
+note = "Capstone: Jasper Link, a university social app in React Native, Expo and Firebase."
+#endregion
+
+#region Skills
+[[sections]]
+title = "Skills"
+rows = [
+    { label = "Languages", text = "Python, C#, SQL (T-SQL, PostgreSQL), TypeScript" },
+    { label = "Backend", text = "FastAPI, SQLAlchemy, Alembic, pytest, Django, ASP.NET Core, .NET 10, WPF, xUnit" },
+    { label = "Ops and AI", text = "Docker, GitHub Actions, Datadog, Grafana; Claude Code, Copilot, PyTorch, Transformers.js" },
+]
+#endregion
