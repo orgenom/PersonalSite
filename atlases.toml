@@ -48,3 +48,11 @@ repo = "Praxis"
 atlas = ".codeatlas/praxis.atlas.json"
 source = "desktop"
 also = { api = "praxis-api", bot = "praxis-bot", web = "praxis-web" }
+
+# A local-only project with no git repository, so the map has no history layer. The atlas is kept in
+# .codeatlas/ in that folder; refreshes without it use the published copy.
+[atlas.json-viewer]
+title = "JSON Viewer"
+repo = "JsonViewer"
+atlas = ".codeatlas/jsonviewer.atlas.json"
+source = "jsonviewer"
