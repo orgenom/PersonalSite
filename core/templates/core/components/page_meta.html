@@ -1,0 +1,17 @@
+{# A page's title, description and link-preview tags; written by {% page_meta %} (core/templatetags/seo.py). #}
+<title>{{ meta.title }}</title>
+<meta name="description" content="{{ meta.description }}">
+{% if meta.noindex %}<meta name="robots" content="noindex">{% else %}<link rel="canonical" href="{{ meta.canonical }}">{% endif %}
+<meta property="og:site_name" content="{{ site_name }}">
+<meta property="og:type" content="{{ meta.og_type }}">
+<meta property="og:title" content="{{ meta.share_title }}">
+<meta property="og:description" content="{{ meta.description }}">
+<meta property="og:url" content="{{ meta.canonical }}">
+<meta property="og:image" content="{{ meta.image }}">
+<meta property="og:image:width" content="{{ card_size.0 }}">
+<meta property="og:image:height" content="{{ card_size.1 }}">
+<meta property="og:image:alt" content="{{ meta.image_alt }}">
+<meta property="og:locale" content="en_US">
+{% if meta.published %}<meta property="article:published_time" content="{{ meta.published|date:'Y-m-d' }}">{% endif %}
+{# X (Twitter) reads the title, description and image from the og: tags above; this asks for the large image. #}
+<meta name="twitter:card" content="summary_large_image">

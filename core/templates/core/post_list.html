@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% load static comment_tags %}
+{% load static comment_tags seo %}
 
-{% block title %}Posts | {{ site_name }}{% endblock %}
+{% block meta %}{% page_meta title="Posts" description="Notes and write-ups on what I'm building and what I learn along the way." %}{% endblock %}
 
 {% block extra_head %}<link rel="stylesheet" href="{% static 'comments/css/comments.css' %}">{% endblock %}
 

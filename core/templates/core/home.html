@@ -1,4 +1,7 @@
 {% extends "base.html" %}
+{% load seo %}
+
+{% block structured_data %}{% website_json_ld %}{% endblock %}
 
 {% block content %}
 <!-- #region Hero -->

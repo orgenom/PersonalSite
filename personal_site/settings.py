@@ -121,9 +121,29 @@ WHITENOISE_IMMUTABLE_FILE_TEST = (
     r"|/atlases/[^/]+/(?:atlas/)?[^/]+-[0-9a-f]{10}\.(?:atlas\.json|overlay\.json|json)$"
 )
 
-SITE_NAME = "Christian Monegro's Portfolio"
+#region Site identity and sharing
+# Used in page titles ("Opinonion · Christian Monegro"), link previews, the web app manifest and feeds.
+SITE_NAME = "Christian Monegro"
+# The name under the icon when the site is added to a phone's home screen (about 12 characters fit).
+SITE_SHORT_NAME = "C. Monegro"
+# The home page's browser title, and the title a link to the home page shows when shared.
+SITE_HOME_TITLE = "Christian Monegro · Software developer"
 # One line under the name on the home page, also used as the default meta description.
 SITE_TAGLINE = "Software developer. Projects, posts and notes on what I'm building."
+# The public address, without a trailing slash: canonical links, link previews and the sitemap use it, so they
+# name the real site whatever host a request came in on.
+SITE_URL = os.environ.get("DJANGO_SITE_URL", "https://christianmonegro.com").rstrip("/")
+# Who the site is about, for search engines' structured data (schema.org Person on the home and about pages).
+SITE_AUTHOR = {
+    "name": "Christian Monegro",
+    "job_title": "Software developer",
+    "same_as": ["https://github.com/orgenom", "https://www.linkedin.com/in/christianmonegro/"],
+}
+# Link-preview images live in static/<SOCIAL_CARD_DIR>/: default.jpg, plus <type>/<slug>.jpg per post or
+# project, made by scripts/make_social_cards.py. A page without its own card shows the default one.
+SOCIAL_CARD_DIR = "cards"
+SOCIAL_CARD_SIZE = (1200, 630)
+#endregion
 
 #region Content
 # Posts and projects are Markdown files in content/<type>/ (see core/content/).

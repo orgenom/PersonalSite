@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any, ClassVar, Self
 
 from .errors import ContentError
-from .render import Section, reading_minutes, render_markdown, split_sections
+from .render import Section, describe, plain_text, reading_minutes, render_markdown, split_sections
 
 #region Helpers
 DATE_PREFIX = re.compile(r"^\d{4}-\d{2}-\d{2}-")
@@ -53,6 +53,8 @@ class Entry:
         slug: URL segment; defaults to the file name without its ``YYYY-MM-DD-`` prefix.
         title: Display title.
         summary: One line shown in lists.
+        description: What search results and link previews say about the entry. Optional: without it they
+            use the summary followed by the opening of the text (see ``meta_description``).
         tags: Free-form tags, lower case.
         draft: Drafts are only listed when ``CONTENT_INCLUDE_DRAFTS`` is on (local development by default).
         body: Markdown source below the front matter.
@@ -68,6 +70,7 @@ class Entry:
     slug: str
     title: str
     summary: str = ""
+    description: str = ""
     tags: tuple[str, ...] = ()
     draft: bool = False
     body: str = ""
@@ -130,7 +133,7 @@ class Entry:
         Returns:
             Keyword arguments for the dataclass constructor.
         """
-        for key in ("slug", "title", "summary"):
+        for key in ("slug", "title", "summary", "description"):
             if key in meta and not isinstance(meta[key], str):
                 raise ContentError(f"{source}: '{key}' must be a string")
         if "tags" in meta:
@@ -146,6 +149,17 @@ class Entry:
         return entry.title.lower()
 
     sort_reverse: ClassVar[bool] = False
+
+    @property
+    def meta_description(self) -> str:
+        """``description`` if set, otherwise the summary and as much of the opening text as fits in one.
+
+        The opening text is what comes before the first ``##`` heading, or the first section when there is none.
+        """
+        if self.description:
+            return self.description
+        lead = self.intro_html or (self.sections[0].html if self.sections else "")
+        return describe(self.summary, plain_text(lead))
 
     @property
     def section_map(self) -> dict[str, Section]:
