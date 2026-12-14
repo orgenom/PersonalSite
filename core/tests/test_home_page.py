@@ -7,7 +7,7 @@ from .content_helpers import TemporaryContent
 class HomePageTests(SimpleTestCase):
     # region Orbit shell
     def test_home_page_is_a_terminal_session(self) -> None:
-        """The hero is a whoami prompt with the name, tagline and contact links."""
+        """The hero is a whoami prompt with the name, the tagline if one is set, and contact links."""
         response = self.client.get(reverse("core:home"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "$</span> whoami", html=False)

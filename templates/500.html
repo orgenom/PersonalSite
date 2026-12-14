@@ -1,0 +1,29 @@
+{% load static %}<!DOCTYPE html>
+{# Shown when the site itself fails. Django renders it without the usual context, so it stands alone. #}
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Something went wrong · Christian Monegro</title>
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#07080d">
+    <link rel="icon" href="{% static 'core/icons/favicon.svg' %}" type="image/svg+xml">
+    <link rel="stylesheet" href="{% static 'core/css/base.css' %}">
+</head>
+<body>
+    <div class="site">
+        <main class="page" id="main">
+            <!-- #region Server error -->
+            <section class="block" aria-labelledby="error-heading">
+                <p class="prompt"><span><span class="prompt__sigil">$</span> echo $?</span></p>
+                <h1 class="page-title" id="error-heading">500</h1>
+                <p class="prompt"><span>Something broke on my end. Try again in a minute.</span></p>
+                <nav class="links project-links" aria-label="Where to go instead">
+                    <a class="button cut" href="/">home</a>
+                </nav>
+            </section>
+            <!-- #endregion -->
+        </main>
+    </div>
+</body>
+</html>

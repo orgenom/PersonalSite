@@ -1,7 +1,8 @@
 {% extends "base.html" %}
-{% load static pictures %}
+{% load static seo pictures %}
 
-{% block title %}About | {{ site_name }}{% endblock %}
+{% block meta %}{% page_meta title="About" description="Who I am, and where to find me: GitHub, LinkedIn and email." %}{% endblock %}
+{% block structured_data %}{% person_json_ld %}{% endblock %}
 
 {% block content %}
 <!-- #region About -->

@@ -1,0 +1,87 @@
+{% load static %}<!DOCTYPE html>
+{# A link-preview image (1200 x 630), photographed by scripts/make_social_cards.py; no URL serves this page. #}
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="{% static 'core/css/base.css' %}">
+    <style>
+        *, *::before, *::after { animation: none !important; transition: none !important; }
+        html, body { width: {{ width }}px; height: {{ height }}px; overflow: hidden; }
+        .satellite { display: none; }
+        .card {
+            position: relative;
+            z-index: 1;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            padding: 64px 80px 0;
+        }
+        .card__top {
+            display: flex;
+            justify-content: space-between;
+            font-family: var(--font-mono);
+            font-size: 24px;
+            color: var(--muted);
+        }
+        .card__site { color: var(--fg); }
+        .card__body { margin-top: 44px; max-width: 900px; }
+        .card .banner { width: auto; max-width: 100%; }
+        .card .banner:not(.banner--title) { height: 250px; }
+        .card .banner--title { height: 116px; }
+        .card__heading {
+            margin: 0;
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 64px;
+            line-height: 1.08;
+            letter-spacing: -0.01em;
+            color: var(--fg);
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .card__summary {
+            margin: 30px 0 0;
+            font-size: 36px;
+            line-height: 1.3;
+            color: var(--prose);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .card__meta {
+            margin: 26px 0 0;
+            font-family: var(--font-mono);
+            font-size: 22px;
+            color: var(--muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .card__meta .status { font-size: inherit; }
+    </style>
+</head>
+<body>
+    {% include "core/components/backdrop.html" %}
+    <div class="card">
+        <div class="card__top">
+            <span><span class="prompt__sigil">$</span> {{ command }}</span>
+            <span class="card__site">{{ site_host }}</span>
+        </div>
+        <div class="card__body">
+            {% if banner %}
+                {% include banner %}
+            {% else %}
+                <h1 class="card__heading">{{ heading }}</h1>
+            {% endif %}
+            {% if summary %}<p class="card__summary">{{ summary }}</p>{% endif %}
+            {% if meta or status %}
+                <p class="card__meta">{% if status %}<span class="status status--{{ status|slugify }}">{{ status }}</span>{% if meta %}&nbsp;&nbsp;·&nbsp;&nbsp;{% endif %}{% endif %}{{ meta }}</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

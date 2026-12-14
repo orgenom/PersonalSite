@@ -4,6 +4,7 @@ from django.urls import path
 from django.views.generic import TemplateView
 
 from . import views
+from .feeds import PostFeed
 
 app_name = "core"
 
@@ -43,4 +44,11 @@ urlpatterns = [
     path("posts/", views.PostListView.as_view(), name="post-list"),
     path("posts/<slug:slug>/", views.PostDetailView.as_view(), name="post-detail"),
     path("log/", views.RecentLogView.as_view(), name="log"),
+    # Search and sharing: crawler files, icons browsers ask for at fixed paths, and the posts feed.
+    path("robots.txt", views.robots_txt, name="robots"),
+    path("sitemap.xml", views.sitemap_xml, name="sitemap"),
+    path("site.webmanifest", views.web_manifest, name="manifest"),
+    path("favicon.ico", views.favicon_ico, name="favicon"),
+    path("apple-touch-icon.png", views.apple_touch_icon, name="apple-touch-icon"),
+    path("posts/feed.xml", PostFeed(), name="post-feed"),
 ]

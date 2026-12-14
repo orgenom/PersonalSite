@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load seo %}
+
+{% block meta %}{% page_meta title="Page not found" description="There is no page at this address." noindex=True %}{% endblock %}
+
+{% block content %}
+<!-- #region Not found -->
+<section class="block" aria-labelledby="not-found-heading">
+    <p class="prompt"><span><span class="prompt__sigil">$</span> cd {{ request.path }}</span></p>
+    <h1 class="page-title" id="not-found-heading">404</h1>
+    <p class="prompt"><span>cd: {{ request.path }}: No such file or directory</span></p>
+    <nav class="links project-links" aria-label="Where to go instead">
+        <a class="button cut" href="{% url 'core:home' %}">home</a>
+        <a class="button cut button--outline" href="{% url 'core:project-list' %}">projects</a>
+        <a class="button cut button--outline" href="{% url 'core:post-list' %}">posts</a>
+    </nav>
+</section>
+<!-- #endregion -->
+{% endblock %}
+
+{% block status_label %}404{% endblock %}
+{% block status_path %}{{ request.path }}{% endblock %}

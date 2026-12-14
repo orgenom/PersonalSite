@@ -1,8 +1,7 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static seo %}
 
-{% block title %}{{ entry.title }} screenshots | {{ site_name }}{% endblock %}
-{% block description %}Every screenshot of {{ entry.title }}.{% endblock %}
+{% block meta %}{% page_meta title=entry.title|add:" screenshots" description="Every screenshot of "|add:entry.title|add:"." card="projects/"|add:entry.slug %}{% endblock %}
 
 {% block content %}
 <section class="block shots-page" aria-labelledby="shots-heading">

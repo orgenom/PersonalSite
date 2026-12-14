@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import re
 from dataclasses import dataclass
 from typing import Final
@@ -23,6 +24,8 @@ MARKDOWN_EXTENSION_CONFIGS: Final[dict[str, dict[str, object]]] = {
 SECTION_HEADING: Final[re.Pattern[str]] = re.compile(r"^##[ \t]+(?P<title>.+?)[ \t]*#*[ \t]*$", re.MULTILINE)
 FENCE: Final[re.Pattern[str]] = re.compile(r"^(```|~~~)", re.MULTILINE)
 WORDS_PER_MINUTE: Final[int] = 220
+TAG: Final[re.Pattern[str]] = re.compile(r"<[^>]+>")
+SENTENCE_END: Final[re.Pattern[str]] = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'“‘])")
 #endregion
 
 
@@ -96,6 +99,40 @@ def split_sections(text: str) -> tuple[str, list[Section]]:
         key = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
         sections.append(Section(key=key, title=title, html=render_markdown(text[match.end():end].strip())))
     return (render_markdown(intro) if intro else ""), sections
+
+
+def plain_text(rendered: str) -> str:
+    """Rendered HTML as one line of plain text: tags dropped, entities decoded, whitespace collapsed.
+
+    Tags are removed without a space, so inline markup doesn't split words from their punctuation; the
+    Markdown renderer puts a line break between block elements, which keeps paragraphs apart.
+    """
+    return " ".join(html.unescape(TAG.sub("", rendered)).split())
+
+
+def describe(*parts: str, limit: int = 200) -> str:
+    """Join text into one description of at most ``limit`` characters, for search results and link previews.
+
+    Each part is added a sentence at a time while it fits, so the result ends on a whole sentence; a first
+    sentence too long to fit is cut at a word and gets an ellipsis.
+
+    Args:
+        parts: Text in order of importance, e.g. a summary and then the lead paragraph.
+        limit: Longest result, in characters (search results show about 155-160).
+    """
+    result = ""
+    for part in parts:
+        for sentence in SENTENCE_END.split(" ".join(part.split())):
+            if not sentence:
+                continue
+            joined = f"{result} {sentence}".strip()
+            if len(joined) <= limit:
+                result = joined
+            elif not result:
+                return sentence[: limit - 1].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+            else:
+                return result
+    return result
 
 
 def reading_minutes(text: str) -> int:

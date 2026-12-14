@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% load static pictures %}
+{% load static seo pictures %}
 
-{% block title %}Projects | {{ site_name }}{% endblock %}
+{% block meta %}{% page_meta title="Projects" description="Things I've built, from a Chrome extension that tells fact from opinion to a Discord match recorder, each with a write-up and most with a map of its code." %}{% endblock %}
 
 {% block content %}
 <!-- #region Projects -->

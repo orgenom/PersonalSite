@@ -1,8 +1,7 @@
 {% extends "base.html" %}
-{% load static comment_tags %}
+{% load static comment_tags seo %}
 
-{% block title %}{{ entry.title }} | {{ site_name }}{% endblock %}
-{% block description %}{{ entry.summary|default:site_tagline }}{% endblock %}
+{% block meta %}{% page_meta title=entry.title description=entry.meta_description card="projects/"|add:entry.slug %}{% endblock %}
 
 {% block extra_head %}<link rel="stylesheet" href="{% static 'comments/css/comments.css' %}">{% endblock %}
 
