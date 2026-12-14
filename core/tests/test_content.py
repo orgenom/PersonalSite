@@ -10,7 +10,7 @@ from django.urls import reverse
 
 from core.content import ContentError, ContentStore, Post, Project, clear_cache, get_store
 from core.content.frontmatter import split_front_matter
-from core.content.render import split_sections
+from core.content.render import render_markdown, split_sections
 
 from .content_helpers import TemporaryContent
 
@@ -122,6 +122,24 @@ class ContentStoreTests(SimpleTestCase):
             content.write("projects", "x.md", 'title = "X"\naside = ["figur"]', "## Figure\n\nF.")
             with self.assertRaisesMessage(ContentError, "'aside' names no such section: figur"):
                 get_store()
+
+    def test_wide_sections_leave_the_write_up(self) -> None:
+        with TemporaryContent() as content:
+            content.write("projects", "x.md", 'title = "X"\nwide = ["figure"]', "## Build\n\nB.\n\n## Figure\n\nF.")
+            project = get_store().all("projects")[0]
+        self.assertEqual([s.key for s in project.main_sections], ["build"])
+        self.assertEqual([s.key for s in project.wide_sections], ["figure"])
+
+    def test_section_in_both_aside_and_wide_is_reported(self) -> None:
+        with TemporaryContent() as content:
+            content.write("projects", "x.md", 'title = "X"\naside = ["f"]\nwide = ["f"]', "## F\n\nF.")
+            with self.assertRaisesMessage(ContentError, "in both 'aside' and 'wide': f"):
+                get_store()
+
+    def test_static_links_in_markdown_become_static_urls(self) -> None:
+        html = render_markdown('<img src="static:projects/x/fig.svg" alt="">\n\n[a](static:a.pdf)')
+        self.assertIn(f'src="{settings.STATIC_URL}projects/x/fig.svg"', html)
+        self.assertIn(f'href="{settings.STATIC_URL}a.pdf"', html)
 
     def test_duplicate_slug_is_reported(self) -> None:
         with TemporaryContent() as content:

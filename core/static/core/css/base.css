@@ -1233,6 +1233,171 @@ a.log-row:focus-visible .log-row__subject {
 }
 /* #endregion */
 
+/* #region Wide sections: write-up sections a project moves below the body, full width (``wide`` front matter) */
+.wide-section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+/* #endregion */
+
+/* #region Towers: model files as stacks of layer blocks (drawn by scripts/towers.py), over a table of numbers.
+   The picture spans the table's value columns, so the label column's width is shared: --towers-label. */
+.towers {
+    --towers-label: 26%;
+    display: grid;
+    grid-template-columns: var(--towers-label) minmax(0, 1fr);
+    margin: 0;
+    font-size: 14px;
+}
+
+.towers__intro {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-right: 24px;
+}
+
+.prose .towers__intro > * + *,
+.prose .towers > * + * {
+    margin-top: 0;
+}
+
+.towers__title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--fg);
+}
+
+.towers__note {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.towers__legend {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    gap: 4px 10px;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+}
+
+/* Same ends and log scale as scripts/towers.py: 4 bits on the left, 32 on the right. */
+.towers__ramp {
+    height: 8px;
+    background: linear-gradient(to right, #4a414b, #ff5a4f);
+}
+
+.towers__ticks {
+    display: flex;
+    justify-content: space-between;
+    grid-column: 1;
+}
+
+.towers__plot {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.prose .towers__heads {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: end;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+}
+
+.towers__heads li {
+    margin: 0;
+    padding: 0 6px;
+}
+
+.towers__heads b {
+    display: block;
+    font-weight: 400;
+    color: var(--accent);
+}
+
+.towers__heads .is-on {
+    color: var(--fg);
+}
+
+.prose .towers__art {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 0;
+}
+
+.prose .towers__table {
+    grid-column: 1 / -1;
+    margin-top: 10px;
+    table-layout: fixed;
+}
+
+.towers__table col:first-child {
+    width: var(--towers-label);
+}
+
+.prose .towers__table th,
+.prose .towers__table td {
+    padding-right: 0;
+    text-align: center;
+}
+
+.prose .towers__table th:first-child,
+.prose .towers__table td:first-child {
+    padding-right: 12px;
+    text-align: left;
+    color: var(--muted);
+}
+
+.prose .towers__table .is-on {
+    color: var(--accent);
+}
+
+.towers__foot {
+    grid-column: 1 / -1;
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+@media (max-width: 760px) {
+    .towers {
+        --towers-label: 30%;
+    }
+
+    .towers__intro {
+        grid-column: 1 / -1;
+        padding: 0 0 14px;
+    }
+
+    .towers__plot {
+        grid-column: 2;
+    }
+
+    /* The table's header row names the columns; the longer labels above the towers don't fit. */
+    .prose .towers__heads {
+        display: none;
+    }
+
+    .prose .towers__table {
+        font-size: 12px;
+    }
+}
+/* #endregion */
+
 /* #region Asks: a figure of the questions a model is asked and the probabilities it answers with */
 .asks {
     display: flex;

@@ -1,0 +1,54 @@
+# Input for scripts/towers.py: the Opinonion student's ONNX files drawn as layer towers.
+# Bytes per row were measured from each file's initializers (2026-12-14). Rows run bottom to top.
+# A row's bits per weight is bytes * 8 / params; params come from the 32-bit file (bytes / 4).
+
+[figure]
+title = "The same 184M-weight student, four ways"
+row_height = 12      # SVG units per row
+column_width = 150   # SVG units per tower column
+bits_low = 4         # colour scale ends: fewest and most bits per weight
+bits_high = 32
+
+[params]
+embeddings = 98777088   # 128,100-token vocabulary x 768, plus the relative-position table and norms
+layer = 7087872         # one of 12 transformer layers
+heads = 605972          # the four output heads
+
+[[towers]]
+key = "fp32"
+label = "32-bit export"
+rows = [
+    { part = "embeddings", bytes = 395108352 },
+    { part = "layer", bytes = 28351488, repeat = 12 },
+    { part = "heads", bytes = 2423888 },
+]
+
+[[towers]]
+key = "int8"
+label = "int8 everything"
+note = "breaks it"
+rows = [
+    { part = "embeddings", bytes = 99965957 },
+    { part = "layer", bytes = 11836446, repeat = 12 },
+    { part = "heads", bytes = 608346 },
+]
+
+[[towers]]
+key = "q8g"
+label = "int8 embeddings only"
+rows = [
+    { part = "embeddings", bytes = 99965957 },
+    { part = "layer", bytes = 28351488, repeat = 12 },
+    { part = "heads", bytes = 2423888 },
+]
+
+[[towers]]
+key = "q4"
+label = "4-bit layers + int8 embeddings"
+note = "shipped"
+highlight = true
+rows = [
+    { part = "embeddings", bytes = 99965957 },
+    { part = "layer", bytes = 9182208, repeat = 12 },
+    { part = "heads", bytes = 381392 },
+]

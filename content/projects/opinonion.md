@@ -8,6 +8,7 @@ status = "building"
 order = 15
 atlas = "opinonion"
 aside = ["what-the-decision-models-are-asked"]
+wide = ["how-it-shrank"]
 private = true
 +++
 
@@ -94,4 +95,35 @@ Chrome extension which uses a locally-run decision model to mark sentences as ei
 </div>
 </div>
 <p class="asks__foot">50 questions for this 24-sentence article. Each answer is a probability per option; Gemini Decisions' and Jev's answers are averaged, and that average is what the student learns. Article: <a href="https://fee.org/articles/a-case-study-in-competition/" target="_blank" rel="noopener">“A Case Study in Competition”</a>, FEE, CC BY 4.0.</p>
+</figure>
+
+## how it shrank
+
+<figure class="towers">
+<div class="towers__intro">
+<p class="towers__title">The same 184M-weight student, four ways</p>
+<p class="towers__note">Each row is one part of the model: the word embeddings at the bottom, the 12 transformer layers, then the output heads on top. A block's top face scales with its size in bytes. Brighter means more bits per weight.</p>
+<div class="towers__legend"><span class="towers__ramp"></span><span>bits per weight</span><span class="towers__ticks"><span>4</span><span>8</span><span>16</span><span>32</span></span></div>
+</div>
+<div class="towers__plot">
+<ol class="towers__heads">
+<li>32-bit export</li>
+<li>int8 everything<b>breaks it</b></li>
+<li>int8 embeddings only</li>
+<li class="is-on">4-bit layers, int8 embeddings<b>shipped</b></li>
+</ol>
+<img class="towers__art" src="static:projects/opinonion/towers.svg" width="600" height="214" alt="Four towers of stacked blocks. The 32-bit export stands on a wide slab of word embeddings under a thick tower of 12 layers. Making everything int8 shrinks both; int8 embeddings alone shrink only the slab; the shipped file pairs the small slab with the thinnest tower.">
+</div>
+<table class="towers__table">
+<colgroup><col><col><col><col><col></colgroup>
+<thead><tr><th>On a desktop CPU</th><th>32-bit</th><th>int8</th><th>int8 emb.</th><th class="is-on">shipped</th></tr></thead>
+<tbody>
+<tr><td>File on disk</td><td>739 MB</td><td>244 MB</td><td>444 MB</td><td class="is-on">212 MB</td></tr>
+<tr><td>Memory while running</td><td>1,028 MB</td><td>452 MB</td><td>713 MB</td><td class="is-on">424 MB</td></tr>
+<tr><td>Speed, sentences a second</td><td>28.9</td><td>35.3</td><td>29.6</td><td class="is-on">22.8</td></tr>
+<tr><td>Five-way macro-F1, 300 sentences</td><td>0.759</td><td>0.023</td><td>0.757</td><td class="is-on">0.784</td></tr>
+<tr><td>Yes/no macro-F1, 2,076 sentences</td><td>0.798</td><td>0.391</td><td>0.800</td><td class="is-on">0.797</td></tr>
+</tbody>
+</table>
+<p class="towers__foot">The int8 and 4-bit layers each keep two 768×768 attention weights at 32 bits (the exporter copies them for DeBERTa's relative-position attention), so the 4-bit layers average 10.4 bits per weight. Memory and speed: onnxruntime on a Ryzen 9 5900X, 4 threads, batches of 16, best of three runs. The 4-bit file is the smallest but not the fastest on a CPU, since it unpacks its weights as it goes. The extension runs the same 212 MB file in the browser with Transformers.js. The 32-bit scores are the PyTorch checkpoint's.</p>
 </figure>

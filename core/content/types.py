@@ -264,6 +264,8 @@ class Project(Entry):
         private: The source is private; the page says so instead of linking it.
         aside: Keys of ``##`` sections shown in the side column, below the screenshots, instead of in the
             write-up, e.g. ``["what-the-model-is-asked"]``. Good for a figure that sits beside the text.
+        wide: Keys of ``##`` sections shown full width below the write-up and side column, e.g. a figure
+            too wide for the write-up's column.
     """
 
     type_name: ClassVar[str] = "projects"
@@ -287,18 +289,24 @@ class Project(Entry):
     parts: tuple[Part, ...] = ()
     private: bool = False
     aside: tuple[str, ...] = ()
+    wide: tuple[str, ...] = ()
 
     @classmethod
     def from_source(cls, meta: Mapping[str, Any], body: str, path: Path) -> Self:
-        """Build the project as ``Entry.from_source`` does, then check that every ``aside`` key names a section.
+        """Build the project as ``Entry.from_source`` does, then check the ``aside`` and ``wide`` keys.
 
         Raises:
-            ContentError: As ``Entry.from_source``, or when ``aside`` names a heading the body does not have.
+            ContentError: As ``Entry.from_source``, when ``aside`` or ``wide`` names a heading the body does
+                not have, or when a section is listed in both.
         """
         entry = super(Project, cls).from_source(meta, body, path)
-        missing = [key for key in entry.aside if key not in entry.section_map]
-        if missing:
-            raise ContentError(f"{path}: 'aside' names no such section: {', '.join(missing)}")
+        for name in ("aside", "wide"):
+            missing = [key for key in getattr(entry, name) if key not in entry.section_map]
+            if missing:
+                raise ContentError(f"{path}: '{name}' names no such section: {', '.join(missing)}")
+        both = sorted(set(entry.aside) & set(entry.wide))
+        if both:
+            raise ContentError(f"{path}: section(s) in both 'aside' and 'wide': {', '.join(both)}")
         return entry
 
     @classmethod
@@ -307,8 +315,9 @@ class Project(Entry):
         meta = super(Project, cls).clean_meta(meta, source)
         if "stack" in meta:
             meta["stack"] = _str_tuple(meta["stack"], "stack", source)
-        if "aside" in meta:
-            meta["aside"] = _str_tuple(meta["aside"], "aside", source)
+        for key in ("aside", "wide"):
+            if key in meta:
+                meta[key] = _str_tuple(meta[key], key, source)
         for key in ("year", "order"):
             if key in meta and (not isinstance(meta[key], int) or isinstance(meta[key], bool)):
                 raise ContentError(f"{source}: '{key}' must be a whole number")
@@ -341,14 +350,21 @@ class Project(Entry):
 
     @property
     def main_sections(self) -> tuple[Section, ...]:
-        """Sections shown in the write-up: every section not listed in ``aside``."""
-        return tuple(section for section in self.sections if section.key not in self.aside)
+        """Sections shown in the write-up: every section not listed in ``aside`` or ``wide``."""
+        placed = set(self.aside) | set(self.wide)
+        return tuple(section for section in self.sections if section.key not in placed)
 
     @property
     def aside_sections(self) -> tuple[Section, ...]:
         """Sections shown in the side column, in the order ``aside`` lists them."""
         found = self.section_map
         return tuple(found[key] for key in self.aside if key in found)
+
+    @property
+    def wide_sections(self) -> tuple[Section, ...]:
+        """Sections shown full width below the write-up, in the order ``wide`` lists them."""
+        found = self.section_map
+        return tuple(found[key] for key in self.wide if key in found)
 
     @property
     def stack_csv(self) -> str:

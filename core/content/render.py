@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import Final
 
 import markdown
+from django.templatetags.static import static
 
 #region Configuration
 MARKDOWN_EXTENSIONS: Final[list[str]] = [
@@ -22,6 +23,8 @@ MARKDOWN_EXTENSION_CONFIGS: Final[dict[str, dict[str, object]]] = {
 }
 SECTION_HEADING: Final[re.Pattern[str]] = re.compile(r"^##[ \t]+(?P<title>.+?)[ \t]*#*[ \t]*$", re.MULTILINE)
 FENCE: Final[re.Pattern[str]] = re.compile(r"^(```|~~~)", re.MULTILINE)
+# src="static:projects/x/fig.svg" in content: a static file, linked by its hashed name like a template's {% static %}.
+STATIC_LINK: Final[re.Pattern[str]] = re.compile(r'(?P<attr>\b(?:src|href))="static:(?P<path>[^"]+)"')
 WORDS_PER_MINUTE: Final[int] = 220
 #endregion
 
@@ -51,14 +54,16 @@ def render_markdown(text: str) -> str:
         text: Markdown source.
 
     Returns:
-        The rendered HTML. Raw HTML in the source is kept, since all content is authored in the repo.
+        The rendered HTML. Raw HTML in the source is kept, since all content is authored in the repo, and a
+        ``src`` or ``href`` of ``"static:<path>"`` becomes that static file's URL (see ``STATIC_LINK``).
     """
-    return markdown.markdown(
+    html = markdown.markdown(
         text,
         extensions=MARKDOWN_EXTENSIONS,
         extension_configs=MARKDOWN_EXTENSION_CONFIGS,
         output_format="html",
     )
+    return STATIC_LINK.sub(lambda m: f'{m["attr"]}="{static(m["path"])}"', html)
 
 
 def _heading_matches(text: str) -> list[re.Match[str]]:

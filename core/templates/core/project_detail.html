@@ -73,6 +73,14 @@
         <!-- #endregion -->
     </div>
 
+    <!-- #region Wide sections: figures too wide for the write-up's column -->
+    {% for section in entry.wide_sections %}
+    <section class="block wide-section wide-section--{{ section.key }}" aria-label="{{ section.title }}">
+        <p class="prompt"><span><span class="prompt__sigil">$</span> {{ section.title|lower }}</span></p>
+        <div class="prose">{{ section.html|safe }}</div>
+    </section>
+    {% endfor %}
+    <!-- #endregion -->
 </article>
 {% if gallery.shots %}{% include "core/components/lightbox.html" %}{% endif %}
 {% endblock %}

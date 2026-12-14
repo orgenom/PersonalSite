@@ -45,6 +45,15 @@ class ProjectPageTests(TestCase):
         self.assertNotContains(response, "readme__row--figure")
         self.assertGreater(html.index("Side text."), html.index('class="project__side"'))
 
+    def test_wide_sections_render_after_the_body(self) -> None:
+        with TemporaryContent() as content:
+            content.write("projects", "demo.md", 'title = "Demo"\nwide = ["figure"]', "## Build\n\nB.\n\n## Figure\n\nWide text.")
+            response = self.client.get(reverse("core:project-detail", args=["demo"]))
+        html = response.content.decode()
+        self.assertContains(response, 'class="block wide-section wide-section--figure"')
+        self.assertNotContains(response, "readme__row--figure")
+        self.assertGreater(html.index("Wide text."), html.index('class="project__body"'))
+
     def test_links_become_buttons_then_chips(self) -> None:
         links = ", ".join(f'{{ label = "l{i}", url = "https://x/{i}" }}' for i in range(5))
         with TemporaryContent() as content:
