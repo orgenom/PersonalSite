@@ -63,6 +63,8 @@ class PublishedAtlas:
             viewer's own full-screen link (``full=0``), since the panel has one, and with ``stories=page``
             when there are stories, since the panel shows them.
         poster_url: URL of the still image, or ``""`` when there is none.
+        poster_path: Its static path (``atlases/<slug>.jpg``), which the ``picture`` tag finds its smaller copies
+            by (core/images.py), or ``""``.
         title: Site title from ``site.json`` (falls back to the slug).
         published_at: When the atlas was last published.
         mapped_at: When the exploration skill wrote the atlas, i.e. how old the map of the code is.
@@ -78,6 +80,7 @@ class PublishedAtlas:
     url: str
     embed_url: str
     poster_url: str = ""
+    poster_path: str = ""
     title: str = ""
     published_at: datetime | None = None
     mapped_at: datetime | None = None
@@ -90,6 +93,11 @@ class PublishedAtlas:
     def preload_json(self) -> str:
         """``preload`` as JSON, for the panel's ``data-atlas-preload`` attribute."""
         return json.dumps([[url, size] for url, size in self.preload], separators=(",", ":"))
+
+    @property
+    def poster_alt(self) -> str:
+        """The still's text alternative."""
+        return f"Still of the {self.title} atlas: the code's modules as a 3D map."
 
     @property
     def featured(self) -> AtlasStory | None:
@@ -257,6 +265,7 @@ def find_atlas(slug: str) -> PublishedAtlas | None:
         url=f"{viewer}?{site_query}",
         embed_url=f"{viewer}?embed=1&full=0{'&stories=page' if stories else ''}&{site_query}",
         poster_url=static(poster) if poster else "",
+        poster_path=poster,
         title=str(site.get("title") or slug),
         published_at=_when(site, "published_at", slug),
         mapped_at=_when(site, "generated_at", slug),

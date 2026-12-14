@@ -1,0 +1,2 @@
+{# An image and its smaller copies (core/templatetags/pictures.py). `display: contents` on the <picture> (base.css) keeps the <img> styled and laid out as if it stood alone. #}
+{% if picture.sources %}<picture class="picture">{% for source in picture.sources %}<source type="{{ source.type }}" srcset="{{ source.srcset }}" sizes="{{ sizes }}">{% endfor %}{% endif %}<img src="{{ picture.src }}" alt="{{ alt }}"{% for name, value in attributes %} {{ name }}="{{ value }}"{% endfor %}>{% if picture.sources %}</picture>{% endif %}

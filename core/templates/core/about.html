@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static pictures %}
 
 {% block title %}About | {{ site_name }}{% endblock %}
 
@@ -10,7 +10,7 @@
     <h1 class="page-title" id="about-heading">About</h1>
     <div class="about">
         <div class="about__photo">
-            <img src="{% static 'core/images/meanddad_crop.jpg' %}" width="964" height="1102" alt="Christian Monegro with his father at his graduation.">
+            {% picture "core/images/meanddad_crop.jpg" alt="Christian Monegro with his father at his graduation." sizes="300px" width="964" height="1102" %}
         </div>
         <div class="about__body">
             <p>Hey, Welcome to my personal website, where I share my projects and ideas. I have a passion for knowledge and challenges</p>

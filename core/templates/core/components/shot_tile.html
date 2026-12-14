@@ -1,4 +1,5 @@
 {# One screenshot or clip as a tile that opens the lightbox (or the file itself without JavaScript). Expects `shot` (core.gallery.Shot) and `index`. #}
+{% load pictures %}
 <a class="shot" href="{{ shot.url }}" data-shot="{{ index }}" aria-label="Open {{ shot.caption }} full size">
-    {% if shot.is_video %}<video class="shot__media" src="{{ shot.url }}" muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video>{% else %}<img class="shot__media" src="{{ shot.url }}" alt="" loading="lazy">{% endif %}
+    {% if shot.is_video %}<video class="shot__media" src="{{ shot.url }}" muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video>{% else %}{% picture shot.path sizes="(max-width: 720px) 50vw, 300px" class="shot__media" loading="lazy" %}{% endif %}
 </a>
