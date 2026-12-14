@@ -48,3 +48,11 @@ repo = "Praxis"
 atlas = ".codeatlas/praxis.atlas.json"
 source = "desktop"
 also = { api = "praxis-api", bot = "praxis-bot", web = "praxis-web" }
+
+# Chris's own public repository (orgenom/PyDDNS). The atlas is not committed there: it is written to
+# .codeatlas/ in a local clone, and refreshes without that clone use the published copy.
+[atlas.pyddns]
+title = "PyDDNS"
+repo = "PyDDNS"
+atlas = ".codeatlas/pyddns.atlas.json"
+source = "pyddns"
