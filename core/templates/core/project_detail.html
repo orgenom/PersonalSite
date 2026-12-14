@@ -7,32 +7,72 @@
 {% block extra_head %}<link rel="stylesheet" href="{% static 'comments/css/comments.css' %}">{% endblock %}
 
 {% block content %}
-<div class="{% if atlas %}split split--project{% else %}single{% endif %}">
-    <!-- #region README -->
-    <article class="block readme" aria-labelledby="project-title">
-        <p class="prompt"><span><span class="prompt__sigil">$</span> cat <a href="{% url 'core:project-list' %}" data-hotkey="Escape">projects</a>/{{ entry.slug }}/README.md</span></p>
-        <h1 class="page-title" id="project-title">{{ entry.title }}</h1>
-        <div class="meta">
-            {% if entry.stack or entry.year %}<span>{{ entry.stack|join:" · " }}{% if entry.stack and entry.year %} · {% endif %}{{ entry.year|default_if_none:"" }}</span>{% endif %}
-            {% if entry.repo_url %}<a href="{{ entry.repo_url }}" target="_blank" rel="noopener">source ↗</a>{% endif %}
-            {% if entry.live_url %}<a href="{{ entry.live_url }}" target="_blank" rel="noopener">live ↗</a>{% endif %}
-        </div>
-        {% if entry.intro_html %}<div class="prose">{{ entry.intro_html|safe }}</div>{% endif %}
-        {% if entry.sections %}
-        <dl class="readme__rows">
-            {% for section in entry.sections %}
-            <div class="readme__row">
-                <dt class="readme__label">{{ section.title|lower }}</dt>
-                <dd class="readme__body prose">{{ section.html|safe }}</dd>
-            </div>
-            {% endfor %}
-        </dl>
-        {% endif %}
-    </article>
+<article class="project" aria-labelledby="project-title">
+    <p class="prompt"><span><span class="prompt__sigil">$</span> open <a href="{% url 'core:project-list' %}" data-hotkey="Escape">projects</a>/{{ entry.slug }}</span></p>
+
+    <!-- #region Banner -->
+    {% if entry.banner_is_atlas and atlas %}
+        {% include "core/components/atlas_panel.html" with banner=True %}
+    {% elif entry.banner and not entry.banner_is_atlas %}
+        {% include "core/components/project_banner.html" %}
+    {% endif %}
     <!-- #endregion -->
 
-    {% if atlas %}{% include "core/components/atlas_panel.html" %}{% endif %}
-</div>
+    <!-- #region Title -->
+    <header class="project__head">
+        <div class="project__name">
+            <h1 class="project__title" id="project-title">{% if title_svg %}<span class="visually-hidden">{{ entry.title }}</span>{% include title_svg %}{% else %}{{ entry.title }}{% endif %}</h1>
+            <p class="project__meta">
+                {% if entry.status %}<span class="status status--{{ entry.status|slugify }}">{{ entry.status }}</span>{% endif %}
+                {% if entry.updated %}<span>updated <time datetime="{{ entry.updated|date:'Y-m-d' }}">{{ entry.updated|date:"Y-m-d" }}</time></span>{% elif entry.year %}<span>{{ entry.year }}</span>{% endif %}
+                {% if entry.stack %}<span>{{ entry.stack|join:" · " }}</span>{% endif %}
+                {% if entry.private %}<span class="badge badge--quiet">private</span>{% endif %}
+            </p>
+        </div>
+        {% include "core/components/project_links.html" with part="buttons" %}
+    </header>
+    {% include "core/components/project_links.html" with part="more" %}
+    {% if entry.tagline %}<p class="project__tagline">{{ entry.tagline }}</p>{% endif %}
+    <!-- #endregion -->
+
+    <div class="project__body">
+        <!-- #region Write-up -->
+        <div class="readme">
+            {% if entry.intro_html %}<div class="prose">{{ entry.intro_html|safe }}</div>{% endif %}
+            {% if entry.sections %}
+            <dl class="readme__rows">
+                {% for section in entry.sections %}
+                <div class="readme__row readme__row--{{ section.key }}">
+                    <dt class="readme__label">{{ section.title|lower }}</dt>
+                    <dd class="readme__body prose">{{ section.html|safe }}</dd>
+                </div>
+                {% endfor %}
+            </dl>
+            {% endif %}
+        </div>
+        <!-- #endregion -->
+
+        <!-- #region Side: parts and screenshots -->
+        {% if entry.parts or entry.private or gallery.shots %}
+        <aside class="project__side" aria-label="About {{ entry.title }}">
+            {% if entry.parts %}
+            <div class="parts">
+                <p class="prompt"><span><span class="prompt__sigil">$</span> ls {{ entry.slug }}/</span></p>
+                <dl class="parts__list">
+                    {% for item in entry.parts %}<div class="parts__row"><dt>{{ item.name }}</dt><dd>{{ item.about }}</dd></div>{% endfor %}
+                </dl>
+            </div>
+            {% endif %}
+            {% if entry.private %}<p class="project__note">source private · ask me about it in the comments (c)</p>{% endif %}
+            {% if gallery.shots %}{% include "core/components/project_gallery.html" %}{% endif %}
+        </aside>
+        {% endif %}
+        <!-- #endregion -->
+    </div>
+
+    {% if atlas and not entry.banner_is_atlas %}{% include "core/components/atlas_panel.html" %}{% endif %}
+</article>
+{% if gallery.shots %}{% include "core/components/lightbox.html" %}{% endif %}
 {% endblock %}
 
 {% block overlays %}{% comment_dock "projects" entry %}{% endblock %}
@@ -43,5 +83,6 @@
 
 {% block extra_scripts %}
 {% if atlas %}<script src="{% static 'core/js/atlas.js' %}" defer></script>{% endif %}
+{% if gallery.shots %}<script src="{% static 'core/js/gallery.js' %}" defer></script>{% endif %}
 <script src="{% static 'comments/js/comments.js' %}" defer></script>
 {% endblock %}

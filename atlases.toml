@@ -32,3 +32,9 @@ title = "Opinonion"
 repo = "Opinonion"
 atlas = ".codeatlas/opinonion.atlas.json"
 source = "opinonion"
+
+[atlas.monitoring]
+title = "Observability"
+repo = "Observability"
+atlas = ".codeatlas/observability.atlas.json"
+source = "obs"

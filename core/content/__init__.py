@@ -16,7 +16,7 @@ Add a new kind of content by subclassing ``Entry`` and calling ``register(Conten
 from .errors import ContentError
 from .render import Section, render_markdown
 from .store import CONTENT_TYPES, ContentStore, ContentType, clear_cache, get_store, register
-from .types import Entry, Post, Project
+from .types import Entry, Link, Part, Post, Project
 
 __all__ = [
     "CONTENT_TYPES",
@@ -24,6 +24,8 @@ __all__ = [
     "ContentStore",
     "ContentType",
     "Entry",
+    "Link",
+    "Part",
     "Post",
     "Project",
     "Section",
