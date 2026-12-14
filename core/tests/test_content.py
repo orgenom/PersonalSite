@@ -146,4 +146,10 @@ class RepositoryContentTests(SimpleTestCase):
         self.assertContains(response, "demo<span")
         self.assertContains(response, 'href="/projects/demo/"')
         self.assertNotContains(response, "Hidden")
+
+    def test_profile_links_are_buttons_like_project_links(self) -> None:
+        response = self.client.get(reverse("core:home"))
+        self.assertContains(response, 'class="links project-links"')
+        self.assertContains(response, 'class="button cut" href="https://github.com/orgenom"')
+        self.assertContains(response, 'class="button cut button--outline"', count=2)
     #endregion
