@@ -245,7 +245,8 @@ class Project(Entry):
         live_url: Running deployment, if any.
         featured: Featured projects are listed on the home page.
         order: Lower numbers list first; ties sort by title.
-        atlas: Folder name of a published Code Atlas under ``static/atlases/``.
+        atlas: Folder name of a published Code Atlas under ``static/atlases/``. The project page always shows
+            it first, full width, above the title.
         thumbnail: Static path of an image for the project, e.g. ``core/svg/django.svg``.
         status: Where the project stands, shown as a label when set, e.g. ``"building"``. Free text;
             the intended words are live, building, prototype, paused and archived.
@@ -256,7 +257,8 @@ class Project(Entry):
         links: Buttons under the title, first one filled. Past ``BUTTON_LINKS`` they become small links.
             Without ``links``, ``live_url`` and ``repo_url`` make the buttons.
         banner: Static path of a video (``.mp4``/``.webm``, plays muted on a loop) or image shown full width
-            at the top of the page, or ``"atlas"`` to put the project's Code Atlas there instead.
+            at the top of the page (below the atlas, if there is one), or ``"atlas"`` to use the project's Code
+            Atlas as the banner on the projects list too.
         banner_poster: Static path of a still shown while a video banner loads.
         parts: The project's pieces, listed beside the write-up.
         private: The source is private; the page says so instead of linking it.

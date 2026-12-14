@@ -120,7 +120,10 @@ class AtlasTests(TestCase):
         self.assertContains(response, 'data-hotkey="a"')
         self.assertContains(response, "core/js/atlas.js")
         self.assertNotContains(response, "<iframe")
-        self.assertNotContains(response, "atlas--banner")
+        # Every atlas leads the page, above the title, drawn once.
+        html = response.content.decode()
+        self.assertContains(response, "atlas--banner", count=1)
+        self.assertLess(html.index("data-atlas "), html.index('id="project-title"'))
         self.assertContains(response, "<code>ade459d</code>")
         self.assertContains(response, "Dec 12, 2026")
         self.assertContains(response, '<span class="status status--building">building</span>')
