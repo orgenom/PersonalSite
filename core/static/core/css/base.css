@@ -1,5 +1,101 @@
 /* Orbit: the page is a terminal session over a slowly turning Earth. */
 
+/* #region Fonts
+   Served from this site rather than Google Fonts, so a phone opens no extra connections before it can draw text.
+   Same files and subsets Google serves (OFL, see fonts/OFL.txt): each latin-ext file is only fetched when a page
+   uses one of its characters. Inter and JetBrains Mono are variable fonts, so one file covers every weight. */
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 400 500;
+    font-display: swap;
+    src: url("../fonts/inter-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 400 500;
+    font-display: swap;
+    src: url("../fonts/inter-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "JetBrains Mono";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url("../fonts/jetbrains-mono-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "JetBrains Mono";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url("../fonts/jetbrains-mono-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Tomorrow";
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url("../fonts/tomorrow-500-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "Tomorrow";
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url("../fonts/tomorrow-500-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Tomorrow";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("../fonts/tomorrow-600-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "Tomorrow";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("../fonts/tomorrow-600-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Tomorrow";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("../fonts/tomorrow-700-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "Tomorrow";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("../fonts/tomorrow-700-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* #endregion */
+
 /* #region Design tokens */
 :root {
     --bg: #07080d;
@@ -132,6 +228,58 @@ a:hover {
 }
 /* #endregion */
 
+/* #region Loading bar
+   A 2px line along the top of the screen. Until loadbar.js runs it creeps toward 85% on its own; the script then
+   moves it with what has actually arrived (the page, its fonts and images) and finishes it at the load event. A
+   click on a link starts it again while the next page is fetched. */
+.loadbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    height: 2px;
+    pointer-events: none;
+}
+
+.loadbar__fill {
+    height: 100%;
+    background: var(--accent);
+    box-shadow: 0 0 8px 1px rgba(255, 90, 79, 0.7);
+    transform: scaleX(0.06);
+    transform-origin: 0 50%;
+    animation: loadbar-creep 9s cubic-bezier(0.08, 0.6, 0.2, 1) forwards;
+}
+
+/* Driven by loadbar.js: it sets the width itself. */
+.loadbar.is-live .loadbar__fill {
+    animation: none;
+    transition: transform 0.35s ease-out;
+}
+
+.loadbar.is-done {
+    opacity: 0;
+    transition: opacity 0.3s ease 0.2s;
+}
+
+@keyframes loadbar-creep {
+    from {
+        transform: scaleX(0.06);
+    }
+
+    to {
+        transform: scaleX(0.85);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loadbar__fill {
+        animation: none;
+        transform: scaleX(0.5);
+    }
+}
+/* #endregion */
+
 /* #region Backdrop: stars, Earth, satellite */
 .backdrop {
     position: fixed;
@@ -189,7 +337,9 @@ a:hover {
     background: radial-gradient(circle at 35% 12%, #2f6fb5 0%, #174a8c 30%, #0b2553 60%, #050d24 100%);
 }
 
-/* Each layer is two copies of the same seamless noise tile side by side, slid left by one tile and looped. */
+/* Each layer is two copies of the same seamless noise tile side by side, slid left by one tile and looped.
+   The noise covers only the globe's top band (see backdrop.html): no more than --earth-peek (170px at most)
+   ever shows, the band is at least 230px, and the noise filter is the costliest thing a phone draws here. */
 .earth__layer {
     position: absolute;
     left: 0;
@@ -207,10 +357,12 @@ a:hover {
 }
 
 .earth__layer--land {
+    height: calc(100% * 2 / 7);
     animation: earth-spin 240s linear infinite;
 }
 
 .earth__layer--cloud {
+    height: calc(100% * 3 / 13);
     opacity: 0.6;
     animation: earth-spin 170s linear infinite;
 }
@@ -1571,6 +1723,99 @@ a.log-row:focus-visible .log-row__subject {
     background: #0a0d14;
 }
 
+/* Over the frame while the map loads (atlas.js): the step, a bar, and how much has arrived. */
+.atlas__loading {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 24px;
+    background: #0a0d14;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--muted);
+    transition: opacity 0.3s ease;
+}
+
+.atlas__loading > * {
+    width: min(420px, 100%);
+    margin: 0;
+}
+
+.atlas__loading.is-done {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.atlas__loading-step {
+    color: var(--fg);
+    text-transform: lowercase;
+}
+
+.atlas__loading-step::before {
+    content: "$ ";
+    color: var(--accent);
+}
+
+.atlas__loading-track {
+    position: relative;
+    height: 3px;
+    overflow: hidden;
+    background: var(--rule);
+}
+
+.atlas__loading-fill {
+    height: 100%;
+    background: var(--accent);
+    box-shadow: 0 0 8px 1px rgba(255, 90, 79, 0.6);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 0.25s ease-out;
+}
+
+/* A glint running along the track, so a step that takes a while still looks alive. */
+.atlas__loading-track::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0 40%, rgba(255, 255, 255, 0.35) 50%, transparent 60% 100%);
+    animation: atlas-glint 1.4s linear infinite;
+}
+
+.atlas__loading-note {
+    min-height: 1.5em;
+    font-variant-numeric: tabular-nums;
+}
+
+@keyframes atlas-glint {
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(100%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .atlas__loading-track::after {
+        animation: none;
+    }
+}
+
+/* The command above the map names the playing story; on a narrow screen it is cut short rather than wrapped,
+   which would push the map down while it plays. */
+.atlas .prompt__command {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
 .atlas__hint {
     font-family: var(--font-mono);
     font-size: 12px;
@@ -2306,6 +2551,18 @@ kbd {
     }
     .atlas__now {
         display: flex;
+    }
+    /* The bar keeps one height through the whole story: the label on one line, the caption always two lines
+       tall, so the page under the map does not move from chapter to chapter. */
+    .atlas__now-label {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+    .atlas__now-caption,
+    .atlas__now-caption:empty {
+        display: -webkit-box;
+        min-height: calc(2 * 1.45em);
     }
     :is(.atlas__log-pick, .atlas__log-control--list) {
         display: block;

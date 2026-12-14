@@ -18,6 +18,16 @@ class HomePageTests(SimpleTestCase):
         self.assertContains(response, "core/js/orbit.js")
         self.assertNotContains(response, "night-sky.js")
 
+    def test_shell_loads_nothing_from_other_sites_and_has_a_loading_bar(self) -> None:
+        """Fonts come from this site (preloaded), and every page has the loading bar and its script."""
+        response = self.client.get(reverse("core:home"))
+        self.assertNotContains(response, "fonts.googleapis.com")
+        self.assertNotContains(response, "fonts.gstatic.com")
+        self.assertContains(response, 'rel="preload" href="/static/core/fonts/inter-latin.woff2" as="font"')
+        self.assertContains(response, 'class="loadbar" data-loadbar')
+        self.assertContains(response, "core/js/loadbar.js")
+        self.assertContains(response, "<noscript><style>.loadbar { display: none; }</style></noscript>")
+
     def test_shell_has_nav_and_status_bar(self) -> None:
         response = self.client.get(reverse("core:home"))
         self.assertNotContains(response, '>CM</a>')

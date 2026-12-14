@@ -111,6 +111,15 @@ STORAGES = {
         "BACKEND": "core.storage.HashedStaticFilesStorage",
     },
 }
+# Files whose names change with their content are cached by browsers (and Cloudflare) for a year instead of
+# being checked again every minute. WhiteNoise's own test only knows Django's hashed names (`base.<12 hex>.css`);
+# the atlas viewer's files carry Vite's hashes (`main-CCtdjQr5.js`) and the atlas data carries the hash
+# scripts/atlas.py gives it (`praxis-c504f99064.atlas.json`), so a returning phone opens an atlas from cache.
+WHITENOISE_IMMUTABLE_FILE_TEST = (
+    r"\.[0-9a-f]{12}\.[A-Za-z0-9]+$"
+    r"|/atlases/_viewer/assets/[^/]+-[A-Za-z0-9_-]{8}\.(?:js|css)$"
+    r"|/atlases/[^/]+/(?:atlas/)?[^/]+-[0-9a-f]{10}\.(?:atlas\.json|overlay\.json|json)$"
+)
 
 SITE_NAME = "Christian Monegro's Portfolio"
 # One line under the name on the home page, also used as the default meta description.

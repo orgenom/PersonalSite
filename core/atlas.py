@@ -10,6 +10,10 @@ A project names one with ``atlas = "<slug>"`` in its front matter. Nothing in th
 
 When the atlas has stories, the panel lists them beside the frame and leads with the first one, and the
 viewer is opened with ``stories=page`` so the page, not the viewer's own dock, shows them (atlas.js).
+
+The panel also gets the files the viewer loads before it can draw anything (its scripts and stylesheets, read
+from the viewer's ``index.html``) with their sizes, so atlas.js can fetch them itself and show how far along
+they are: the viewer's own loading bar only starts moving once those have arrived.
 """
 
 from __future__ import annotations
@@ -19,8 +23,9 @@ import logging
 from dataclasses import dataclass, field
 from datetime import datetime
 from functools import lru_cache
+from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urljoin, urlsplit
 
 from django.conf import settings
 from django.contrib.staticfiles import finders
@@ -63,6 +68,10 @@ class PublishedAtlas:
         mapped_at: When the exploration skill wrote the atlas, i.e. how old the map of the code is.
         revision: Short commit id of the code the atlas describes (first source), or ``""``.
         stories: The atlas's user stories, in the atlas's order.
+        preload: The files the viewer loads before it can start, as ``(url, bytes)``: URLs exactly as the
+            viewer asks for them (so a copy fetched first is read from the cache), sizes uncompressed.
+        data_bytes: Uncompressed size of the atlas data the viewer then downloads itself (site.json and the
+            files it names), so the panel can split its progress bar between the two.
     """
 
     slug: str
@@ -74,6 +83,13 @@ class PublishedAtlas:
     mapped_at: datetime | None = None
     revision: str = ""
     stories: tuple[AtlasStory, ...] = field(default_factory=tuple)
+    preload: tuple[tuple[str, int], ...] = field(default_factory=tuple)
+    data_bytes: int = 0
+
+    @property
+    def preload_json(self) -> str:
+        """``preload`` as JSON, for the panel's ``data-atlas-preload`` attribute."""
+        return json.dumps([[url, size] for url, size in self.preload], separators=(",", ":"))
 
     @property
     def featured(self) -> AtlasStory | None:
@@ -149,6 +165,69 @@ def _stories(site_path: str, site: dict[str, object]) -> tuple[AtlasStory, ...]:
     return _stories_in(str(atlas), atlas.stat().st_mtime_ns)
 
 
+class _ViewerAssets(HTMLParser):
+    """Collect what a viewer page loads up front: module scripts, module preloads and stylesheets."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.found: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        """Note the address of a ``<script src>`` or a ``<link>`` that is a stylesheet or module preload."""
+        values = dict(attrs)
+        if tag == "script":
+            address = values.get("src")
+        elif tag == "link" and (values.get("rel") or "").lower() in ("stylesheet", "modulepreload"):
+            address = values.get("href")
+        else:
+            return
+        if address and address not in self.found:
+            self.found.append(address)
+
+
+@lru_cache(maxsize=4)
+def _viewer_preload(index_path: str, modified: int, viewer_url: str) -> tuple[tuple[str, int], ...]:
+    """The files a viewer page loads up front, as ``(url, bytes)``, read once per version of the page.
+
+    Args:
+        index_path: The viewer's ``index.html`` on disk.
+        modified: Its modification time, so a new viewer is read again.
+        viewer_url: The URL the page is served at; the files' own addresses are resolved against it, as the
+            browser will resolve them.
+    """
+    try:
+        parser = _ViewerAssets()
+        parser.feed(Path(index_path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ()
+    folder = Path(index_path).parent.resolve()
+    page = urlsplit(viewer_url).path
+    found: list[tuple[str, int]] = []
+    for address in parser.found:
+        parts = urlsplit(address)
+        if parts.scheme or parts.netloc or not parts.path:
+            continue
+        local = (folder / parts.path).resolve()
+        if not local.is_relative_to(folder) or not local.is_file():
+            continue
+        found.append((urljoin(page, parts.path), local.stat().st_size))
+    return tuple(found)
+
+
+def _data_bytes(site_path: str, site: dict[str, object]) -> int:
+    """Size of ``site.json`` and of the data files it names inside the atlas's folder, uncompressed."""
+    folder = Path(site_path).resolve().parent
+    total = Path(site_path).stat().st_size
+    for key in ("atlas", "overlay", "vocab"):
+        name = site.get(key)
+        if not isinstance(name, str) or not name:
+            continue
+        data = (folder / name).resolve()
+        if data.is_relative_to(folder) and data.is_file():
+            total += data.stat().st_size
+    return total
+
+
 def find_atlas(slug: str) -> PublishedAtlas | None:
     """Return the published atlas for ``slug``, or ``None`` if it or the shared viewer is missing.
 
@@ -160,7 +239,8 @@ def find_atlas(slug: str) -> PublishedAtlas | None:
     prefix = getattr(settings, "ATLAS_STATIC_DIR", "atlases")
     viewer_dir = getattr(settings, "ATLAS_VIEWER_DIR", "_viewer")
     site_path = finders.find(f"{prefix}/{slug}/site.json")
-    if not site_path or not finders.find(f"{prefix}/{viewer_dir}/index.html"):
+    index_path = finders.find(f"{prefix}/{viewer_dir}/index.html")
+    if not site_path or not index_path:
         return None
     site = _read_site(str(site_path))
     poster = next(
@@ -171,6 +251,7 @@ def find_atlas(slug: str) -> PublishedAtlas | None:
     viewer = static(f"{prefix}/{viewer_dir}/index.html")
     site_query = f"site={quote(static(f'{prefix}/{slug}/site.json'), safe='/')}"
     stories = _stories(str(site_path), site)
+    preload = _viewer_preload(str(index_path), Path(index_path).stat().st_mtime_ns, viewer)
     return PublishedAtlas(
         slug=slug,
         url=f"{viewer}?{site_query}",
@@ -181,5 +262,7 @@ def find_atlas(slug: str) -> PublishedAtlas | None:
         mapped_at=_when(site, "generated_at", slug),
         revision=_revision(site),
         stories=stories,
+        preload=preload,
+        data_bytes=_data_bytes(str(site_path), site),
     )
 #endregion
