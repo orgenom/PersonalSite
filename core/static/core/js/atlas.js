@@ -3,7 +3,8 @@
  *
  * The project page shows a still image of the atlas with an "open atlas" link. The 3D viewer is a
  * Three.js app of a few megabytes, so it is only fetched when the visitor asks for it: clicking the link
- * (or pressing "a") swaps the still for an iframe of the shared viewer in embed mode (the map alone).
+ * (or pressing "a") swaps the still for an iframe of the shared viewer in embed mode (the map alone), which opens
+ * with the viewer's reveal: the map starts closed and unfolds to its deepest level as the camera flies in.
  * Browsers without WebGL keep the default behaviour, which opens the full-screen viewer in a new tab.
  *
  * An atlas with stories leads with its first one ("watch the story"), and once open lists them in a log
@@ -352,9 +353,24 @@
             }
         });
 
-        /** @param {string} view */
-        function show(view) {
-            const src = view ? `${embed}#${view}` : embed;
+        /**
+         * The frame's address without a hash. Opened from "explore the map", it asks the viewer for its opening
+         * reveal (`reveal=1`, CodeAtlas docs/viewer.md): the map starts closed and unfolds to its deepest level while
+         * the camera flies in. Kept for later hash changes, so a changed hash never reloads the frame.
+         */
+        let base = embed;
+
+        /**
+         * @param {string} view
+         * @param {boolean} [reveal] Open the frame with the viewer's opening reveal.
+         */
+        function show(view, reveal = false) {
+            if (!iframe && reveal) {
+                const url = new URL(embed, location.href);
+                url.searchParams.set("reveal", "1");
+                base = url.href;
+            }
+            const src = view ? `${base}#${view}` : base;
             if (iframe) {
                 // Same page, new hash: the viewer follows it without reloading. With no view, the map
                 // is already up: setting its address again would reload it and lose what it was told.
@@ -383,7 +399,7 @@
 
         open.addEventListener("click", (event) => {
             event.preventDefault();
-            show("");
+            show("", true);
             iframe?.focus();
         });
         watch?.addEventListener("click", (event) => {
