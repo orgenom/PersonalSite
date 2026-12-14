@@ -209,7 +209,7 @@ def web_manifest(request: HttpRequest) -> JsonResponse:
     manifest = {
         "name": settings.SITE_NAME,
         "short_name": settings.SITE_SHORT_NAME,
-        "description": settings.SITE_TAGLINE,
+        "description": settings.SITE_DESCRIPTION,
         "start_url": "/",
         "display": "browser",
         "background_color": "#07080d",

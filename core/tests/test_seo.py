@@ -85,6 +85,15 @@ class PageMetaTests(TestCase):
         self.assertContains(response, '"@type": "WebSite"')
         self.assertContains(response, 'rel="icon"', count=2)
         self.assertContains(response, 'rel="manifest"')
+        self.assertContains(response, f'<meta name="description" content="{settings.SITE_DESCRIPTION}">')
+
+    @override_settings(SITE_TAGLINE="")
+    def test_home_page_without_a_tagline_shows_none(self) -> None:
+        self.assertNotContains(self.client.get(reverse("core:home")), "hero__tagline")
+
+    @override_settings(SITE_TAGLINE="A line.")
+    def test_home_page_shows_a_tagline_when_set(self) -> None:
+        self.assertContains(self.client.get(reverse("core:home")), '<p class="hero__tagline">A line.</p>', html=True)
 
     def test_post_page_is_an_article_with_escaped_structured_data(self) -> None:
         with TemporaryContent() as content:

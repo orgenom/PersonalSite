@@ -128,8 +128,10 @@ SITE_NAME = "Christian Monegro"
 SITE_SHORT_NAME = "C. Monegro"
 # The home page's browser title, and the title a link to the home page shows when shared.
 SITE_HOME_TITLE = "Christian Monegro · Software developer"
-# One line under the name on the home page, also used as the default meta description.
-SITE_TAGLINE = "Software developer. Projects, posts and notes on what I'm building."
+# One line under the name on the home page and the default link-preview card; empty shows none.
+SITE_TAGLINE = ""
+# What search results and link previews say about a page that has no description of its own.
+SITE_DESCRIPTION = "Projects, posts and notes by Christian Monegro, a software developer."
 # The public address, without a trailing slash: canonical links, link previews and the sitemap use it, so they
 # name the real site whatever host a request came in on.
 SITE_URL = os.environ.get("DJANGO_SITE_URL", "https://christianmonegro.com").rstrip("/")

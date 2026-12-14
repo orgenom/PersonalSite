@@ -33,7 +33,7 @@ def page_meta(
     Args:
         context: The page's context; its ``request`` gives the page's path.
         title: The page's own title; leave empty on the home page.
-        description: Falls back to ``SITE_TAGLINE``.
+        description: Falls back to ``SITE_DESCRIPTION``.
         card: Link-preview image key, ``"<type>/<slug>"`` (see ``core.seo.social_card_path``).
         og_type: ``"website"`` or ``"article"``.
         published: A post's date.

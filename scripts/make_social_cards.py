@@ -78,7 +78,7 @@ class Card:
 
 
 def site_card() -> Iterator[Card]:
-    """The default card: the drawn name and the tagline."""
+    """The default card: the drawn name, and the tagline when there is one."""
     yield Card(
         key="default",
         command="whoami",

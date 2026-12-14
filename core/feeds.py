@@ -29,8 +29,8 @@ class PostFeed(Feed):
         return f"Posts · {settings.SITE_NAME}"
 
     def subtitle(self) -> str:
-        """The site's tagline."""
-        return settings.SITE_TAGLINE
+        """The site's description."""
+        return settings.SITE_DESCRIPTION
 
     def link(self) -> str:
         """The posts list."""

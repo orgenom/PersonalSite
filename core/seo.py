@@ -95,7 +95,7 @@ def build_page_meta(
     Args:
         path: The page's path, e.g. ``request.path``.
         title: The page's own title, e.g. ``"Opinonion"``; empty on the home page.
-        description: Falls back to ``SITE_TAGLINE``.
+        description: Falls back to ``SITE_DESCRIPTION``.
         card: Link-preview image key (see ``social_card_path``).
         og_type: Open Graph type.
         published: Publication date, for articles.
@@ -107,7 +107,7 @@ def build_page_meta(
     return PageMeta(
         title=full_title,
         share_title=share_title,
-        description=" ".join((description or settings.SITE_TAGLINE).split()),
+        description=" ".join((description or settings.SITE_DESCRIPTION).split()),
         canonical=absolute_url(path),
         image=absolute_url(static(social_card_path(card))),
         image_alt=share_title,
