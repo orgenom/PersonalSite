@@ -104,6 +104,35 @@ class AtlasTests(TestCase):
         assert atlas is not None
         self.assertEqual(atlas.stories, ())
 
+    def test_lists_what_the_viewer_loads_up_front_with_sizes(self) -> None:
+        viewer = self.static / "atlases" / "_viewer"
+        (viewer / "assets").mkdir()
+        (viewer / "assets" / "main-AbC_12-x.js").write_bytes(b"x" * 300)
+        (viewer / "assets" / "style-Zz.css").write_bytes(b"y" * 40)
+        (viewer / "index.html").write_text(
+            '<script type="module" crossorigin src="./assets/main-AbC_12-x.js"></script>'
+            '<link rel="modulepreload" href="./assets/main-AbC_12-x.js">'
+            '<link rel="stylesheet" href="./assets/style-Zz.css">'
+            '<link rel="icon" href="./assets/style-Zz.css">'
+            '<script src="https://cdn.example.com/x.js"></script>'
+            '<script src="../outside.js"></script>'
+            '<script src="./assets/missing.js"></script>',
+            encoding="utf-8",
+        )
+        (self.static / "atlases" / "outside.js").write_text("x", encoding="utf-8")
+        data = self.static / "atlases" / "demo" / "atlas"
+        data.mkdir()
+        (data / "demo-0123456789.atlas.json").write_bytes(b"z" * 1000)
+        atlas = find_atlas("demo")
+        assert atlas is not None
+        self.assertEqual(
+            atlas.preload,
+            (("/static/atlases/_viewer/assets/main-AbC_12-x.js", 300), ("/static/atlases/_viewer/assets/style-Zz.css", 40)),
+        )
+        site_bytes = (self.static / "atlases" / "demo" / "site.json").stat().st_size
+        self.assertEqual(atlas.data_bytes, site_bytes + 1000)
+        self.assertEqual(json.loads(atlas.preload_json)[1], ["/static/atlases/_viewer/assets/style-Zz.css", 40])
+
     def test_missing_or_unsafe_slugs(self) -> None:
         for slug in ("", "nope", "../demo", "demo/../demo", "_viewer", ".hidden", "a\\b"):
             self.assertIsNone(find_atlas(slug), slug)
@@ -120,6 +149,8 @@ class AtlasTests(TestCase):
         self.assertContains(response, 'data-hotkey="a"')
         self.assertContains(response, "core/js/atlas.js")
         self.assertNotContains(response, "<iframe")
+        # This viewer loads nothing up front, so there is nothing for the panel to fetch first.
+        self.assertNotContains(response, "data-atlas-preload")
         # Every atlas leads the page, above the title, drawn once.
         html = response.content.decode()
         self.assertContains(response, "atlas--banner", count=1)
@@ -143,6 +174,26 @@ class AtlasTests(TestCase):
         self.assertContains(response, 'data-atlas-story="demo/signup"')
         self.assertContains(response, "2 stories through the code")
         self.assertContains(response, "data-atlas-log hidden")
+
+    def test_panel_carries_the_viewer_files_to_fetch_first(self) -> None:
+        viewer = self.static / "atlases" / "_viewer"
+        (viewer / "assets").mkdir()
+        (viewer / "assets" / "main-AbCd1234.js").write_bytes(b"x" * 12)
+        (viewer / "index.html").write_text('<script type="module" src="./assets/main-AbCd1234.js"></script>', encoding="utf-8")
+        with TemporaryContent() as content:
+            content.write("projects", "demo.md", 'title = "Demo"\natlas = "demo"')
+            response = self.client.get(reverse("core:project-detail", args=["demo"]))
+        self.assertContains(response, 'data-atlas-preload="[[&quot;/static/atlases/_viewer/assets/main-AbCd1234.js&quot;,12]]"')
+        self.assertContains(response, "data-atlas-data-bytes=")
+
+    def test_banner_still_is_not_lazy(self) -> None:
+        (self.static / "atlases" / "demo.jpg").write_bytes(b"\xff\xd8\xff")
+        with TemporaryContent() as content:
+            content.write("projects", "demo.md", 'title = "Demo"\natlas = "demo"')
+            response = self.client.get(reverse("core:project-detail", args=["demo"]))
+        self.assertContains(response, 'class="atlas__poster" src="/static/atlases/demo.jpg"')
+        self.assertContains(response, 'fetchpriority="high"')
+        self.assertNotContains(response, 'loading="lazy"')
 
     def test_atlas_as_banner_is_drawn_once_at_the_top(self) -> None:
         with TemporaryContent() as content:
