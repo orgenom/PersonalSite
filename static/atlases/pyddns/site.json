@@ -1,10 +1,10 @@
 {
   "site_version": 1,
   "title": "PyDDNS",
-  "atlas": "atlas/pyddns-04f5586d00.atlas.json",
-  "vocab": "vocab-04f5586d00.json",
-  "overlay": "atlas/pyddns-04f5586d00.overlay.json",
-  "published_at": "2026-12-15T03:01:47Z",
+  "atlas": "atlas/pyddns-a7e335e3c4.atlas.json",
+  "vocab": "vocab-a7e335e3c4.json",
+  "overlay": "atlas/pyddns-a7e335e3c4.overlay.json",
+  "published_at": "2026-12-15T23:20:11Z",
   "generated_at": "2026-12-14T19:19:40Z",
   "sources": [
     {

@@ -1,10 +1,10 @@
 {
   "site_version": 1,
   "title": "Jasper Link",
-  "atlas": "atlas/jasperlink-b27ac32996.atlas.json",
-  "vocab": "vocab-b27ac32996.json",
-  "overlay": "atlas/jasperlink-b27ac32996.overlay.json",
-  "published_at": "2026-12-15T03:00:33Z",
+  "atlas": "atlas/jasperlink-cd12d05509.atlas.json",
+  "vocab": "vocab-cd12d05509.json",
+  "overlay": "atlas/jasperlink-cd12d05509.overlay.json",
+  "published_at": "2026-12-15T23:19:20Z",
   "generated_at": "2026-12-14T04:31:02Z",
   "sources": [
     {
