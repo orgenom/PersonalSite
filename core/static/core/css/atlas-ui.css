@@ -1,0 +1,172 @@
+/* The site's look for the Code Atlas viewer: the embedded map on a project page and the full-screen viewer
+   it links to. core/atlas.py passes this file to the viewer as `?ui=<url>`; the viewer loads it after its own
+   styles (CodeAtlas viewer/src/ui/pageTheme.ts) and reads the UI tokens set here. Only this site's pages ask for
+   it, so a Code Atlas frame anywhere else keeps the viewer's own look.
+
+   The viewer is a separate document inside the frame, so the fonts are declared again here (same files as base.css).
+   Keep the colours in step with base.css's design tokens. */
+
+/* #region Fonts */
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 400 500;
+    font-display: swap;
+    src: url("../fonts/inter-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 400 500;
+    font-display: swap;
+    src: url("../fonts/inter-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "JetBrains Mono";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url("../fonts/jetbrains-mono-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "JetBrains Mono";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url("../fonts/jetbrains-mono-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Tomorrow";
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url("../fonts/tomorrow-500-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "Tomorrow";
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url("../fonts/tomorrow-500-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Tomorrow";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("../fonts/tomorrow-600-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "Tomorrow";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("../fonts/tomorrow-600-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Tomorrow";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("../fonts/tomorrow-700-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "Tomorrow";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("../fonts/tomorrow-700-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* #endregion */
+
+/* #region UI tokens (CodeAtlas viewer/src/ui/style.css, top) */
+:root {
+    --ui-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --ui-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+    --ui-display: "Tomorrow", system-ui, sans-serif;
+    --ui-label-font: var(--ui-mono);
+    --ui-round: 0;
+    --ui-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+html.ui-page-theme #app {
+    --ui-ink: #f4ece8;
+    --ui-muted: #a9a3ad;
+    --ui-panel: rgba(13, 14, 20, 0.96);
+    --ui-border: rgba(244, 236, 232, 0.22);
+    --ui-accent: #ff5a4f;
+    --ui-accent-ink: #14090a;
+    --ui-bg: #07080d;
+}
+/* #endregion */
+
+/* #region Site details
+   What the tokens cannot say: the site's mono labels, outlined badges and square loading bar. */
+html.ui-page-theme #app ::selection {
+    background: rgba(255, 90, 79, 0.35);
+}
+
+html.ui-page-theme #app :focus-visible {
+    outline: 1px solid #ff5a4f;
+    outline-offset: 1px;
+}
+
+/* Names on the map and the trail above a part's name read like the site's prompt lines. */
+html.ui-page-theme .pin,
+html.ui-page-theme .trail,
+html.ui-page-theme .trail button {
+    font-family: var(--ui-mono);
+}
+
+/* A note's tag (Why, When, Rule, ...) as the site's badge: outlined, small capitals. */
+html.ui-page-theme .aspect-tag {
+    padding: 1px 6px;
+    border: 1px solid currentColor;
+    background: transparent;
+    font-family: var(--ui-font);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* The viewer's own loading screen, under the page's loading bar. */
+html.ui-page-theme #loading {
+    background: #07080d;
+    color: #f4ece8;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 13px;
+}
+
+html.ui-page-theme #loading .loading-title {
+    font-family: "Tomorrow", system-ui, sans-serif;
+}
+
+html.ui-page-theme #loading .loading-track,
+html.ui-page-theme #loading .loading-fill {
+    border-radius: 0;
+}
+
+html.ui-page-theme #loading .loading-fill {
+    background: #ff5a4f;
+}
+/* #endregion */
