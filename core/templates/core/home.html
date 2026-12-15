@@ -1,16 +1,20 @@
 {% extends "base.html" %}
-{% load seo %}
+{% load seo static %}
 
 {% block structured_data %}{% website_json_ld %}{% endblock %}
 
 {% block content %}
 <!-- #region Hero -->
-<section class="block hero" aria-labelledby="hero-name">
-    <p class="prompt"><span><span class="prompt__sigil">$</span> whoami</span></p>
-    {# The name drawn as a figlet banner (scripts/make_banner.py); the text stays for screen readers and search. #}
-    <h1 class="hero__name" id="hero-name"><span class="visually-hidden">Christian Monegro</span>{% include "core/components/name_banner.svg" %}</h1>
-    {% if site_tagline %}<p class="hero__tagline">{{ site_tagline }}</p>{% endif %}
-    {% include "core/components/profile_links.html" %}
+<section class="block hero{% if photos %} hero--photos{% endif %}" aria-labelledby="hero-name"{% if photos %} style="--reel-space: {{ reel.values.space }}px"{% endif %}>
+    <div class="hero__intro">
+        <p class="prompt"><span><span class="prompt__sigil">$</span> whoami</span></p>
+        {# The name drawn as a figlet banner (scripts/make_banner.py); the text stays for screen readers and search. #}
+        <h1 class="hero__name" id="hero-name"><span class="visually-hidden">Christian Monegro</span>{% include "core/components/name_banner.svg" %}</h1>
+        {% if site_tagline %}<p class="hero__tagline">{{ site_tagline }}</p>{% endif %}
+        {% include "core/components/profile_links.html" %}
+    </div>
+    {# Photos from HOME_PHOTOS_DIR (core/gallery.py), beside the name. #}
+    {% if photos %}{% include "core/components/photo_reel.html" with aspect=photo_aspect %}{% endif %}
 </section>
 <!-- #endregion -->
 
@@ -66,5 +70,7 @@
     </div>
 </div>
 {% endblock %}
+
+{% block extra_scripts %}{% if photos|length > 1 %}<script src="{% static 'core/js/reel.js' %}" defer></script>{% endif %}{% endblock %}
 
 {% block status_hints %}j/k move · enter open · r resume{% endblock %}

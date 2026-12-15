@@ -42,6 +42,7 @@ IMAGE_GLOBS: tuple[str, ...] = (
     "static/atlases/*",  # atlas stills (scripts/atlas.py)
     "static/projects/*/shots/*",  # project screenshots (core/gallery.py)
     "core/static/core/images/*",  # photos
+    "core/static/core/images/photos/*",  # the home page's photo reel (settings.HOME_PHOTOS_DIR)
 )
 #: Encoder settings per format: about the same look for each, at the smallest size.
 QUALITY: dict[str, dict[str, object]] = {

@@ -1,6 +1,6 @@
 +++
 title = "This site"
-summary = "This site: Django, Markdown content, moderated comments."
+summary = "ChristianMonegro.com -- Portfolio website for Christian Monegro."
 year = 2026
 updated = 2026-12-13
 stack = ["Python", "Django", "Markdown", "SQLite"]
