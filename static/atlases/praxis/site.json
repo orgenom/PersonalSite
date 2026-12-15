@@ -1,27 +1,27 @@
 {
   "site_version": 1,
   "title": "Praxis",
-  "atlas": "atlas/praxis-983f9ea45e.atlas.json",
-  "vocab": "vocab-983f9ea45e.json",
-  "overlay": "atlas/praxis-983f9ea45e.overlay.json",
-  "published_at": "2026-12-15T23:19:52Z",
-  "generated_at": "2026-12-14T05:12:37Z",
+  "atlas": "atlas/praxis-c454cd6b5b.atlas.json",
+  "vocab": "vocab-c454cd6b5b.json",
+  "overlay": "atlas/praxis-c454cd6b5b.overlay.json",
+  "published_at": "2026-12-15T23:27:23Z",
+  "generated_at": "2026-12-15T22:15:21Z",
   "sources": [
     {
       "id": "desktop",
-      "atlas": "3d0521f"
+      "atlas": "1f91e23"
     },
     {
       "id": "api",
-      "atlas": "af67db7"
+      "atlas": "7ab8e13"
     },
     {
       "id": "bot",
-      "atlas": "bca91f5"
+      "atlas": "2904e11"
     },
     {
       "id": "web",
-      "atlas": "a766cb6"
+      "atlas": "5fe82ff"
     }
   ]
 }
