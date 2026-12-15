@@ -1,0 +1,23 @@
+{
+ "look": "coverflow",
+ "peek": {
+  "photo": 100,
+  "gap": 100,
+  "scale": 100,
+  "dim": 0
+ },
+ "coverflow": {
+  "space": 32,
+  "photo": 60,
+  "gap": 60,
+  "scale": 50,
+  "dim": 60,
+  "blur": 1,
+  "tilt": 15,
+  "depth": 120,
+  "persp": 1100,
+  "glow": 40,
+  "border": "echo",
+  "seconds": 4
+ }
+}

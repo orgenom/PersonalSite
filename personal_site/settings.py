@@ -156,6 +156,19 @@ CONTENT_INCLUDE_DRAFTS = os.environ.get("DJANGO_CONTENT_DRAFTS", "1" if DEBUG el
 CONTENT_CACHE = not DEBUG
 #endregion
 
+#region Home photos
+# The photo reel beside the name on the home page shows every image in this static folder, in file-name order;
+# the name after a number prefix is its caption ("01-graduation-with-dad.jpg" → "Graduation with dad"). An
+# empty folder shows no reel. Run scripts/images.py after adding one, so phones get a small copy.
+HOME_PHOTOS_DIR = "core/images/photos"
+# How the reel looks and moves: the photo gallery tuner's "Copy settings" output, pasted as it is (core/gallery.py
+# checks it; a missing file means the defaults).
+HOME_PHOTOS_SETTINGS = CONTENT_DIR / "photo_reel.json"
+# The frame's shape, as a CSS aspect-ratio, where the reel sits under the name (tablets and phones); beside the
+# name it is as tall as the name block. Each photo fills its place, cropped around its upper middle (faces).
+HOME_PHOTOS_ASPECT = "16 / 10"
+#endregion
+
 #region Code Atlas
 # Atlases are published by scripts/atlas.py into static/atlases/<slug>/, opened by one shared viewer in
 # static/atlases/_viewer/ (see core/atlas.py); projects name one with `atlas = "<slug>"`.
