@@ -172,7 +172,8 @@ class AtlasTests(TestCase):
         self.assertContains(response, "◆ a story through the code · 1 of 2")
         self.assertContains(response, "A shopper checks out", count=2)
         self.assertContains(response, 'data-atlas-story="demo/signup"')
-        self.assertContains(response, "2 stories through the code")
+        self.assertNotContains(response, "2 stories through the code")
+        self.assertContains(response, "data-atlas-view")
         self.assertContains(response, "data-atlas-log hidden")
 
     def test_panel_carries_the_viewer_files_to_fetch_first(self) -> None:

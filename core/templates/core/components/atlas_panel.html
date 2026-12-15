@@ -1,4 +1,4 @@
-{# The project's Code Atlas: a still image until opened, then the 3D viewer in embed mode in a frame (a banner's still is the first thing the page shows, so it is not lazy). Expects `atlas` (core.atlas.PublishedAtlas) and `entry` (the project); `banner=True` draws it full width at the top of the page. An atlas with stories leads with its first one, and lists them in a log beside the frame once it is open (atlas.js fills the playing story in). #}
+{# The project's Code Atlas: a still image until opened, then the 3D viewer in embed mode in a frame (a banner's still is the first thing the page shows, so it is not lazy). Expects `atlas` (core.atlas.PublishedAtlas) and `entry` (the project); `banner=True` draws it full width at the top of the page. An atlas with stories leads with its first one, and lists them in a log beside the frame once it is open (atlas.js fills the playing story in), under a bar for the map's depth and layout. #}
 {% load pictures %}
 <section class="block atlas{% if banner %} atlas--banner{% endif %}{% if atlas.stories %} atlas--stories{% endif %}" aria-labelledby="atlas-heading" data-atlas data-atlas-slug="{{ atlas.slug }}" data-atlas-embed="{{ atlas.embed_url }}"{% if atlas.preload %} data-atlas-preload="{{ atlas.preload_json }}" data-atlas-data-bytes="{{ atlas.data_bytes }}"{% endif %}{% if atlas.featured %} data-atlas-featured="{{ atlas.featured.id }}"{% endif %}>
     <div class="prompt">
@@ -8,8 +8,10 @@
     <div class="atlas__stage">
     {% if atlas.stories %}
     <aside class="atlas__log" aria-label="Stories" data-atlas-log hidden>
+        {# How far the map is opened and its layout: atlas.js fills it in from what the viewer says (it leaves these out of its own corners, corner=page). #}
+        <div class="atlas__view" role="toolbar" aria-label="Map view" data-atlas-view></div>
+        <div class="atlas__log-body">
         <div class="atlas__log-list" data-atlas-log-list>
-            <p class="atlas__log-head">◆ {{ atlas.stories|length }} stor{{ atlas.stories|length|pluralize:"y,ies" }} through the code</p>
             <ol class="atlas__stories">
                 {% for story in atlas.stories %}
                 <li><button type="button" class="atlas__story" data-atlas-story="{{ story.id }}"><span class="atlas__story-name">{{ story.name }}</span>{% if story.summary %}<span class="atlas__story-summary">{{ story.summary }}</span>{% endif %}</button></li>
@@ -17,6 +19,7 @@
             </ol>
         </div>
         <div class="atlas__log-story" data-atlas-log-story hidden></div>
+        </div>
     </aside>
     {% endif %}
     <div class="atlas__frame" data-atlas-frame>
