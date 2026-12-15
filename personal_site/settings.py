@@ -135,7 +135,7 @@ SITE_DESCRIPTION = "Projects, posts and notes by Christian Monegro, a software d
 # The public address, without a trailing slash: canonical links, link previews and the sitemap use it, so they
 # name the real site whatever host a request came in on.
 SITE_URL = os.environ.get("DJANGO_SITE_URL", "https://christianmonegro.com").rstrip("/")
-# Who the site is about, for search engines' structured data (schema.org Person on the home and about pages).
+# Who the site is about, for search engines' structured data (schema.org Person on the home page).
 SITE_AUTHOR = {
     "name": "Christian Monegro",
     "job_title": "Software developer",
