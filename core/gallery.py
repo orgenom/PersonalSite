@@ -9,13 +9,19 @@ the rest of the name is the caption::
     static/projects/praxis/shots/02-match-stats.webp  → "Match stats"
     static/projects/grand-adventure/shots/03-oil-fire.mp4  (videos play muted, on a loop)
     core/static/core/images/photos/01-graduation-with-dad.jpg  → "Graduation with dad"
+
+How the photo reel looks and moves comes from content/photo_reel.json, the photo gallery tuner's export
+(``load_reel_settings``).
 """
 
 from __future__ import annotations
 
+import json
+import logging
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 from django.conf import settings
 from django.contrib.staticfiles import finders
@@ -27,6 +33,54 @@ VIDEO_EXTENSIONS: tuple[str, ...] = (".mp4", ".webm")
 PREVIEW_COUNT = 5  # Thumbnails on the project page before the "+N more" tile.
 ORDER_PREFIX = re.compile(r"^\d+[-_ .]*")
 DEFAULT_HOME_PHOTOS_DIR = "core/images/photos"  # Static path of the home page's photos; settings.HOME_PHOTOS_DIR.
+
+logger = logging.getLogger(__name__)
+
+#: The photo reel's looks; each keeps its own settings in content/photo_reel.json.
+REEL_LOOKS: tuple[str, ...] = ("peek", "coverflow")
+#: Number settings: (lowest, highest, CSS unit, divisor). The file holds what the tuner's sliders show (e.g.
+#: ``"dim": 55`` for 55%); the page gets the value divided by the divisor, with the unit (``--reel-dim: 0.55``).
+REEL_NUMBERS: dict[str, tuple[float, float, str, float]] = {
+    "space": (24, 120, "px", 1),  # Between the name and the reel.
+    "photo": (40, 100, "%", 1),  # Middle photo's width, of the reel's.
+    "gap": (40, 130, "%", 1),  # How far over each side photo sits, of a photo's width.
+    "show": (1, 3, "", 1),  # Side photos shown each way.
+    "scale": (50, 100, "", 100),  # Side photo size.
+    "dim": (0, 90, "", 100),  # Side photo dimming.
+    "blur": (0, 6, "px", 1),  # Side photo blur.
+    "tilt": (0, 75, "deg", 1),  # Side photos' turn (coverflow).
+    "depth": (0, 300, "px", 1),  # How far back side photos are pushed.
+    "persp": (300, 2000, "px", 1),  # Camera distance for the 3D.
+    "radius": (0, 24, "px", 1),  # Corner rounding.
+    "glow": (0, 100, "", 100),  # Red glow behind the middle photo.
+    "speed": (200, 1500, "ms", 1),  # Slide time.
+    "seconds": (2, 15, "s", 1),  # Each photo's time up.
+}
+#: Easing curves by the names the tuner offers.
+REEL_EASES: dict[str, str] = {
+    "smooth": "cubic-bezier(0.2, 0.7, 0.2, 1)",
+    "snappy": "cubic-bezier(0.6, 0, 0.1, 1)",
+    "linear": "linear",
+    "springy": "cubic-bezier(0.3, 1.45, 0.5, 1)",
+}
+#: Settings picked from a list; the first is the default.
+REEL_CHOICES: dict[str, tuple[str, ...]] = {
+    "outline": ("hairline", "none", "accent"),
+    "ease": tuple(REEL_EASES),
+    "arrows": ("photo", "edges", "bar", "none"),
+    "indicator": ("dashes", "dots", "count", "none"),
+    "caption": ("on", "off"),
+}
+_REEL_BASE: dict[str, Any] = {
+    "space": 56, "photo": 64, "gap": 96, "show": 1, "scale": 84, "dim": 55, "blur": 0, "tilt": 0, "depth": 0,
+    "persp": 900, "radius": 0, "glow": 0, "speed": 650, "seconds": 6,
+    **{name: options[0] for name, options in REEL_CHOICES.items()},
+}
+#: Each look's starting point, the same as the tuner's; content/photo_reel.json lists only what differs.
+REEL_DEFAULTS: dict[str, dict[str, Any]] = {
+    "peek": dict(_REEL_BASE),
+    "coverflow": {**_REEL_BASE, "photo": 58, "gap": 70, "dim": 45, "tilt": 42, "depth": 110},
+}
 #endregion
 
 
@@ -74,6 +128,34 @@ class Gallery:
     def as_data(self) -> list[dict[str, object]]:
         """Every shot as plain data for the lightbox script (``json_script``), so it can page past the preview."""
         return [{"url": shot.url, "caption": shot.caption, "video": shot.is_video} for shot in self.shots]
+
+
+@dataclass(frozen=True, slots=True)
+class ReelSettings:
+    """How the home page's photo reel looks and moves, from content/photo_reel.json over ``REEL_DEFAULTS``.
+
+    Attributes:
+        look: ``"peek"`` or ``"coverflow"``.
+        values: Every setting of that look, checked: numbers within ``REEL_NUMBERS``, choices from ``REEL_CHOICES``.
+    """
+
+    look: str = "peek"
+    values: dict[str, Any] = field(default_factory=lambda: dict(REEL_DEFAULTS["peek"]))
+
+    @property
+    def css(self) -> str:
+        """The values as CSS custom properties for the reel's ``style``, e.g. ``"--reel-photo: 64%; ..."``."""
+        parts = []
+        for name, (_, _, unit, divisor) in REEL_NUMBERS.items():
+            number = self.values[name] / divisor
+            parts.append(f"--reel-{name}: {number:g}{unit}")
+        parts.append(f"--reel-ease: {REEL_EASES[self.values['ease']]}")
+        return "; ".join(parts)
+
+    @property
+    def seconds(self) -> float:
+        """How long each photo stays up, for reel.js."""
+        return float(self.values["seconds"])
 #endregion
 
 
@@ -123,4 +205,41 @@ def find_gallery(slug: str) -> Gallery:
 def find_photos() -> tuple[Shot, ...]:
     """The home page's photos: every image in ``HOME_PHOTOS_DIR``, in name order, possibly none."""
     return find_media(getattr(settings, "HOME_PHOTOS_DIR", DEFAULT_HOME_PHOTOS_DIR), IMAGE_EXTENSIONS)
+#endregion
+
+
+#region Reel settings
+def parse_reel_settings(data: Any) -> ReelSettings:
+    """Check a photo gallery tuner export (``{"look": ..., "peek": {...}, "coverflow": {...}}``) over the defaults.
+
+    Unknown names are ignored, numbers are held within their range and a choice not on its list keeps the default,
+    so a hand-edited file can't break the page.
+    """
+    data = data if isinstance(data, dict) else {}
+    look = data.get("look") if data.get("look") in REEL_LOOKS else REEL_LOOKS[0]
+    values = dict(REEL_DEFAULTS[look])
+    given = data.get(look)
+    for name, value in (given.items() if isinstance(given, dict) else ()):
+        if name in REEL_NUMBERS and isinstance(value, (int, float)) and not isinstance(value, bool):
+            low, high, _, _ = REEL_NUMBERS[name]
+            values[name] = min(max(value, low), high)
+        elif name in REEL_CHOICES and value in REEL_CHOICES[name]:
+            values[name] = value
+    return ReelSettings(look, values)
+
+
+def load_reel_settings() -> ReelSettings:
+    """The reel's settings from ``HOME_PHOTOS_SETTINGS`` (content/photo_reel.json); the defaults if it is missing
+    or not valid JSON."""
+    path = getattr(settings, "HOME_PHOTOS_SETTINGS", None)
+    if not path:
+        return parse_reel_settings({})
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        data = {}
+    except (OSError, ValueError) as error:
+        logger.warning("Ignoring %s: %s", path, error)
+        data = {}
+    return parse_reel_settings(data)
 #endregion

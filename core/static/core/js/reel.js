@@ -1,11 +1,11 @@
 /**
  * Photo reel beside the name on the home page (components/photo_reel.html).
  *
- * Every photo is already in the page, stacked in one frame with the first marked current, so without JavaScript
- * the first photo simply shows. This script moves the current mark every `data-reel-seconds` (the CSS crossfades),
- * fills the progress line meanwhile, and wires the previous / pause / next buttons, thumbnails ([data-reel-goto])
- * and swipes. It holds still while the pointer or keyboard focus is on the reel and while the tab is hidden. Each
- * [data-reel] runs on its own.
+ * Every photo is already in the page with the first marked current, so without JavaScript it simply shows in the
+ * middle. This script moves the current mark every `data-reel-seconds`, gives each photo its place beside the
+ * current one (--reel-pos, --reel-dist: the CSS slides them), restarts the current dash's fill, and wires the
+ * arrows, dashes ([data-reel-goto]), side photos, pause and swipes. It holds still while the pointer or keyboard
+ * focus is on the reel and while the tab is hidden. Each [data-reel] runs on its own.
  */
 (() => {
     "use strict";
@@ -27,7 +27,7 @@
         }
         const caption = reel.querySelector("[data-reel-caption]");
         const count = reel.querySelector("[data-reel-count]");
-        const thumbs = /** @type {HTMLElement[]} */ ([...reel.querySelectorAll("[data-reel-goto]")]);
+        const dashes = /** @type {HTMLElement[]} */ ([...reel.querySelectorAll("[data-reel-goto]")]);
         const toggle = reel.querySelector("[data-reel-toggle]");
         const seconds = Number(reel.dataset.reelSeconds) > 0 ? Number(reel.dataset.reelSeconds) : DEFAULT_SECONDS;
         reel.style.setProperty("--reel-seconds", `${seconds}s`);
@@ -43,10 +43,8 @@
             slides.forEach((slide, i) => {
                 const on = i === current;
                 slide.classList.toggle("is-current", on);
-                // How many places behind the current photo this one is (0 = current), for looks that show a pile.
+                // Its place left (-) or right (+) of the current photo, the shorter way round.
                 const offset = (i - current + slides.length) % slides.length;
-                slide.style.setProperty("--reel-offset", String(offset));
-                // Its place left (-) or right (+) of the current photo, the shorter way round, for carousel looks.
                 // A photo that wraps from one end to the other jumps there instead of sliding across the frame.
                 const position = offset > slides.length / 2 ? offset - slides.length : offset;
                 const before = Number(slide.style.getPropertyValue("--reel-pos") || position);
@@ -59,12 +57,12 @@
                     slide.setAttribute("aria-hidden", "true");
                 }
             });
-            thumbs.forEach((thumb, i) => {
-                thumb.classList.toggle("is-current", i === current);
+            dashes.forEach((dash, i) => {
+                dash.classList.toggle("is-current", i === current);
                 if (i === current) {
-                    thumb.setAttribute("aria-current", "true");
+                    dash.setAttribute("aria-current", "true");
                 } else {
-                    thumb.removeAttribute("aria-current");
+                    dash.removeAttribute("aria-current");
                 }
             });
             if (caption) {
@@ -76,7 +74,7 @@
             schedule();
         }
 
-        /** Restart the countdown to the next photo (and its progress line), or stop it if the reel is held. */
+        /** Restart the countdown to the next photo (and the current dash's fill), or stop it if the reel is held. */
         function schedule() {
             window.clearTimeout(timer);
             const playing = !paused && holds.size === 0;
@@ -84,7 +82,7 @@
             if (!playing) {
                 return;
             }
-            void reel.offsetWidth; // Restart the progress line's CSS animation.
+            void reel.offsetWidth; // Restart the current dash's fill animation.
             reel.classList.add("is-playing");
             timer = window.setTimeout(() => show(current + 1), seconds * 1000);
         }
@@ -108,9 +106,9 @@
 
         reel.querySelectorAll("[data-reel-prev]").forEach((button) => button.addEventListener("click", () => show(current - 1)));
         reel.querySelectorAll("[data-reel-next]").forEach((button) => button.addEventListener("click", () => show(current + 1)));
-        // A photo beside the current one (carousel looks) comes forward when clicked.
+        // A photo beside the current one comes forward when clicked.
         slides.forEach((slide, i) => slide.addEventListener("click", () => i !== current && show(i)));
-        thumbs.forEach((thumb) => thumb.addEventListener("click", () => show(Number(thumb.dataset.reelGoto) || 0)));
+        dashes.forEach((dash) => dash.addEventListener("click", () => show(Number(dash.dataset.reelGoto) || 0)));
         toggle?.addEventListener("click", () => {
             paused = !paused;
             toggle.setAttribute("aria-pressed", String(paused));

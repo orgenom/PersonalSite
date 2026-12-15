@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import shutil
 import tempfile
 from pathlib import Path
@@ -9,7 +10,15 @@ from pathlib import Path
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from core.gallery import PREVIEW_COUNT, caption_for, find_gallery, find_photos
+from core.gallery import (
+    PREVIEW_COUNT,
+    REEL_DEFAULTS,
+    caption_for,
+    find_gallery,
+    find_photos,
+    load_reel_settings,
+    parse_reel_settings,
+)
 
 from .content_helpers import TemporaryContent
 
@@ -73,7 +82,10 @@ class HomePhotoTests(TestCase):
     def setUp(self) -> None:
         self.static = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.static, ignore_errors=True)
-        override = override_settings(STATICFILES_DIRS=[self.static], HOME_PHOTOS_DIR="photos", HOME_PHOTOS_SECONDS=4)
+        self.reel_file = self.static / "photo_reel.json"
+        override = override_settings(
+            STATICFILES_DIRS=[self.static], HOME_PHOTOS_DIR="photos", HOME_PHOTOS_SETTINGS=self.reel_file
+        )
         override.enable()
         self.addCleanup(override.disable)
 
@@ -83,11 +95,46 @@ class HomePhotoTests(TestCase):
         for name in names:
             (folder / name).write_bytes(b"x")
 
+    #region Finding photos
     def test_photos_in_name_order_and_only_images(self) -> None:
         self.add_photos(["02-beach.webp", "01-me-and-dad.jpg", "03-clip.mp4", "notes.txt", ".hidden.png"])
         (self.static / "photos" / "_sized").mkdir()
         self.assertEqual([photo.caption for photo in find_photos()], ["Me and dad", "Beach"])
+    #endregion
 
+    #region Settings
+    def test_settings_default_without_a_file(self) -> None:
+        reel = load_reel_settings()
+        self.assertEqual(reel.look, "peek")
+        self.assertEqual(reel.values, REEL_DEFAULTS["peek"])
+        self.assertIn("--reel-dim: 0.55", reel.css)
+        self.assertIn("--reel-photo: 64%", reel.css)
+
+    def test_tuner_export_is_read_and_checked(self) -> None:
+        export = {
+            "look": "coverflow",
+            "peek": {"photo": 80},
+            "coverflow": {"tilt": 300, "dim": 20, "arrows": "edges", "ease": "wobbly", "nope": 1, "seconds": "9"},
+        }
+        self.reel_file.write_text(json.dumps(export))
+        reel = load_reel_settings()
+        self.assertEqual(reel.look, "coverflow")
+        self.assertEqual(reel.values["tilt"], 75)  # Held to its range.
+        self.assertEqual(reel.values["dim"], 20)
+        self.assertEqual(reel.values["arrows"], "edges")
+        self.assertEqual(reel.values["ease"], "smooth")  # Not on the list: default kept.
+        self.assertEqual(reel.values["seconds"], 6)  # Not a number: default kept.
+        self.assertEqual(reel.values["photo"], REEL_DEFAULTS["coverflow"]["photo"])  # The other look's values.
+        self.assertNotIn("nope", reel.values)
+
+    def test_broken_file_falls_back_to_defaults(self) -> None:
+        self.reel_file.write_text("{not json")
+        with self.assertLogs("core.gallery", "WARNING"):
+            self.assertEqual(load_reel_settings().values, REEL_DEFAULTS["peek"])
+        self.assertEqual(parse_reel_settings({"look": "orbit"}).look, "peek")
+    #endregion
+
+    #region Page
     def test_no_folder_gives_no_reel(self) -> None:
         response = self.client.get(reverse("core:home"))
         self.assertEqual(find_photos(), ())
@@ -104,30 +151,18 @@ class HomePhotoTests(TestCase):
 
     def test_several_photos_make_a_reel(self) -> None:
         self.add_photos(["01-me.jpg", "02-beach.png", "03-team.webp"])
+        self.reel_file.write_text(json.dumps({"look": "peek", "peek": {"seconds": 4, "indicator": "dots"}}))
         response = self.client.get(reverse("core:home"))
-        self.assertContains(response, 'data-reel-seconds="4"')
+        self.assertContains(response, 'data-reel-seconds="4.0"')
+        self.assertContains(response, 'data-indicator="dots"')
+        self.assertContains(response, "--reel-scale: 0.84")
+        self.assertContains(response, "--reel-space: 56px")
         self.assertContains(response, "data-reel-slide", count=3)
         self.assertContains(response, 'class="reel__slide is-current"', count=1)
         self.assertContains(response, 'data-caption="Beach" style="--reel-index: 1" aria-hidden="true"')
-        self.assertContains(response, 'data-caption="Team" style="--reel-index: 2" aria-hidden="true"')
+        self.assertContains(response, 'data-reel-goto=', count=3)
         self.assertContains(response, "1/3")
         self.assertContains(response, 'alt="Beach" class="reel__image" loading="lazy"')
         self.assertContains(response, 'alt="Me" class="reel__image">')
         self.assertContains(response, "core/js/reel.js")
-
-    def test_style_setting_picks_the_look(self) -> None:
-        self.add_photos(["01-me.jpg", "02-beach.png"])
-        with override_settings(HOME_PHOTOS_STYLE="filmstrip"):
-            response = self.client.get(reverse("core:home"))
-        self.assertContains(response, "reel reel--filmstrip")
-        self.assertContains(response, "data-reel-goto=", count=2)
-        with override_settings(HOME_PHOTOS_STYLE="orbit"):
-            response = self.client.get(reverse("core:home"))
-        self.assertContains(response, 'class="reel__ring"')
-        self.assertNotContains(response, "data-reel-goto=")
-        with override_settings(HOME_PHOTOS_STYLE="peek"):
-            response = self.client.get(reverse("core:home"))
-        self.assertContains(response, "hero--reel-peek")
-        self.assertContains(response, 'class="reel__dots"')
-        self.assertContains(response, 'data-reel-goto=', count=2)
-        self.assertContains(response, "reel__arrow--next")
+    #endregion

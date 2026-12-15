@@ -15,7 +15,7 @@ from django.views.generic import TemplateView
 from .atlas import find_atlas
 from .changelog import recent_log
 from .content import Entry, Project, get_store
-from .gallery import find_gallery, find_photos
+from .gallery import find_gallery, find_photos, load_reel_settings
 from .seo import absolute_url, sitemap_entries
 
 TITLE_TEMPLATE = "core/components/titles/{slug}.svg"
@@ -40,7 +40,7 @@ class HomePageView(TemplateView):
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         """Add ``projects`` (featured, in list order), ``posts`` and ``log`` (the newest few of each), and
-        ``photos`` with ``photo_seconds``, ``photo_aspect`` and ``photo_style`` for the reel beside the name (core/gallery.py)."""
+        ``photos``, ``reel`` (core.gallery.ReelSettings) and ``photo_aspect`` for the reel beside the name (core/gallery.py)."""
         context = super().get_context_data(**kwargs)
         store = get_store()
         projects: list[Project] = store.all("projects")  # type: ignore[assignment]
@@ -49,9 +49,8 @@ class HomePageView(TemplateView):
         context["project_count"] = len(projects)
         context["log"] = recent_log(self.latest_log)
         context["photos"] = find_photos()
-        context["photo_seconds"] = getattr(settings, "HOME_PHOTOS_SECONDS", 6)
-        context["photo_aspect"] = getattr(settings, "HOME_PHOTOS_ASPECT", "4 / 3")
-        context["photo_style"] = getattr(settings, "HOME_PHOTOS_STYLE", "frame")
+        context["reel"] = load_reel_settings()
+        context["photo_aspect"] = getattr(settings, "HOME_PHOTOS_ASPECT", "16 / 10")
         return context
 
 
