@@ -1,0 +1,23 @@
+{% load pictures %}
+{# The home page's photo reel (reel.js): one photo at a time, crossfading every `seconds`. Expects `photos` (core.gallery.Shot list, at least one), `seconds` and `aspect` (a CSS aspect-ratio). Without JavaScript the first photo shows on its own. #}
+<figure class="reel" data-reel data-reel-seconds="{{ seconds }}"{% if photos|length > 1 %} aria-roledescription="carousel"{% endif %} aria-label="Photos"{% if aspect %} style="--reel-aspect: {{ aspect }}"{% endif %}>
+    <div class="reel__frame">
+        {% for photo in photos %}
+        <div class="reel__slide{% if forloop.first %} is-current{% endif %}" data-reel-slide data-caption="{{ photo.caption }}"{% if not forloop.first %} aria-hidden="true"{% endif %}>
+            {% if forloop.first %}{% picture photo.path alt=photo.caption sizes="(max-width: 980px) 92vw, 360px" class="reel__image" %}{% else %}{% picture photo.path alt=photo.caption sizes="(max-width: 980px) 92vw, 360px" class="reel__image" loading="lazy" %}{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    <figcaption class="reel__bar">
+        <span class="reel__caption"><span class="prompt__sigil">~/photos/</span><span data-reel-caption>{{ photos.0.caption }}</span></span>
+        {% if photos|length > 1 %}
+        <span class="reel__controls">
+            <span class="reel__count" data-reel-count>1/{{ photos|length }}</span>
+            <button class="reel__button" type="button" data-reel-prev aria-label="Previous photo">‹</button>
+            <button class="reel__button" type="button" data-reel-toggle aria-label="Pause photos" aria-pressed="false">❚❚</button>
+            <button class="reel__button" type="button" data-reel-next aria-label="Next photo">›</button>
+        </span>
+        {% endif %}
+    </figcaption>
+    {% if photos|length > 1 %}<span class="reel__progress" data-reel-progress aria-hidden="true"></span>{% endif %}
+</figure>

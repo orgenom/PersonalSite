@@ -9,7 +9,7 @@ from pathlib import Path
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from core.gallery import PREVIEW_COUNT, caption_for, find_gallery
+from core.gallery import PREVIEW_COUNT, caption_for, find_gallery, find_photos
 
 from .content_helpers import TemporaryContent
 
@@ -65,3 +65,52 @@ class GalleryTests(TestCase):
             response = self.client.get(reverse("core:project-shots", args=["demo"]))
         self.assertEqual(response.status_code, 404)
     #endregion
+
+
+class HomePhotoTests(TestCase):
+    """The photo reel beside the name on the home page, fed by every image in HOME_PHOTOS_DIR."""
+
+    def setUp(self) -> None:
+        self.static = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.static, ignore_errors=True)
+        override = override_settings(STATICFILES_DIRS=[self.static], HOME_PHOTOS_DIR="photos", HOME_PHOTOS_SECONDS=4)
+        override.enable()
+        self.addCleanup(override.disable)
+
+    def add_photos(self, names: list[str]) -> None:
+        folder = self.static / "photos"
+        folder.mkdir(parents=True, exist_ok=True)
+        for name in names:
+            (folder / name).write_bytes(b"x")
+
+    def test_photos_in_name_order_and_only_images(self) -> None:
+        self.add_photos(["02-beach.webp", "01-me-and-dad.jpg", "03-clip.mp4", "notes.txt", ".hidden.png"])
+        (self.static / "photos" / "_sized").mkdir()
+        self.assertEqual([photo.caption for photo in find_photos()], ["Me and dad", "Beach"])
+
+    def test_no_folder_gives_no_reel(self) -> None:
+        response = self.client.get(reverse("core:home"))
+        self.assertEqual(find_photos(), ())
+        self.assertNotContains(response, "data-reel")
+        self.assertNotContains(response, "core/js/reel.js")
+
+    def test_one_photo_shows_without_controls_or_script(self) -> None:
+        self.add_photos(["01-me.jpg"])
+        response = self.client.get(reverse("core:home"))
+        self.assertContains(response, "hero--photos")
+        self.assertContains(response, "data-reel-slide", count=1)
+        self.assertNotContains(response, "data-reel-next")
+        self.assertNotContains(response, "core/js/reel.js")
+
+    def test_several_photos_make_a_reel(self) -> None:
+        self.add_photos(["01-me.jpg", "02-beach.png", "03-team.webp"])
+        response = self.client.get(reverse("core:home"))
+        self.assertContains(response, 'data-reel-seconds="4"')
+        self.assertContains(response, "data-reel-slide", count=3)
+        self.assertContains(response, 'class="reel__slide is-current"', count=1)
+        self.assertContains(response, 'data-caption="Beach" aria-hidden="true"')
+        self.assertContains(response, 'data-caption="Team" aria-hidden="true"')
+        self.assertContains(response, "1/3")
+        self.assertContains(response, 'alt="Beach" class="reel__image" loading="lazy"')
+        self.assertContains(response, 'alt="Me" class="reel__image">')
+        self.assertContains(response, "core/js/reel.js")
