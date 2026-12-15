@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "core",
     "comments",
+    "visits",
 ]
 
 MIDDLEWARE = [
@@ -49,6 +50,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    # Counts page views; needs request.user, so it stays after AuthenticationMiddleware.
+    "visits.middleware.VisitCounterMiddleware",
 ]
 
 ROOT_URLCONF = "personal_site.urls"
@@ -212,6 +215,32 @@ COMMENT_MODERATION = {
 COMMENT_RATE_LIMIT = (5, 60 * 60)
 #endregion
 
+#region Visits
+# Cookie-free page view counts: one row per day, page and source, with no IP, user agent or cookie kept
+# (see visits/). Read them with `python manage.py visits` or `python scripts/remote.py visits`.
+VISITS = {
+    "ENABLED": os.environ.get("VISITS_ENABLED", "1") == "1",
+    # Paths that are never counted. Non-HTML responses (feeds, images, robots.txt) are skipped anyway.
+    "EXCLUDE_PREFIXES": ["/admin/", "/comments/", "/static/"],
+    # Query parameters that name a source outright, e.g. christianmonegro.com/?ref=x
+    "REF_PARAMS": ["ref", "utm_source"],
+    # Referring domains (and their subdomains) grouped under one name; other referrers keep their host.
+    "SOURCES": {
+        "t.co": "x",
+        "x.com": "x",
+        "twitter.com": "x",
+        "github.com": "github",
+        "linkedin.com": "linkedin",
+        "lnkd.in": "linkedin",
+        "google.com": "google",
+        "bing.com": "bing",
+        "duckduckgo.com": "duckduckgo",
+        "news.ycombinator.com": "hackernews",
+        "reddit.com": "reddit",
+    },
+}
+#endregion
+
 #region Logging
 # Moderation decisions (one line per comment, with each backend's verdict and reasons) go to the console,
 # which is the container log in production (python scripts/remote.py logs).
@@ -220,7 +249,10 @@ LOGGING = {
     "disable_existing_loggers": False,
     "formatters": {"plain": {"format": "{asctime} {levelname} {name}: {message}", "style": "{"}},
     "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "plain"}},
-    "loggers": {"comments": {"handlers": ["console"], "level": "INFO", "propagate": False}},
+    "loggers": {
+        "comments": {"handlers": ["console"], "level": "INFO", "propagate": False},
+        "visits": {"handlers": ["console"], "level": "WARNING", "propagate": False},
+    },
 }
 #endregion
 

@@ -42,6 +42,7 @@ STEPS: dict[str, str] = {
     "git-status": "git status -sb && git log --oneline -3",
     "logs": f"docker compose logs -f --tail=200 {SERVICE}",
     "shell": f"docker compose exec {SERVICE} sh",
+    "visits": f"docker compose exec -T {SERVICE} python manage.py visits --days 7",
 }
 
 PRESETS: dict[str, tuple[list[str], str]] = {
@@ -58,6 +59,7 @@ PRESETS: dict[str, tuple[list[str], str]] = {
     "status": (["git-status", "ps"], "show remote git state and container"),
     "logs": (["logs"], "follow container logs"),
     "shell": (["shell"], "open a shell in the running container"),
+    "visits": (["visits"], "page views by source and page, last 7 days"),
 }
 
 INTERACTIVE = {"logs", "shell"}
