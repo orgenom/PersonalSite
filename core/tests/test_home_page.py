@@ -14,7 +14,8 @@ class HomePageTests(SimpleTestCase):
         self.assertContains(response, '<span class="visually-hidden">Christian Monegro</span>')
         self.assertContains(response, '<svg class="banner"')
         self.assertContains(response, 'href="https://github.com/orgenom"')
-        self.assertContains(response, 'class="earth"')
+        self.assertContains(response, 'class="bd-earth"')
+        self.assertContains(response, "core/js/backdrop.js")
         self.assertContains(response, "core/js/orbit.js")
         self.assertNotContains(response, "night-sky.js")
 

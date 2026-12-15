@@ -116,9 +116,10 @@
     --gutter: clamp(20px, 6vw, 80px);
     --page-max: 1280px;
     --status-height: 36px;
-    /* Earth: a circle far wider than the screen, with only its top edge showing above the status bar. */
-    --earth-size: clamp(1000px, 172vw, 2600px);
-    --earth-peek: clamp(100px, 20vh, 170px);
+    /* Earth: a circle far wider than the screen, with only its top edge showing above the status bar.
+       --bd-es and --bd-pk scale it; they come from content/backdrop.json (core/backdrop.py). */
+    --earth-size: clamp(calc(1000px * var(--bd-es, 1)), calc(172vw * var(--bd-es, 1)), calc(2600px * var(--bd-es, 1)));
+    --earth-peek: clamp(calc(100px * var(--bd-pk, 1)), calc(20vh * var(--bd-pk, 1)), calc(170px * var(--bd-pk, 1)));
 }
 /* #endregion */
 
@@ -286,124 +287,338 @@ a:hover {
 }
 /* #endregion */
 
-/* #region Backdrop: stars, Earth, satellite */
+/* #region Backdrop: sky, stars, Earth, atmosphere, night, sun, aurora, satellite
+   Settings come from content/backdrop.json: core/backdrop.py writes them as custom properties on .backdrop (plus
+   --bd-es and --bd-pk on :root, which size the Earth) and bd-no-* classes that turn parts off. backdrop.js draws the
+   stars and aurora canvases and sets the properties that depend on the window's size (--nx, --sun-a, --sat-*). */
 .backdrop {
     position: fixed;
     inset: 0;
     z-index: 0;
     overflow: hidden;
     pointer-events: none;
+    background: linear-gradient(to bottom, var(--sky-top, var(--bg)) 0%, var(--sky-top, var(--bg)) 35%, var(--sky-hz, var(--bg)) 100%);
 }
 
-.stars {
+.bd-nebula,
+.bd-stars,
+.bd-aurora,
+.bd-scan,
+.bd-vig {
     position: absolute;
     inset: 0;
-    background-image:
-        radial-gradient(1.5px 1.5px at 3% 8%, #fff 50%, transparent 51%),
-        radial-gradient(1px 1px at 17% 62%, rgba(255, 255, 255, 0.7) 50%, transparent 51%),
-        radial-gradient(1px 1px at 29% 8%, #ffd9cf 50%, transparent 51%),
-        radial-gradient(1.5px 1.5px at 44% 26%, rgba(255, 255, 255, 0.8) 50%, transparent 51%),
-        radial-gradient(1px 1px at 57% 12%, #fff 50%, transparent 51%),
-        radial-gradient(1px 1px at 63% 44%, rgba(207, 214, 255, 0.8) 50%, transparent 51%),
-        radial-gradient(2px 2px at 76% 9%, #fff 50%, transparent 51%),
-        radial-gradient(1px 1px at 88% 31%, rgba(255, 255, 255, 0.7) 50%, transparent 51%),
-        radial-gradient(1.5px 1.5px at 95% 17%, #cfd6ff 50%, transparent 51%),
-        radial-gradient(1px 1px at 38% 52%, rgba(255, 255, 255, 0.5) 50%, transparent 51%);
+    width: 100%;
+    height: 100%;
 }
 
-/* A second, fainter tiled layer so large screens are not empty between the bright stars. */
-.stars::after {
-    content: "";
+.bd-nebula {
+    opacity: var(--neb);
+    background: radial-gradient(55% 45% at 20% 26%, var(--neb-c), transparent 70%), radial-gradient(45% 38% at 80% 14%, var(--neb-c2), transparent 70%);
+}
+
+.bd-milky {
     position: absolute;
-    inset: 0;
-    opacity: 0.45;
-    background-size: 520px 380px;
-    background-image:
-        radial-gradient(1px 1px at 12% 22%, #fff 50%, transparent 51%),
-        radial-gradient(1px 1px at 47% 71%, rgba(255, 255, 255, 0.8) 50%, transparent 51%),
-        radial-gradient(1px 1px at 81% 38%, #ffd9cf 50%, transparent 51%),
-        radial-gradient(1px 1px at 66% 91%, rgba(207, 214, 255, 0.9) 50%, transparent 51%);
+    left: -30%;
+    width: 160%;
+    top: 18%;
+    height: 38%;
+    transform: rotate(-18deg);
+    opacity: var(--milky);
+    background: radial-gradient(50% 50% at 50% 50%, rgba(196, 188, 255, 0.16), rgba(196, 188, 255, 0.05) 55%, transparent 78%);
 }
 
-.earth {
+/* Earth: a circle far wider than the screen, with only its top edge showing above the status bar. */
+.bd-earth {
     position: absolute;
     width: var(--earth-size);
     height: var(--earth-size);
-    left: calc(65% - var(--earth-size) / 2);
+    left: calc(var(--ex) * 1vw - var(--earth-size) / 2);
     bottom: calc(var(--earth-peek) - var(--earth-size));
     border-radius: 50%;
-    box-shadow: 0 0 90px 12px rgba(70, 150, 255, 0.28), 0 0 22px 2px rgba(140, 200, 255, 0.55);
+    box-shadow: 0 0 calc(90px * var(--glow)) calc(12px * var(--glow)) var(--glow-c1), 0 0 calc(22px * var(--glow)) calc(2px * var(--glow)) var(--glow-c2);
 }
 
-.earth__globe {
+.bd-haze {
+    position: absolute;
+    inset: -260px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--haze-c) calc(100% - 262px), var(--haze-c2) calc(100% - 190px), transparent 100%);
+}
+
+.bd-globe {
     position: absolute;
     inset: 0;
     border-radius: 50%;
     overflow: hidden;
-    background: radial-gradient(circle at 35% 12%, #2f6fb5 0%, #174a8c 30%, #0b2553 60%, #050d24 100%);
+    background: radial-gradient(circle at 35% 12%, var(--ocean) 0%, var(--ocean-mid) 30%, var(--ocean-deep) 60%, #050d24 100%);
 }
 
-/* Each layer is two copies of the same seamless noise tile side by side, slid left by one tile and looped.
-   The noise covers only the globe's top band (see backdrop.html): no more than --earth-peek (170px at most)
-   ever shows, the band is at least 230px, and the noise filter is the costliest thing a phone draws here. */
-.earth__layer {
+/* Noise layers: two copies of a seamless tile side by side, slid left by one tile and looped. Only the globe's top
+   band is drawn: the noise filter is the costliest thing a phone draws here. */
+.bd-layer {
     position: absolute;
     left: 0;
     top: 0;
     display: flex;
     width: 200%;
-    height: 100%;
+    height: 40%;
     will-change: transform;
+    animation: bd-slide var(--spin) linear infinite;
 }
 
-.earth__layer svg {
+.bd-layer svg {
     flex: none;
+    display: block;
     width: 50%;
     height: 100%;
 }
 
-.earth__layer--land {
-    height: calc(100% * 2 / 7);
-    animation: earth-spin 240s linear infinite;
+.bd-land {
+    opacity: var(--land);
 }
 
-.earth__layer--cloud {
-    height: calc(100% * 3 / 13);
-    opacity: 0.6;
-    animation: earth-spin 170s linear infinite;
+.bd-cloud {
+    opacity: var(--clouds);
+    animation-duration: var(--cspin);
 }
 
-.earth__shade {
+/* Real map: south-pole-centred, so near the horizon north is up and east is right. The whole disc turns. */
+.bd-map {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    will-change: transform;
+    animation: bd-turn var(--mspin) linear infinite;
+}
+
+.bd-dots .bd-land,
+.bd-dots .bd-map {
+    -webkit-mask-image: radial-gradient(circle, #000 40%, transparent 52%);
+    mask-image: radial-gradient(circle, #000 40%, transparent 52%);
+    -webkit-mask-size: var(--dot) var(--dot);
+    mask-size: var(--dot) var(--dot);
+}
+
+.bd-night,
+.bd-nightl {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--nx, 60%);
+    width: calc(var(--earth-size) * 2);
+    animation: bd-sweep var(--cyc-dur) ease-in-out infinite alternate;
+}
+
+.bd-night {
+    background: linear-gradient(90deg, transparent 0, var(--night-c) var(--soft), var(--night-c) 100%);
+}
+
+.bd-nightl {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--soft));
+    mask-image: linear-gradient(90deg, transparent 0, #000 var(--soft));
+}
+
+.bd-win {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(-1 * var(--nx, 60%));
+    width: var(--earth-size);
+    animation: bd-unsweep var(--cyc-dur) ease-in-out infinite alternate;
+}
+
+.bd-lights {
+    opacity: var(--lights);
+}
+
+.bd-grid {
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    background: radial-gradient(circle at 30% 2%, rgba(255, 255, 255, 0.1) 0%, rgba(5, 8, 18, 0) 22%, rgba(5, 8, 18, 0.55) 48%, rgba(4, 6, 13, 0.94) 72%);
-    box-shadow: inset 0 0 70px 14px rgba(120, 190, 255, 0.45), inset 0 0 8px 2px rgba(190, 225, 255, 0.7);
+    opacity: var(--grid);
+    background: repeating-radial-gradient(circle at 50% 50%, transparent 0 calc(var(--gs) - 1.5px), var(--grid-c) calc(var(--gs) - 1.5px) var(--gs));
+    -webkit-mask-image: radial-gradient(closest-side, transparent 72%, #000 96%);
+    mask-image: radial-gradient(closest-side, transparent 72%, #000 96%);
 }
 
-.satellite {
+.bd-grid i {
     position: absolute;
-    left: 0;
-    top: 0;
+    inset: 0;
+    border-radius: 50%;
+    background: repeating-conic-gradient(from 0deg at 50% 50%, var(--grid-c) 0 0.09deg, transparent 0.09deg 3deg);
+    animation: bd-spin var(--gspin) linear infinite;
+}
+
+.bd-shade {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 2%, var(--sheen-c) 0%, rgba(5, 8, 18, 0) 22%, rgba(5, 8, 18, 0.55) 48%, rgba(4, 6, 13, 0.94) 72%);
+    box-shadow: inset 0 0 calc(70px * var(--rim)) calc(14px * var(--rim)) var(--rim-c1), inset 0 0 calc(8px * var(--rim)) calc(2px * var(--rim)) var(--rim-c2);
+}
+
+/* Things on the limb: a zero-size pivot at the Earth's centre, turned to an angle; its child sits one radius up. */
+.bd-pivot {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+}
+
+.bd-sun-p {
+    transform: rotate(var(--sun-a, 0deg));
+}
+
+.bd-sun {
+    position: absolute;
+    width: 1200px;
+    height: 560px;
+    left: -600px;
+    top: calc(var(--earth-size) / -2 - 280px);
+    opacity: var(--sun);
+    background: radial-gradient(closest-side, #fff 0, #fff 2.5%, var(--sun-c1) 8%, var(--sun-c2) 32%, transparent 100%);
+}
+
+.bd-streak {
+    position: absolute;
+    width: 240vw;
+    height: 2px;
+    left: -120vw;
+    top: calc(var(--earth-size) / -2 - 1px);
+    opacity: calc(var(--sun) * 0.7);
+    background: linear-gradient(90deg, transparent, var(--sun-c2) 35%, #fff 50%, var(--sun-c2) 65%, transparent);
+}
+
+.bd-glint {
+    position: absolute;
+    inset: -24px;
+    border-radius: 50%;
+    opacity: var(--sun);
+    background: radial-gradient(closest-side, transparent calc(100% - 46px), var(--sun-c1) calc(100% - 24px), transparent calc(100% - 6px));
+    -webkit-mask-image: conic-gradient(from calc(var(--sun-a, 0deg) - 32deg), transparent, #000 32deg, transparent 64deg);
+    mask-image: conic-gradient(from calc(var(--sun-a, 0deg) - 32deg), transparent, #000 32deg, transparent 64deg);
+}
+
+.bd-sat {
+    position: absolute;
     width: 5px;
     height: 5px;
     border-radius: 50%;
     background: var(--accent);
     box-shadow: 0 0 8px 2px rgba(255, 75, 62, 0.8);
-    animation: satellite-fly 70s linear infinite, satellite-strobe 2.4s steps(1) infinite;
+    animation: bd-strobe 2.4s steps(1) infinite;
 }
 
-@keyframes earth-spin {
-    from {
-        transform: translateX(0);
-    }
+.bd-sat-p {
+    animation: bd-orbit var(--sat-dur) linear infinite;
+}
 
+.bd-sat-p .bd-sat {
+    left: -2.5px;
+    top: calc(-1 * var(--sat-r, 50vw) - 2.5px);
+}
+
+.bd-fly {
+    left: 0;
+    top: 0;
+    animation: bd-fly var(--sat-dur) linear infinite, bd-strobe 2.4s steps(1) infinite;
+}
+
+.bd-scan {
+    opacity: var(--scan);
+    background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.55) 0 1px, transparent 1px 3px);
+}
+
+.bd-vig {
+    opacity: var(--vig);
+    background: radial-gradient(ellipse at 50% 42%, transparent 45%, rgba(0, 0, 0, 0.85) 100%);
+}
+
+/* Parts a setting turns off are not drawn at all. Noise surface vs real map; phones skip the clouds and city lights. */
+.bd-no-land .bd-land,
+.bd-no-land .bd-map:not(.bd-lights),
+.bd-no-cloud .bd-cloud,
+.bd-no-night .bd-night,
+.bd-no-night .bd-nightl,
+.bd-no-lights .bd-nightl,
+.bd-no-grid .bd-grid,
+.bd-no-sun .bd-sun-p,
+.bd-no-sun .bd-glint,
+.bd-no-aur .bd-aurora,
+.bd-no-sat .bd-sat,
+.bd-orbit .bd-fly,
+.bd-flyby .bd-sat-p,
+.bd-no-haze .bd-haze,
+.bd-is-map .bd-layer.bd-land,
+.bd-is-map .bd-layer.bd-lights,
+.bd-is-noise .bd-map,
+.bd-lite .bd-cloud,
+.bd-lite .bd-nightl {
+    display: none;
+}
+
+.bd-no-cycle .bd-night,
+.bd-no-cycle .bd-nightl,
+.bd-no-cycle .bd-win,
+.bd-no-gspin .bd-grid i {
+    animation: none;
+}
+
+@media (max-width: 720px) {
+    .bd-cloud,
+    .bd-nightl {
+        display: none;
+    }
+}
+
+@keyframes bd-slide {
     to {
         transform: translateX(-50%);
     }
 }
 
-@keyframes satellite-fly {
+@keyframes bd-turn {
+    from {
+        transform: rotate(var(--m0));
+    }
+
+    to {
+        transform: rotate(var(--m1));
+    }
+}
+
+@keyframes bd-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes bd-sweep {
+    to {
+        transform: translateX(var(--cyc, 0px));
+    }
+}
+
+@keyframes bd-unsweep {
+    to {
+        transform: translateX(calc(-1 * var(--cyc, 0px)));
+    }
+}
+
+@keyframes bd-orbit {
+    from {
+        transform: rotate(var(--sat-a0, -30deg));
+    }
+
+    to {
+        transform: rotate(var(--sat-a1, 30deg));
+    }
+}
+
+@keyframes bd-fly {
     from {
         transform: translate(-5vw, calc(100vh - var(--earth-peek) - 30px));
     }
@@ -417,7 +632,7 @@ a:hover {
     }
 }
 
-@keyframes satellite-strobe {
+@keyframes bd-strobe {
     0%,
     6% {
         opacity: 1;
@@ -2455,13 +2670,12 @@ kbd {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .earth__layer,
-    .satellite,
+    .backdrop *,
     .cursor {
         animation: none;
     }
 
-    .satellite {
+    .bd-sat {
         display: none;
     }
 }

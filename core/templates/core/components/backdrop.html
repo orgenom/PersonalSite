@@ -1,33 +1,100 @@
-{# Stars, the textured Earth horizon and a satellite. The Earth's land and clouds are SVG noise, so there is no image to download #}
-<div class="backdrop" aria-hidden="true">
+{% load static backdrop %}{% backdrop as bd %}
+{% comment %}
+    The background: sky, stars, the Earth's horizon, atmosphere, night side, sun, aurora and a satellite.
+    Its look comes from content/backdrop.json (core/backdrop.py turns it into the custom properties and classes
+    below); backdrop.js draws the moving parts that need script. Parts a setting turns off get a bd-no-* class and
+    are not drawn at all. Without script the sky, the Earth's disc and glow still show; the real map's land needs it.
+{% endcomment %}
+<style>{{ bd.css|safe }}</style>
+<div class="backdrop {{ bd.classes }}" aria-hidden="true" data-backdrop data-geo="{% static 'core/backdrop/world-50m.json' %}">
     <svg width="0" height="0" style="position:absolute">
         <defs>
-            <filter id="orbit-land" x="0" y="0" width="100%" height="100%">
+            {# Generated-noise surface (the original look): land and clouds as SVG noise. #}
+            <filter id="bd-f-land" x="0" y="0" width="100%" height="100%">
                 <feTurbulence type="fractalNoise" baseFrequency="0.00318" numOctaves="6" seed="11" stitchTiles="stitch"/>
-                <feColorMatrix type="matrix" values="0 0.30 0 0 0.08  0 0.30 0 0 0.22  0 0.14 0 0 0.07  16 0 0 0 -8.1"/>
+                <feColorMatrix data-bd-matrix="land" type="matrix" values="0 0.30 0 0 0.08  0 0.30 0 0 0.22  0 0.14 0 0 0.07  16 0 0 0 -8.1"/>
             </filter>
-            <filter id="orbit-cloud" x="0" y="0" width="100%" height="100%">
+            <filter id="bd-f-cloud" x="0" y="0" width="100%" height="100%">
                 <feTurbulence type="fractalNoise" baseFrequency="0.00227 0.00591" numOctaves="5" seed="4" stitchTiles="stitch"/>
-                <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  8 0 0 0 -4.2"/>
+                <feColorMatrix data-bd-matrix="cloud" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  8 0 0 0 -4.2"/>
+            </filter>
+            {# City lights: small points, gathered into cities, only on land. #}
+            <filter id="bd-f-lights" x="0" y="0" width="100%" height="100%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.00318" numOctaves="6" seed="11" stitchTiles="stitch" result="land"/>
+                <feColorMatrix data-bd-matrix="lmask" in="land" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  16 0 0 0 -8.1" result="mask"/>
+                <feTurbulence type="fractalNoise" baseFrequency="0.014" numOctaves="2" seed="8" stitchTiles="stitch" result="clu"/>
+                <feColorMatrix in="clu" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  7 0 0 0 -3.4" result="cities"/>
+                <feTurbulence type="fractalNoise" baseFrequency="0.42" numOctaves="1" seed="3" stitchTiles="stitch" result="spec"/>
+                <feColorMatrix in="spec" type="matrix" values="0 0 0 0 1  0 0 0 0 0.8  0 0 0 0 0.5  22 0 0 0 -12.6" result="pts"/>
+                <feComposite in="pts" in2="cities" operator="in" result="lit"/>
+                <feComposite in="lit" in2="mask" operator="in"/>
             </filter>
         </defs>
     </svg>
-    <div class="stars"></div>
-    <div class="earth">
-        <div class="earth__globe">
-            {% comment %}Only the globe's top band is drawn, the part that ever shows: 2/7 of it for land, 3/13 for clouds. Those
-               heights hold a whole number of each noise's waves, so the seamless tile (stitchTiles) keeps the same
-               frequencies and the same picture as over the whole globe.{% endcomment %}
-            <div class="earth__layer earth__layer--land">
-                <svg viewBox="0 0 2200 628.57" preserveAspectRatio="none"><rect width="2200" height="628.57" filter="url(#orbit-land)"/></svg>
-                <svg viewBox="0 0 2200 628.57" preserveAspectRatio="none"><rect width="2200" height="628.57" filter="url(#orbit-land)"/></svg>
+    <div class="bd-nebula"></div>
+    <div class="bd-milky"></div>
+    <canvas class="bd-stars" data-bd-stars></canvas>
+    <div class="bd-earth" data-bd-earth>
+        <div class="bd-haze"></div>
+        <div class="bd-pivot bd-sun-p"><div class="bd-sun"></div></div>
+        <div class="bd-globe">
+            <div class="bd-layer bd-land">
+                <svg viewBox="0 0 2200 880" preserveAspectRatio="none"><rect width="2200" height="880" filter="url(#bd-f-land)"/></svg>
+                <svg viewBox="0 0 2200 880" preserveAspectRatio="none"><rect width="2200" height="880" filter="url(#bd-f-land)"/></svg>
             </div>
-            <div class="earth__layer earth__layer--cloud">
-                <svg viewBox="0 0 2200 507.69" preserveAspectRatio="none"><rect width="2200" height="507.69" filter="url(#orbit-cloud)"/></svg>
-                <svg viewBox="0 0 2200 507.69" preserveAspectRatio="none"><rect width="2200" height="507.69" filter="url(#orbit-cloud)"/></svg>
+            {# Real map: Natural Earth land, drawn around the south pole; backdrop.js fills the paths once the data arrives. #}
+            <svg class="bd-map" viewBox="0 0 2000 2000">
+                <defs>
+                    <path id="bd-landpath"/><path id="bd-bordpath"/><path id="bd-gratpath"/>
+                    <radialGradient id="bd-biome" gradientUnits="userSpaceOnUse" cx="1000" cy="1000" r="1000"></radialGradient>
+                    <filter id="bd-f-terrain" filterUnits="userSpaceOnUse" x="0" y="0" width="2000" height="2000">
+                        <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="4" seed="5" result="n"/>
+                        <feColorMatrix in="n" type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1" result="g"/>
+                        <feComposite data-bd-terrain in="SourceGraphic" in2="g" operator="arithmetic" k1="1" k2="0.5" k3="0" k4="0"/>
+                        <feComposite in2="SourceGraphic" operator="in"/>
+                    </filter>
+                    <filter id="bd-f-shal" filterUnits="userSpaceOnUse" x="0" y="0" width="2000" height="2000"><feGaussianBlur stdDeviation="7"/></filter>
+                    <filter id="bd-f-mlights" filterUnits="userSpaceOnUse" x="0" y="0" width="2000" height="2000">
+                        <feTurbulence type="fractalNoise" baseFrequency="0.014" numOctaves="2" seed="8" result="clu"/>
+                        <feColorMatrix in="clu" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  7 0 0 0 -3.4" result="cities"/>
+                        <feTurbulence type="fractalNoise" baseFrequency="0.42" numOctaves="1" seed="3" result="spec"/>
+                        <feColorMatrix in="spec" type="matrix" values="0 0 0 0 1  0 0 0 0 0.8  0 0 0 0 0.5  22 0 0 0 -12.6" result="pts"/>
+                        <feComposite in="pts" in2="cities" operator="in" result="lit"/>
+                        <feComposite in="lit" in2="SourceAlpha" operator="in"/>
+                    </filter>
+                </defs>
+                <use href="#bd-landpath" data-bd-use="shal" fill="none" stroke="#7fd8ff" stroke-width="16"/>
+                <use href="#bd-landpath" data-bd-use="land"/>
+                <use href="#bd-bordpath" data-bd-use="bord" fill="none" stroke-linejoin="round"/>
+                <use href="#bd-landpath" data-bd-use="coast" fill="none" stroke-linejoin="round"/>
+                <use href="#bd-gratpath" data-bd-use="grat" fill="none"/>
+            </svg>
+            <div class="bd-layer bd-cloud">
+                <svg viewBox="0 0 2200 880" preserveAspectRatio="none"><rect width="2200" height="880" filter="url(#bd-f-cloud)"/></svg>
+                <svg viewBox="0 0 2200 880" preserveAspectRatio="none"><rect width="2200" height="880" filter="url(#bd-f-cloud)"/></svg>
             </div>
-            <div class="earth__shade"></div>
+            {# Night: a dark band from the day/night line. Its lights sit in a window that moves with the night but holds still against the ground. #}
+            <div class="bd-night"></div>
+            <div class="bd-nightl">
+                <div class="bd-win">
+                    <div class="bd-layer bd-lights">
+                        <svg viewBox="0 0 2200 880" preserveAspectRatio="none"><rect width="2200" height="880" filter="url(#bd-f-lights)"/></svg>
+                        <svg viewBox="0 0 2200 880" preserveAspectRatio="none"><rect width="2200" height="880" filter="url(#bd-f-lights)"/></svg>
+                    </div>
+                    <svg class="bd-map bd-lights" viewBox="0 0 2000 2000"><use href="#bd-landpath" data-bd-use="lights" fill="#000"/></svg>
+                </div>
+            </div>
+            <div class="bd-grid"><i></i></div>
+            <div class="bd-shade"></div>
         </div>
+        <div class="bd-glint"></div>
+        <div class="bd-pivot bd-sun-p"><div class="bd-streak"></div></div>
+        <div class="bd-pivot bd-sat-p"><div class="bd-sat"></div></div>
     </div>
-    <div class="satellite"></div>
+    <canvas class="bd-aurora" data-bd-aurora></canvas>
+    <div class="bd-sat bd-fly"></div>
+    <div class="bd-scan"></div>
+    <div class="bd-vig"></div>
 </div>
+{{ bd.settings|json_script:"backdrop-settings" }}
+<script src="{% static 'core/js/backdrop.js' %}" defer></script>
