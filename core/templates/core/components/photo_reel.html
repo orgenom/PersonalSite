@@ -1,9 +1,9 @@
 {% load pictures %}
 {# The home page's photo reel (reel.js): photos in a row, the current one in the middle, changing every few seconds. Expects `photos` (core.gallery.Shot list, at least one), `reel` (core.gallery.ReelSettings: the look and its --reel-* values, from content/photo_reel.json) and `aspect` (the frame's CSS aspect-ratio under the name). Without JavaScript the first photo shows in the middle. #}
-<figure class="reel reel--{{ reel.look }}" data-reel data-reel-seconds="{{ reel.seconds }}" data-outline="{{ reel.values.outline }}" data-arrows="{{ reel.values.arrows }}" data-indicator="{{ reel.values.indicator }}" data-caption="{{ reel.values.caption }}"{% if photos|length > 1 %} aria-roledescription="carousel"{% endif %} aria-label="Photos" style="{{ reel.css }}{% if aspect %}; --reel-aspect: {{ aspect }}{% endif %}">
+<figure class="reel reel--{{ reel.look }}" data-reel data-reel-seconds="{{ reel.seconds }}" data-sides="{{ reel.values.sides }}" data-border="{{ reel.values.border }}" data-tab="{{ reel.values.tab }}" data-arrows="{{ reel.values.arrows }}" data-indicator="{{ reel.values.indicator }}" data-caption="{{ reel.values.caption }}"{% if photos|length > 1 %} aria-roledescription="carousel"{% endif %} aria-label="Photos" style="{{ reel.css }}{% if aspect %}; --reel-aspect: {{ aspect }}{% endif %}">
     <div class="reel__frame">
         {% for photo in photos %}
-        <div class="reel__slide{% if forloop.first %} is-current{% endif %}" data-reel-slide data-caption="{{ photo.caption }}" style="--reel-index: {{ forloop.counter0 }}"{% if not forloop.first %} aria-hidden="true"{% endif %}>
+        <div class="reel__slide{% if forloop.first %} is-current{% endif %}" data-reel-slide data-caption="{{ photo.caption }}" data-file="{{ photo.file_name }}" style="--reel-index: {{ forloop.counter0 }}"{% if not forloop.first %} aria-hidden="true"{% endif %}>
             {% if forloop.first %}{% picture photo.path alt=photo.caption sizes="(max-width: 980px) 80vw, 360px" class="reel__image" %}{% else %}{% picture photo.path alt=photo.caption sizes="(max-width: 980px) 80vw, 360px" class="reel__image" loading="lazy" %}{% endif %}
         </div>
         {% endfor %}

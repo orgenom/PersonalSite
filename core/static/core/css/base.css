@@ -1133,18 +1133,119 @@ a.log-row:focus-visible .log-row__subject {
     object-position: 50% 30%;
 }
 
-.reel[data-outline="hairline"] .reel__slide {
+/* Side photos' edge: a faint hairline, none, or (sides "same") the middle photo's border. */
+.reel[data-sides="hairline"] .reel__slide:not(.is-current) {
     outline: 1px solid var(--rule-strong);
     outline-offset: -1px;
 }
 
-.reel[data-outline="accent"] .reel__slide {
-    outline: 1px solid var(--rule);
-    outline-offset: -1px;
+/*
+ * The middle photo's border (data-border), drawn from --reel-bw (line width), --reel-bc (colour),
+ * --reel-bo (offset, inset or mount) and --reel-bs (bracket or corner size). Echo and shadow reach past the
+ * photo's bottom edge, so --reel-room lifts the photo's bottom by that much to keep them in the frame.
+ */
+.reel__slide {
+    bottom: var(--reel-room, 0px);
 }
 
-.reel[data-outline="accent"] .reel__slide.is-current {
-    outline-color: var(--accent);
+.reel__slide::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.reel[data-border="line"] .reel__slide:is(.is-current, [data-sides="same"] *),
+.reel[data-border="double"] .reel__slide:is(.is-current, [data-sides="same"] *) {
+    outline: var(--reel-bw) solid var(--reel-bc);
+    outline-offset: calc(var(--reel-bw) * -1);
+}
+
+.reel[data-border="dashed"] .reel__slide:is(.is-current, [data-sides="same"] *) {
+    outline: var(--reel-bw) dashed var(--reel-bc);
+    outline-offset: calc(var(--reel-bw) * -1);
+}
+
+/* Banner echo: an outline with a second one offset down and right, like the name's banner. */
+.reel[data-border="echo"] .reel__slide:is(.is-current, [data-sides="same"] *) {
+    outline: var(--reel-bw) solid var(--reel-bc);
+    outline-offset: calc(var(--reel-bw) * -1);
+    box-shadow:
+        var(--reel-bo) var(--reel-bo) 0 calc(var(--reel-bw) * -1) var(--bg),
+        var(--reel-bo) var(--reel-bo) 0 0 var(--reel-bc);
+}
+
+.reel[data-border="shadow"] .reel__slide:is(.is-current, [data-sides="same"] *) {
+    box-shadow: var(--reel-bo) var(--reel-bo) 0 0 var(--reel-bc);
+}
+
+/* Matte: the photo set in a dark mount. */
+.reel[data-border="matte"] .reel__slide:is(.is-current, [data-sides="same"] *) {
+    padding: var(--reel-bo);
+    background: #14151c;
+    outline: var(--reel-bw) solid var(--reel-bc);
+    outline-offset: calc(var(--reel-bw) * -1);
+}
+
+/* Cut corners, like the site's buttons: top left and bottom right clipped, with the diagonal drawn in. */
+.reel[data-border="cut"] .reel__slide:is(.is-current, [data-sides="same"] *) {
+    clip-path: polygon(var(--reel-bs) 0, 100% 0, 100% calc(100% - var(--reel-bs)), calc(100% - var(--reel-bs)) 100%, 0 100%, 0 var(--reel-bs));
+}
+
+.reel[data-border="cut"] .reel__slide:is(.is-current, [data-sides="same"] *)::after {
+    opacity: 1;
+    box-shadow: inset 0 0 0 var(--reel-bw) var(--reel-bc);
+    background:
+        linear-gradient(135deg, transparent calc(50% - var(--reel-bw) * 0.75), var(--reel-bc) calc(50% - var(--reel-bw) * 0.75) calc(50% + var(--reel-bw) * 0.75), transparent calc(50% + var(--reel-bw) * 0.75)) top left / var(--reel-bs) var(--reel-bs) no-repeat,
+        linear-gradient(135deg, transparent calc(50% - var(--reel-bw) * 0.75), var(--reel-bc) calc(50% - var(--reel-bw) * 0.75) calc(50% + var(--reel-bw) * 0.75), transparent calc(50% + var(--reel-bw) * 0.75)) bottom right / var(--reel-bs) var(--reel-bs) no-repeat;
+}
+
+/* Viewfinder: corner brackets set in from the edges. */
+.reel[data-border="viewfinder"] .reel__slide:is(.is-current, [data-sides="same"] *)::after {
+    opacity: 1;
+    inset: var(--reel-bo);
+    background:
+        linear-gradient(var(--reel-bc), var(--reel-bc)) top left / var(--reel-bs) var(--reel-bw) no-repeat,
+        linear-gradient(var(--reel-bc), var(--reel-bc)) top left / var(--reel-bw) var(--reel-bs) no-repeat,
+        linear-gradient(var(--reel-bc), var(--reel-bc)) top right / var(--reel-bs) var(--reel-bw) no-repeat,
+        linear-gradient(var(--reel-bc), var(--reel-bc)) top right / var(--reel-bw) var(--reel-bs) no-repeat,
+        linear-gradient(var(--reel-bc), var(--reel-bc)) bottom left / var(--reel-bs) var(--reel-bw) no-repeat,
+        linear-gradient(var(--reel-bc), var(--reel-bc)) bottom left / var(--reel-bw) var(--reel-bs) no-repeat,
+        linear-gradient(var(--reel-bc), var(--reel-bc)) bottom right / var(--reel-bs) var(--reel-bw) no-repeat,
+        linear-gradient(var(--reel-bc), var(--reel-bc)) bottom right / var(--reel-bw) var(--reel-bs) no-repeat;
+}
+
+.reel[data-border="double"] .reel__slide:is(.is-current, [data-sides="same"] *)::after {
+    opacity: 1;
+    inset: var(--reel-bo);
+    border: var(--reel-bw) solid var(--reel-bc);
+}
+
+/* File name tab (data-tab="on") on the middle photo's top left corner. */
+.reel__slide::before {
+    content: attr(data-file);
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    left: 0;
+    padding: 3px 8px;
+    background: var(--reel-bc);
+    color: #14090a;
+    font: 600 11px/1.3 var(--font-mono);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.reel[data-tab="on"] .reel__slide.is-current::before {
+    opacity: 1;
+}
+
+.reel[data-border="matte"] .reel__slide::before,
+.reel[data-border="viewfinder"] .reel__slide::before {
+    top: var(--reel-bo);
+    left: var(--reel-bo);
 }
 
 /* Arrows: on the frame's sides, on the middle photo's edges, in the caption bar, or none. */

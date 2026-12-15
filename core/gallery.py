@@ -53,6 +53,9 @@ REEL_NUMBERS: dict[str, tuple[float, float, str, float]] = {
     "persp": (300, 2000, "px", 1),  # Camera distance for the 3D.
     "radius": (0, 24, "px", 1),  # Corner rounding.
     "glow": (0, 100, "", 100),  # Red glow behind the middle photo.
+    "bw": (1, 4, "px", 1),  # Middle photo border: line width.
+    "bo": (2, 16, "px", 1),  # Border: echo/shadow offset, double/viewfinder inset, matte padding.
+    "bs": (6, 40, "px", 1),  # Border: viewfinder bracket or cut corner size.
     "speed": (200, 1500, "ms", 1),  # Slide time.
     "seconds": (2, 15, "s", 1),  # Each photo's time up.
 }
@@ -63,9 +66,20 @@ REEL_EASES: dict[str, str] = {
     "linear": "linear",
     "springy": "cubic-bezier(0.3, 1.45, 0.5, 1)",
 }
+#: Border colours by the names the tuner offers.
+REEL_BORDER_COLOURS: dict[str, str] = {
+    "muted": "rgba(244, 236, 232, 0.45)",
+    "accent": "var(--accent)",
+    "light": "var(--fg)",
+}
+#: Borders that reach past the photo's bottom edge, so the photo is lifted by their offset to keep them in view.
+REEL_OFFSET_BORDERS: tuple[str, ...] = ("echo", "shadow")
 #: Settings picked from a list; the first is the default.
 REEL_CHOICES: dict[str, tuple[str, ...]] = {
-    "outline": ("hairline", "none", "accent"),
+    "sides": ("hairline", "none", "same"),  # Side photos' edge; "same" gives them the middle photo's border.
+    "border": ("line", "none", "echo", "shadow", "viewfinder", "cut", "matte", "double", "dashed"),
+    "bcolor": ("muted", "accent", "light"),  # Border colour, see REEL_BORDER_COLOURS.
+    "tab": ("off", "on"),  # File name tab on the middle photo.
     "ease": tuple(REEL_EASES),
     "arrows": ("photo", "edges", "bar", "none"),
     "indicator": ("dashes", "dots", "count", "none"),
@@ -73,7 +87,7 @@ REEL_CHOICES: dict[str, tuple[str, ...]] = {
 }
 _REEL_BASE: dict[str, Any] = {
     "space": 56, "photo": 64, "gap": 96, "show": 1, "scale": 84, "dim": 55, "blur": 0, "tilt": 0, "depth": 0,
-    "persp": 900, "radius": 0, "glow": 0, "speed": 650, "seconds": 6,
+    "persp": 900, "radius": 0, "glow": 0, "bw": 1, "bo": 6, "bs": 16, "speed": 650, "seconds": 6,
     **{name: options[0] for name, options in REEL_CHOICES.items()},
 }
 #: Each look's starting point, the same as the tuner's; content/photo_reel.json lists only what differs.
@@ -100,6 +114,11 @@ class Shot:
     caption: str
     is_video: bool = False
     path: str = ""
+
+    @property
+    def file_name(self) -> str:
+        """The file's name, e.g. ``"01-graduation.jpg"``, for the reel's file name tab."""
+        return (self.path or self.url).rsplit("/", 1)[-1]
 
 
 @dataclass(frozen=True, slots=True)
@@ -150,6 +169,9 @@ class ReelSettings:
             number = self.values[name] / divisor
             parts.append(f"--reel-{name}: {number:g}{unit}")
         parts.append(f"--reel-ease: {REEL_EASES[self.values['ease']]}")
+        parts.append(f"--reel-bc: {REEL_BORDER_COLOURS[self.values['bcolor']]}")
+        room = self.values["bo"] + self.values["bw"] if self.values["border"] in REEL_OFFSET_BORDERS else 0
+        parts.append(f"--reel-room: {room:g}px")
         return "; ".join(parts)
 
     @property

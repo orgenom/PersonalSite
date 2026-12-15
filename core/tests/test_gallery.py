@@ -132,6 +132,15 @@ class HomePhotoTests(TestCase):
         with self.assertLogs("core.gallery", "WARNING"):
             self.assertEqual(load_reel_settings().values, REEL_DEFAULTS["peek"])
         self.assertEqual(parse_reel_settings({"look": "orbit"}).look, "peek")
+
+    def test_border_settings(self) -> None:
+        line = parse_reel_settings({"look": "peek", "peek": {}})
+        self.assertIn("--reel-bc: rgba(244, 236, 232, 0.45)", line.css)
+        self.assertIn("--reel-room: 0px", line.css)  # A plain line stays inside the photo.
+        echo = parse_reel_settings({"look": "peek", "peek": {"border": "echo", "bcolor": "accent", "bw": 2, "bo": 7}})
+        self.assertIn("--reel-bc: var(--accent)", echo.css)
+        self.assertIn("--reel-room: 9px", echo.css)  # Offset plus line width, so the echo isn't cut off.
+        self.assertEqual(parse_reel_settings({"look": "peek", "peek": {"border": "neon"}}).values["border"], "line")
     #endregion
 
     #region Page
@@ -159,7 +168,8 @@ class HomePhotoTests(TestCase):
         self.assertContains(response, "--reel-space: 56px")
         self.assertContains(response, "data-reel-slide", count=3)
         self.assertContains(response, 'class="reel__slide is-current"', count=1)
-        self.assertContains(response, 'data-caption="Beach" style="--reel-index: 1" aria-hidden="true"')
+        self.assertContains(response, 'data-caption="Beach" data-file="02-beach.png" style="--reel-index: 1" aria-hidden="true"')
+        self.assertContains(response, 'data-sides="hairline" data-border="line" data-tab="off"')
         self.assertContains(response, 'data-reel-goto=', count=3)
         self.assertContains(response, "1/3")
         self.assertContains(response, 'alt="Beach" class="reel__image" loading="lazy"')
