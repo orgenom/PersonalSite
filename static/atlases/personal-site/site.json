@@ -1,10 +1,9 @@
 {
   "site_version": 1,
   "title": "PersonalSite",
-  "atlas": "atlas/personalsite-6458f5083f.atlas.json",
-  "vocab": "vocab-6458f5083f.json",
-  "overlay": "atlas/personalsite-6458f5083f.overlay.json",
-  "published_at": "2026-12-14T16:39:32Z",
+  "atlas": "atlas/personalsite-0ca27d99a7.atlas.json",
+  "vocab": "vocab-0ca27d99a7.json",
+  "published_at": "2026-12-15T03:00:18Z",
   "generated_at": "2026-12-13T17:29:07Z",
   "sources": [
     {
