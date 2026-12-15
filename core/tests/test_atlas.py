@@ -28,6 +28,8 @@ SITE = {
 }
 VIEWER_URL = "/static/atlases/_viewer/index.html"
 SITE_QUERY = "site=/static/atlases/demo/site.json"
+# The site's look for the viewer (settings.ATLAS_UI_CSS), after the site query.
+UI_QUERY = "ui=/static/core/css/atlas-ui.css"
 
 
 class AtlasTests(TestCase):
@@ -63,11 +65,18 @@ class AtlasTests(TestCase):
     def test_finds_published_atlas_in_the_shared_viewer(self) -> None:
         atlas = find_atlas("demo")
         assert atlas is not None
-        self.assertEqual(atlas.url, f"{VIEWER_URL}?{SITE_QUERY}")
-        self.assertEqual(atlas.embed_url, f"{VIEWER_URL}?embed=1&full=0&{SITE_QUERY}")
+        self.assertEqual(atlas.url, f"{VIEWER_URL}?{SITE_QUERY}&{UI_QUERY}")
+        self.assertEqual(atlas.embed_url, f"{VIEWER_URL}?embed=1&full=0&{SITE_QUERY}&{UI_QUERY}")
         self.assertEqual(atlas.title, "Demo Atlas")
         assert atlas.published_at is not None and atlas.mapped_at is not None
         self.assertEqual((atlas.published_at.day, atlas.mapped_at.day), (13, 12))
+
+    def test_without_a_site_look_the_viewer_keeps_its_own(self) -> None:
+        with override_settings(ATLAS_UI_CSS=""):
+            atlas = find_atlas("demo")
+        assert atlas is not None
+        self.assertEqual(atlas.url, f"{VIEWER_URL}?{SITE_QUERY}")
+        self.assertNotIn("ui=", atlas.embed_url)
         self.assertEqual(atlas.revision, "ade459d")
         self.assertEqual(atlas.poster_url, "")
 
@@ -89,7 +98,7 @@ class AtlasTests(TestCase):
         self.assertEqual(atlas.stories[1].summary, "")
         assert atlas.featured is not None
         self.assertEqual(atlas.featured.name, "A shopper checks out")
-        self.assertEqual(atlas.embed_url, f"{VIEWER_URL}?embed=1&full=0&stories=page&{SITE_QUERY}")
+        self.assertEqual(atlas.embed_url, f"{VIEWER_URL}?embed=1&full=0&stories=page&{SITE_QUERY}&{UI_QUERY}")
 
     def test_no_stories_without_an_atlas_file_inside_the_folder(self) -> None:
         atlas = find_atlas("demo")
@@ -144,8 +153,8 @@ class AtlasTests(TestCase):
             content.write("projects", "demo.md", 'title = "Demo"\natlas = "demo"\nstatus = "building"')
             response = self.client.get(reverse("core:project-detail", args=["demo"]))
         self.assertContains(response, "atlas open demo")
-        self.assertContains(response, f'href="{VIEWER_URL}?{SITE_QUERY}"', count=2)
-        self.assertContains(response, f'data-atlas-embed="{VIEWER_URL}?embed=1&amp;full=0&amp;{SITE_QUERY}"')
+        self.assertContains(response, f'href="{VIEWER_URL}?{SITE_QUERY}&amp;{UI_QUERY}"', count=2)
+        self.assertContains(response, f'data-atlas-embed="{VIEWER_URL}?embed=1&amp;full=0&amp;{SITE_QUERY}&amp;{UI_QUERY}"')
         self.assertContains(response, 'data-hotkey="a"')
         self.assertContains(response, "core/js/atlas.js")
         self.assertNotContains(response, "<iframe")

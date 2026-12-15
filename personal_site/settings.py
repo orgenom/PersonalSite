@@ -161,6 +161,8 @@ CONTENT_CACHE = not DEBUG
 # static/atlases/_viewer/ (see core/atlas.py); projects name one with `atlas = "<slug>"`.
 ATLAS_STATIC_DIR = "atlases"
 ATLAS_VIEWER_DIR = "_viewer"
+# The site's look for the viewer's panels, cards and buttons (passed as `?ui=`); "" leaves the viewer's own look.
+ATLAS_UI_CSS = "core/css/atlas-ui.css"
 #endregion
 
 #region Recent Log
