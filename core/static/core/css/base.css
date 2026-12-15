@@ -1047,32 +1047,415 @@ a.log-row:focus-visible .log-row__subject {
 .block--tight {
     gap: 6px;
 }
-/* #endregion */
 
-/* #region About */
-.about {
-    display: grid;
-    grid-template-columns: minmax(0, 300px) minmax(0, 620px);
-    gap: 40px clamp(40px, 6vw, 72px);
-    align-items: start;
-    margin-top: 22px;
-}
-
-.about__photo {
-    border: 1px solid var(--rule-strong);
-    padding: 8px;
-    background: rgba(7, 8, 13, 0.72);
-}
-
-.about__body {
+/* The intro keeps the hero's own column spacing, so the hero can lay the photo reel beside it. */
+.hero__intro {
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    font-size: 18px;
-    line-height: 1.7;
-    color: var(--prose);
+    gap: 10px;
+    min-width: 0;
 }
 
+/* With photos, the name keeps its own width and the reel takes the rest of the row, --reel-space away from it
+   (content/photo_reel.json). The reel is exactly as tall as the intro beside it (its frame takes whatever height
+   the dashes and caption leave), so the name doesn't move down. */
+.hero--photos {
+    display: grid;
+    grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+    gap: 24px var(--reel-space, 56px);
+    align-items: stretch;
+}
+/* #endregion */
+
+/* #region Photo reel
+   components/photo_reel.html and reel.js: photos in a row that slides sideways, the current one in the middle and
+   its neighbours at either side ("peek"), turned away in 3D for "coverflow". reel.js gives each photo --reel-pos
+   (its place left or right of the current one) and --reel-dist (how far away it is); the --reel-* values come
+   from content/photo_reel.json (core/gallery.py), which the photo gallery tuner writes. */
+.reel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    margin: 0;
+}
+
+.reel__frame {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+    perspective: var(--reel-persp, 900px);
+    touch-action: pan-y; /* Leaves sideways drags to reel.js's swipe. */
+}
+
+.reel__slide {
+    --pos: var(--reel-pos, var(--reel-index, 0));
+    --dist: var(--reel-dist, var(--reel-index, 0));
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc((100% - var(--reel-photo, 64%)) / 2);
+    right: calc((100% - var(--reel-photo, 64%)) / 2);
+    overflow: hidden;
+    border-radius: var(--reel-radius, 0);
+    opacity: clamp(0, var(--reel-show, 1) + 1 - var(--dist), 1);
+    transform:
+        translateX(calc(var(--pos) * var(--reel-gap, 96%)))
+        translateZ(calc(var(--dist) * var(--reel-depth, 0px) * -1))
+        rotateY(calc(var(--pos) * var(--reel-tilt, 0deg) * -1))
+        scale(calc(1 - var(--dist) * (1 - var(--reel-scale, 0.84))));
+    filter: brightness(calc(1 - var(--dist) * var(--reel-dim, 0.55))) blur(calc(var(--dist) * var(--reel-blur, 0px)));
+    z-index: calc(10 - var(--dist));
+    cursor: pointer;
+    transition:
+        transform var(--reel-speed, 650ms) var(--reel-ease, cubic-bezier(0.2, 0.7, 0.2, 1)),
+        opacity var(--reel-speed, 650ms) ease,
+        filter var(--reel-speed, 650ms) ease,
+        box-shadow var(--reel-speed, 650ms) ease;
+}
+
+/* A photo wrapping from one end of the row to the other jumps there instead of sliding across. */
+.reel__slide.is-jumping {
+    transition: none;
+}
+
+.reel__slide.is-current {
+    cursor: default;
+    box-shadow: 0 0 calc(var(--reel-glow, 0) * 60px) calc(var(--reel-glow, 0) * 6px) rgba(255, 90, 79, calc(var(--reel-glow, 0) * 0.45));
+}
+
+.reel__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+}
+
+/* Side photos' edge: a faint hairline, none, or (sides "same") the middle photo's border. */
+.reel[data-sides="hairline"] .reel__slide:not(.is-current) {
+    outline: 1px solid var(--rule-strong);
+    outline-offset: -1px;
+}
+
+/*
+ * The middle photo's border (data-border), drawn from --reel-bw (line width), --reel-bc (colour),
+ * --reel-bo (offset, inset or mount) and --reel-bs (bracket or corner size). Echo and shadow reach past the
+ * photo's bottom edge, so --reel-room lifts the photo's bottom by that much to keep them in the frame.
+ */
+.reel__slide {
+    bottom: var(--reel-room, 0px);
+}
+
+.reel__slide::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.reel[data-border="line"] .reel__slide:is(.is-current, [data-sides="same"] *),
+.reel[data-border="double"] .reel__slide:is(.is-current, [data-sides="same"] *) {
+    outline: var(--reel-bw) solid var(--reel-bc);
+    outline-offset: calc(var(--reel-bw) * -1);
+}
+
+.reel[data-border="dashed"] .reel__slide:is(.is-current, [data-sides="same"] *) {
+    outline: var(--reel-bw) dashed var(--reel-bc);
+    outline-offset: calc(var(--reel-bw) * -1);
+}
+
+/* Banner echo: an outline with a second one offset down and right, like the name's banner. */
+.reel[data-border="echo"] .reel__slide:is(.is-current, [data-sides="same"] *) {
+    outline: var(--reel-bw) solid var(--reel-bc);
+    outline-offset: calc(var(--reel-bw) * -1);
+    box-shadow:
+        var(--reel-bo) var(--reel-bo) 0 calc(var(--reel-bw) * -1) var(--bg),
+        var(--reel-bo) var(--reel-bo) 0 0 var(--reel-bc);
+}
+
+.reel[data-border="shadow"] .reel__slide:is(.is-current, [data-sides="same"] *) {
+    box-shadow: var(--reel-bo) var(--reel-bo) 0 0 var(--reel-bc);
+}
+
+/* Matte: the photo set in a dark mount. */
+.reel[data-border="matte"] .reel__slide:is(.is-current, [data-sides="same"] *) {
+    padding: var(--reel-bo);
+    background: #14151c;
+    outline: var(--reel-bw) solid var(--reel-bc);
+    outline-offset: calc(var(--reel-bw) * -1);
+}
+
+/* Cut corners, like the site's buttons: top left and bottom right clipped, with the diagonal drawn in. */
+.reel[data-border="cut"] .reel__slide:is(.is-current, [data-sides="same"] *) {
+    clip-path: polygon(var(--reel-bs) 0, 100% 0, 100% calc(100% - var(--reel-bs)), calc(100% - var(--reel-bs)) 100%, 0 100%, 0 var(--reel-bs));
+}
+
+.reel[data-border="cut"] .reel__slide:is(.is-current, [data-sides="same"] *)::after {
+    opacity: 1;
+    box-shadow: inset 0 0 0 var(--reel-bw) var(--reel-bc);
+    background:
+        linear-gradient(135deg, transparent calc(50% - var(--reel-bw) * 0.75), var(--reel-bc) calc(50% - var(--reel-bw) * 0.75) calc(50% + var(--reel-bw) * 0.75), transparent calc(50% + var(--reel-bw) * 0.75)) top left / var(--reel-bs) var(--reel-bs) no-repeat,
+        linear-gradient(135deg, transparent calc(50% - var(--reel-bw) * 0.75), var(--reel-bc) calc(50% - var(--reel-bw) * 0.75) calc(50% + var(--reel-bw) * 0.75), transparent calc(50% + var(--reel-bw) * 0.75)) bottom right / var(--reel-bs) var(--reel-bs) no-repeat;
+}
+
+/* Viewfinder: corner brackets set in from the edges. */
+.reel[data-border="viewfinder"] .reel__slide:is(.is-current, [data-sides="same"] *)::after {
+    opacity: 1;
+    inset: var(--reel-bo);
+    background:
+        linear-gradient(var(--reel-bc), var(--reel-bc)) top left / var(--reel-bs) var(--reel-bw) no-repeat,
+        linear-gradient(var(--reel-bc), var(--reel-bc)) top left / var(--reel-bw) var(--reel-bs) no-repeat,
+        linear-gradient(var(--reel-bc), var(--reel-bc)) top right / var(--reel-bs) var(--reel-bw) no-repeat,
+        linear-gradient(var(--reel-bc), var(--reel-bc)) top right / var(--reel-bw) var(--reel-bs) no-repeat,
+        linear-gradient(var(--reel-bc), var(--reel-bc)) bottom left / var(--reel-bs) var(--reel-bw) no-repeat,
+        linear-gradient(var(--reel-bc), var(--reel-bc)) bottom left / var(--reel-bw) var(--reel-bs) no-repeat,
+        linear-gradient(var(--reel-bc), var(--reel-bc)) bottom right / var(--reel-bs) var(--reel-bw) no-repeat,
+        linear-gradient(var(--reel-bc), var(--reel-bc)) bottom right / var(--reel-bw) var(--reel-bs) no-repeat;
+}
+
+.reel[data-border="double"] .reel__slide:is(.is-current, [data-sides="same"] *)::after {
+    opacity: 1;
+    inset: var(--reel-bo);
+    border: var(--reel-bw) solid var(--reel-bc);
+}
+
+/* File name tab (data-tab="on") on the middle photo's top left corner. */
+.reel__slide::before {
+    content: attr(data-file);
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    left: 0;
+    padding: 3px 8px;
+    background: var(--reel-bc);
+    color: #14090a;
+    font: 600 11px/1.3 var(--font-mono);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.reel[data-tab="on"] .reel__slide.is-current::before {
+    opacity: 1;
+}
+
+.reel[data-border="matte"] .reel__slide::before,
+.reel[data-border="viewfinder"] .reel__slide::before {
+    top: var(--reel-bo);
+    left: var(--reel-bo);
+}
+
+/* Arrows: on the frame's sides, on the middle photo's edges, in the caption bar, or none. */
+.reel__arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    margin-top: -17px;
+    border: 1px solid var(--rule-strong);
+    padding: 0;
+    background: rgba(7, 8, 13, 0.72);
+    color: var(--fg);
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.reel__arrow svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+}
+
+.reel__arrow:hover,
+.reel__arrow:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.reel__arrow--prev {
+    left: 8px;
+}
+
+.reel__arrow--next {
+    right: 8px;
+}
+
+.reel[data-arrows="edges"] .reel__arrow--prev {
+    left: calc((100% - var(--reel-photo, 64%)) / 2 - 17px);
+}
+
+.reel[data-arrows="edges"] .reel__arrow--next {
+    right: calc((100% - var(--reel-photo, 64%)) / 2 - 17px);
+}
+
+.reel:not([data-arrows="photo"]):not([data-arrows="edges"]) .reel__arrow,
+.reel:not([data-arrows="bar"]) .reel__button[data-reel-prev],
+.reel:not([data-arrows="bar"]) .reel__button[data-reel-next] {
+    display: none;
+}
+
+/* Where you are: dashes (the current one fills while its photo is up), dots, a counter, or nothing. */
+.reel__dots {
+    display: flex;
+    justify-content: center;
+    gap: 2px;
+    flex: none;
+    padding-top: 8px;
+}
+
+.reel[data-indicator="count"] .reel__dots,
+.reel[data-indicator="none"] .reel__dots,
+.reel[data-indicator="dashes"] .reel__count,
+.reel[data-indicator="dots"] .reel__count {
+    display: none;
+}
+
+.reel__dot {
+    position: relative;
+    width: 20px;
+    height: 16px;
+    border: 0;
+    padding: 0;
+    background: none;
+    cursor: pointer;
+    transition: width 0.3s ease;
+}
+
+.reel__dot::before,
+.reel__dot::after {
+    content: "";
+    position: absolute;
+    left: 7px;
+    right: 7px;
+    top: 6px;
+    height: 4px;
+    background: var(--rule-strong);
+}
+
+.reel__dot::after {
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+}
+
+.reel__dot:hover::before {
+    background: var(--muted);
+}
+
+.reel__dot.is-current {
+    width: 40px;
+}
+
+.reel__dot.is-current::after {
+    transform: scaleX(1);
+}
+
+.reel.is-playing .reel__dot.is-current::after {
+    transform: scaleX(0);
+    animation: reel-fill var(--reel-seconds, 6s) linear forwards;
+}
+
+.reel[data-indicator="dots"] .reel__dot,
+.reel[data-indicator="dots"] .reel__dot.is-current {
+    width: 16px;
+}
+
+.reel[data-indicator="dots"] .reel__dot::before,
+.reel[data-indicator="dots"] .reel__dot::after {
+    left: 5px;
+    right: 5px;
+    top: 5px;
+    height: 6px;
+    border-radius: 50%;
+}
+
+.reel[data-indicator="dots"] .reel__dot.is-current::after,
+.reel.is-playing[data-indicator="dots"] .reel__dot.is-current::after {
+    transform: none;
+    animation: none;
+}
+
+@keyframes reel-fill {
+    to {
+        transform: scaleX(1);
+    }
+}
+
+.reel__bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex: none;
+    min-height: 34px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--muted);
+}
+
+.reel[data-caption="off"] .reel__caption {
+    visibility: hidden;
+}
+
+.reel__caption {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.reel__controls {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex: none;
+}
+
+.reel__count {
+    margin-right: 6px;
+    font-variant-numeric: tabular-nums;
+}
+
+.reel__button {
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 0;
+    padding: 0;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.reel__button[data-reel-toggle] {
+    font-size: 10px;
+    letter-spacing: -1px;
+}
+
+.reel__button:hover,
+.reel__button:focus-visible {
+    color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reel__slide {
+        transition: none;
+    }
+}
+/* #endregion */
+
+/* #region Page title */
 .page-title {
     font-family: var(--font-display);
     font-size: clamp(40px, 5vw, 60px);
@@ -2500,12 +2883,18 @@ kbd {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .about {
+    /* The photo reel drops under the name, in its own shape (settings.HOME_PHOTOS_ASPECT). */
+    .hero--photos {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .about__photo {
-        max-width: 300px;
+    .reel {
+        max-width: 560px;
+    }
+
+    .reel__frame {
+        flex: none;
+        aspect-ratio: var(--reel-aspect, 16 / 10);
     }
 
     .split--project {

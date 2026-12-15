@@ -264,7 +264,7 @@ class Project(Entry):
         thumbnail: Static path of an image for the project, e.g. ``core/svg/django.svg``.
         status: Where the project stands, shown as a label when set, e.g. ``"building"``. Free text;
             the intended words are live, building, prototype, paused and archived.
-        tagline: One short line under the title, e.g. ``"Every match is a keeper."``.
+        tagline: One short line under the title, e.g. a slogan.
         pinned: Shown first on the projects page, large, with its banner.
         tier: ``"feature"`` (the main list) or ``"lab"`` (small things, listed below it).
         updated: When the project last changed, shown beside the status.

@@ -135,7 +135,7 @@ SITE_DESCRIPTION = "Projects, posts and notes by Christian Monegro, a software d
 # The public address, without a trailing slash: canonical links, link previews and the sitemap use it, so they
 # name the real site whatever host a request came in on.
 SITE_URL = os.environ.get("DJANGO_SITE_URL", "https://christianmonegro.com").rstrip("/")
-# Who the site is about, for search engines' structured data (schema.org Person on the home and about pages).
+# Who the site is about, for search engines' structured data (schema.org Person on the home page).
 SITE_AUTHOR = {
     "name": "Christian Monegro",
     "job_title": "Software developer",
@@ -154,6 +154,19 @@ CONTENT_DIR = Path(os.environ.get("DJANGO_CONTENT_DIR", BASE_DIR / "content"))
 CONTENT_INCLUDE_DRAFTS = os.environ.get("DJANGO_CONTENT_DRAFTS", "1" if DEBUG else "0") == "1"
 # Production parses the files once per process; development re-reads them on every request.
 CONTENT_CACHE = not DEBUG
+#endregion
+
+#region Home photos
+# The photo reel beside the name on the home page shows every image in this static folder, in file-name order;
+# the name after a number prefix is its caption ("01-graduation-with-dad.jpg" → "Graduation with dad"). An
+# empty folder shows no reel. Run scripts/images.py after adding one, so phones get a small copy.
+HOME_PHOTOS_DIR = "core/images/photos"
+# How the reel looks and moves: the photo gallery tuner's "Copy settings" output, pasted as it is (core/gallery.py
+# checks it; a missing file means the defaults).
+HOME_PHOTOS_SETTINGS = CONTENT_DIR / "photo_reel.json"
+# The frame's shape, as a CSS aspect-ratio, where the reel sits under the name (tablets and phones); beside the
+# name it is as tall as the name block. Each photo fills its place, cropped around its upper middle (faces).
+HOME_PHOTOS_ASPECT = "16 / 10"
 #endregion
 
 #region Code Atlas

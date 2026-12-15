@@ -1,6 +1,6 @@
 +++
 title = "NPC Voice Harness"
-summary = "Speak to NPCs out loud: a small model reads your intent, dice decide the rest."
+summary = "Speak to NPCs out loud: a small, locally run AI model reads your intent."
 year = 2026
 updated = 2026-12-14
 stack = ["Python", "llama.cpp", "Qwen3.5", "Gemma 4", "pytest"]

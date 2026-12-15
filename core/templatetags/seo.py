@@ -54,12 +54,6 @@ def page_meta(
 
 
 @register.simple_tag
-def person_json_ld() -> SafeString:
-    """JSON-LD describing the site's author (about page)."""
-    return seo.json_ld(seo.person_data())
-
-
-@register.simple_tag
 def website_json_ld() -> SafeString:
     """JSON-LD describing the site and its author (home page)."""
     return seo.json_ld(seo.website_data())
