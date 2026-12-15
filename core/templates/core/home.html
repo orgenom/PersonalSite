@@ -5,7 +5,7 @@
 
 {% block content %}
 <!-- #region Hero -->
-<section class="block hero{% if photos %} hero--photos{% endif %}" aria-labelledby="hero-name">
+<section class="block hero{% if photos %} hero--photos hero--reel-{{ photo_style }}{% endif %}" aria-labelledby="hero-name">
     <div class="hero__intro">
         <p class="prompt"><span><span class="prompt__sigil">$</span> whoami</span></p>
         {# The name drawn as a figlet banner (scripts/make_banner.py); the text stays for screen readers and search. #}
@@ -14,7 +14,7 @@
         {% include "core/components/profile_links.html" %}
     </div>
     {# Photos from HOME_PHOTOS_DIR (core/gallery.py), beside the name. #}
-    {% if photos %}{% include "core/components/photo_reel.html" with seconds=photo_seconds aspect=photo_aspect %}{% endif %}
+    {% if photos %}{% include "core/components/photo_reel.html" with seconds=photo_seconds aspect=photo_aspect style=photo_style %}{% endif %}
 </section>
 <!-- #endregion -->
 

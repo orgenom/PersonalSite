@@ -108,9 +108,20 @@ class HomePhotoTests(TestCase):
         self.assertContains(response, 'data-reel-seconds="4"')
         self.assertContains(response, "data-reel-slide", count=3)
         self.assertContains(response, 'class="reel__slide is-current"', count=1)
-        self.assertContains(response, 'data-caption="Beach" aria-hidden="true"')
-        self.assertContains(response, 'data-caption="Team" aria-hidden="true"')
+        self.assertContains(response, 'data-caption="Beach" style="--reel-index: 1" aria-hidden="true"')
+        self.assertContains(response, 'data-caption="Team" style="--reel-index: 2" aria-hidden="true"')
         self.assertContains(response, "1/3")
         self.assertContains(response, 'alt="Beach" class="reel__image" loading="lazy"')
         self.assertContains(response, 'alt="Me" class="reel__image">')
         self.assertContains(response, "core/js/reel.js")
+
+    def test_style_setting_picks_the_look(self) -> None:
+        self.add_photos(["01-me.jpg", "02-beach.png"])
+        with override_settings(HOME_PHOTOS_STYLE="filmstrip"):
+            response = self.client.get(reverse("core:home"))
+        self.assertContains(response, "reel reel--filmstrip")
+        self.assertContains(response, "data-reel-goto=", count=2)
+        with override_settings(HOME_PHOTOS_STYLE="orbit"):
+            response = self.client.get(reverse("core:home"))
+        self.assertContains(response, 'class="reel__ring"')
+        self.assertNotContains(response, "data-reel-goto=")

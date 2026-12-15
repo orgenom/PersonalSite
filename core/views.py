@@ -40,7 +40,7 @@ class HomePageView(TemplateView):
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         """Add ``projects`` (featured, in list order), ``posts`` and ``log`` (the newest few of each), and
-        ``photos`` with ``photo_seconds`` and ``photo_aspect`` for the reel beside the name (core/gallery.py)."""
+        ``photos`` with ``photo_seconds``, ``photo_aspect`` and ``photo_style`` for the reel beside the name (core/gallery.py)."""
         context = super().get_context_data(**kwargs)
         store = get_store()
         projects: list[Project] = store.all("projects")  # type: ignore[assignment]
@@ -51,6 +51,7 @@ class HomePageView(TemplateView):
         context["photos"] = find_photos()
         context["photo_seconds"] = getattr(settings, "HOME_PHOTOS_SECONDS", 6)
         context["photo_aspect"] = getattr(settings, "HOME_PHOTOS_ASPECT", "4 / 3")
+        context["photo_style"] = getattr(settings, "HOME_PHOTOS_STYLE", "frame")
         return context
 
 

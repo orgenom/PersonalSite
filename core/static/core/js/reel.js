@@ -3,8 +3,9 @@
  *
  * Every photo is already in the page, stacked in one frame with the first marked current, so without JavaScript
  * the first photo simply shows. This script moves the current mark every `data-reel-seconds` (the CSS crossfades),
- * fills the progress line meanwhile, and wires the previous / pause / next buttons and swipes. It holds still while
- * the pointer or keyboard focus is on the reel and while the tab is hidden. Each [data-reel] runs on its own.
+ * fills the progress line meanwhile, and wires the previous / pause / next buttons, thumbnails ([data-reel-goto])
+ * and swipes. It holds still while the pointer or keyboard focus is on the reel and while the tab is hidden. Each
+ * [data-reel] runs on its own.
  */
 (() => {
     "use strict";
@@ -26,6 +27,7 @@
         }
         const caption = reel.querySelector("[data-reel-caption]");
         const count = reel.querySelector("[data-reel-count]");
+        const thumbs = /** @type {HTMLElement[]} */ ([...reel.querySelectorAll("[data-reel-goto]")]);
         const toggle = reel.querySelector("[data-reel-toggle]");
         const seconds = Number(reel.dataset.reelSeconds) > 0 ? Number(reel.dataset.reelSeconds) : DEFAULT_SECONDS;
         reel.style.setProperty("--reel-seconds", `${seconds}s`);
@@ -41,10 +43,20 @@
             slides.forEach((slide, i) => {
                 const on = i === current;
                 slide.classList.toggle("is-current", on);
+                // How many places behind the current photo this one is (0 = current), for looks that show a pile.
+                slide.style.setProperty("--reel-offset", String((i - current + slides.length) % slides.length));
                 if (on) {
                     slide.removeAttribute("aria-hidden");
                 } else {
                     slide.setAttribute("aria-hidden", "true");
+                }
+            });
+            thumbs.forEach((thumb, i) => {
+                thumb.classList.toggle("is-current", i === current);
+                if (i === current) {
+                    thumb.setAttribute("aria-current", "true");
+                } else {
+                    thumb.removeAttribute("aria-current");
                 }
             });
             if (caption) {
@@ -88,6 +100,7 @@
 
         reel.querySelector("[data-reel-prev]")?.addEventListener("click", () => show(current - 1));
         reel.querySelector("[data-reel-next]")?.addEventListener("click", () => show(current + 1));
+        thumbs.forEach((thumb) => thumb.addEventListener("click", () => show(Number(thumb.dataset.reelGoto) || 0)));
         toggle?.addEventListener("click", () => {
             paused = !paused;
             toggle.setAttribute("aria-pressed", String(paused));
