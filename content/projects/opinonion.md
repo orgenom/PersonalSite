@@ -1,6 +1,6 @@
 +++
 title = "Opinonion"
-summary = "Fact or opinion, sentence by sentence, in Chrome."
+summary = "A Google Chrome extension that uses a browser-local AI model to analyze text sentence by sentence."
 year = 2026
 updated = 2026-12-14
 stack = ["TypeScript", "Python", "PyTorch", "ONNX", "Transformers.js"]

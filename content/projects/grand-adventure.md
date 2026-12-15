@@ -1,6 +1,6 @@
 +++
 title = "Grand Adventure"
-summary = "Isometric Godot game, and the level builder it grows from."
+summary = "Godot game heavily inspired by Larian Studios' interactive gameplay, adding a level builder so that the fun never stops."
 year = 2026
 updated = 2026-12-11
 stack = ["Godot 4", "GDScript", "Jolt"]
