@@ -166,7 +166,8 @@ HOME_PHOTOS_SECONDS = 6
 # The frame's shape, as a CSS aspect-ratio, where the reel sits under the name (tablets and phones); beside the
 # name it is as tall as the name block. Each photo fills the frame, cropped around its upper middle (faces).
 HOME_PHOTOS_ASPECT = "4 / 3"
-# The reel's look: frame, window, orbit, halftone, filmstrip or stack (components/photo_reel.html, base.css).
+# The reel's look: frame, window, orbit, halftone, filmstrip, stack, or the carousels carousel, peek and coverflow
+# (components/photo_reel.html, base.css).
 HOME_PHOTOS_STYLE = os.environ.get("DJANGO_HOME_PHOTOS_STYLE", "frame")
 #endregion
 

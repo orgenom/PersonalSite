@@ -125,3 +125,8 @@ class HomePhotoTests(TestCase):
             response = self.client.get(reverse("core:home"))
         self.assertContains(response, 'class="reel__ring"')
         self.assertNotContains(response, "data-reel-goto=")
+        with override_settings(HOME_PHOTOS_STYLE="peek"):
+            response = self.client.get(reverse("core:home"))
+        self.assertContains(response, "hero--reel-peek")
+        self.assertContains(response, 'class="reel__dot', count=2)
+        self.assertContains(response, "reel__arrow--next")

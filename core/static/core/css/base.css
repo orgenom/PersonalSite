@@ -1470,6 +1470,192 @@ a.log-row:focus-visible .log-row__subject {
     display: none;
 }
 
+/* Carousel looks (carousel, peek, coverflow): photos sit in a row and slide sideways. reel.js gives each photo
+   --reel-pos (its place left or right of the current one) and --reel-dist (how far away it is). Arrows sit on the
+   photo, and the current dot fills while it is up. */
+.hero--reel-carousel,
+.hero--reel-peek,
+.hero--reel-coverflow {
+    grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+    column-gap: clamp(40px, 5vw, 72px);
+}
+
+.reel--carousel,
+.reel--peek,
+.reel--coverflow {
+    border: 0;
+    padding: 0;
+    background: none;
+}
+
+.hero--photos .reel.reel--carousel,
+.hero--photos .reel.reel--peek,
+.hero--photos .reel.reel--coverflow {
+    width: min(100%, 520px);
+}
+
+.reel--carousel .reel__frame,
+.reel--peek .reel__frame,
+.reel--coverflow .reel__frame {
+    background: none;
+}
+
+.reel--carousel .reel__slide,
+.reel--peek .reel__slide,
+.reel--coverflow .reel__slide {
+    --pos: var(--reel-pos, var(--reel-index, 0));
+    --dist: var(--reel-dist, var(--reel-index, 0));
+    opacity: 1;
+    transition: transform 0.65s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.65s ease, filter 0.65s ease;
+    cursor: pointer;
+}
+
+.reel--carousel .reel__slide.is-current,
+.reel--peek .reel__slide.is-current,
+.reel--coverflow .reel__slide.is-current {
+    cursor: default;
+}
+
+.reel .reel__slide.is-jumping {
+    transition: none;
+}
+
+/* carousel: one photo fills the frame, and the next slides in from the side. */
+.reel--carousel .reel__frame {
+    border: 1px solid var(--rule-strong);
+}
+
+.reel--carousel .reel__slide {
+    transform: translateX(calc(var(--pos) * 100%));
+}
+
+/* peek: the current photo in the middle, its neighbours smaller and dimmed at either side. */
+.reel--peek .reel__slide {
+    left: 18%;
+    right: 18%;
+    outline: 1px solid var(--rule-strong);
+    opacity: clamp(0, 2 - var(--dist), 1);
+    transform: translateX(calc(var(--pos) * 96%)) scale(calc(1 - var(--dist) * 0.16));
+    filter: brightness(calc(1 - var(--dist) * 0.55));
+    z-index: calc(5 - var(--dist));
+}
+
+/* coverflow: the neighbours turn away in 3D, like a record shelf. */
+.reel--coverflow .reel__frame {
+    perspective: 900px;
+}
+
+.reel--coverflow .reel__slide {
+    left: 21%;
+    right: 21%;
+    outline: 1px solid var(--rule-strong);
+    opacity: clamp(0, 2 - var(--dist), 1);
+    transform: translateX(calc(var(--pos) * 70%)) translateZ(calc(var(--dist) * -110px)) rotateY(calc(var(--pos) * -42deg));
+    filter: brightness(calc(1 - var(--dist) * 0.45));
+    z-index: calc(5 - var(--dist));
+}
+
+.reel__arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 10;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    margin-top: -17px;
+    border: 1px solid var(--rule-strong);
+    padding: 0;
+    background: rgba(7, 8, 13, 0.72);
+    color: var(--fg);
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.reel__arrow svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+}
+
+.reel__arrow:hover,
+.reel__arrow:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.reel__arrow--prev {
+    left: 8px;
+}
+
+.reel__arrow--next {
+    right: 8px;
+}
+
+.reel__dots {
+    display: flex;
+    justify-content: center;
+    gap: 2px;
+    flex: none;
+    padding-top: 8px;
+}
+
+.reel__dot {
+    position: relative;
+    width: 20px;
+    height: 16px;
+    border: 0;
+    padding: 0;
+    background: none;
+    cursor: pointer;
+    transition: width 0.3s ease;
+}
+
+.reel__dot::before,
+.reel__dot::after {
+    content: "";
+    position: absolute;
+    left: 7px;
+    right: 7px;
+    top: 6px;
+    height: 4px;
+    background: var(--rule-strong);
+}
+
+.reel__dot::after {
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+}
+
+.reel__dot:hover::before {
+    background: var(--muted);
+}
+
+.reel__dot.is-current {
+    width: 40px;
+}
+
+.reel__dot.is-current::after {
+    transform: scaleX(1);
+}
+
+.reel.is-playing .reel__dot.is-current::after {
+    transform: scaleX(0);
+    animation: reel-fill var(--reel-seconds, 6s) linear forwards;
+}
+
+.reel--carousel .reel__progress,
+.reel--peek .reel__progress,
+.reel--coverflow .reel__progress,
+.reel--carousel .reel__button:not([data-reel-toggle]),
+.reel--peek .reel__button:not([data-reel-toggle]),
+.reel--coverflow .reel__button:not([data-reel-toggle]) {
+    display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .reel__slide {
         transition: none;
@@ -2945,6 +3131,12 @@ kbd {
     .hero--photos .reel__frame {
         flex: none;
         aspect-ratio: var(--reel-aspect, 4 / 3);
+    }
+
+    /* Room for the neighbours either side. */
+    .hero--photos .reel--peek .reel__frame,
+    .hero--photos .reel--coverflow .reel__frame {
+        aspect-ratio: 16 / 10;
     }
 
     .about {

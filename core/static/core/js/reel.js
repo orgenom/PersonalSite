@@ -44,7 +44,15 @@
                 const on = i === current;
                 slide.classList.toggle("is-current", on);
                 // How many places behind the current photo this one is (0 = current), for looks that show a pile.
-                slide.style.setProperty("--reel-offset", String((i - current + slides.length) % slides.length));
+                const offset = (i - current + slides.length) % slides.length;
+                slide.style.setProperty("--reel-offset", String(offset));
+                // Its place left (-) or right (+) of the current photo, the shorter way round, for carousel looks.
+                // A photo that wraps from one end to the other jumps there instead of sliding across the frame.
+                const position = offset > slides.length / 2 ? offset - slides.length : offset;
+                const before = Number(slide.style.getPropertyValue("--reel-pos") || position);
+                slide.classList.toggle("is-jumping", Math.abs(position - before) > 1);
+                slide.style.setProperty("--reel-pos", String(position));
+                slide.style.setProperty("--reel-dist", String(Math.abs(position)));
                 if (on) {
                     slide.removeAttribute("aria-hidden");
                 } else {
@@ -98,8 +106,10 @@
             }
         }
 
-        reel.querySelector("[data-reel-prev]")?.addEventListener("click", () => show(current - 1));
-        reel.querySelector("[data-reel-next]")?.addEventListener("click", () => show(current + 1));
+        reel.querySelectorAll("[data-reel-prev]").forEach((button) => button.addEventListener("click", () => show(current - 1)));
+        reel.querySelectorAll("[data-reel-next]").forEach((button) => button.addEventListener("click", () => show(current + 1)));
+        // A photo beside the current one (carousel looks) comes forward when clicked.
+        slides.forEach((slide, i) => slide.addEventListener("click", () => i !== current && show(i)));
         thumbs.forEach((thumb) => thumb.addEventListener("click", () => show(Number(thumb.dataset.reelGoto) || 0)));
         toggle?.addEventListener("click", () => {
             paused = !paused;
