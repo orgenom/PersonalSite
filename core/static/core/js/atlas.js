@@ -20,7 +20,9 @@
  * full viewer does, leaves its own story dock out, and talks to this page with postMessage. It says which
  * chapter it is on (`{source: "codeatlas", type: "story", ...}`) and takes `{target: "codeatlas", type:
  * "open" | "play" | "pause" | "next" | "back" | "chapter" | "close"}` (CodeAtlas docs/viewer.md, "Stories on
- * the page").
+ * the page"). It is also opened with `corner=page`: a bar at the top of the log, not the frame's corners, shows how
+ * far the map is opened (its `view` message) with arrows to open it less or further (`depth`), and switches its
+ * layout (`layout`).
  *
  * A link in the project's Markdown written as `[the publish flow](#atlas:flow=codeatlas/publish@0&play=1)`
  * opens the frame (if it is not open yet) at that view: anything after "#atlas:" becomes the viewer's
@@ -460,6 +462,195 @@
     }
     // #endregion
 
+    // #region View bar
+    /** Icons for the layouts this site knows; any other layout the viewer offers is a button with its name. */
+    const LAYOUT_ICONS = {
+        circuit:
+            '<svg class="atlas__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5" pathLength="1"/><path d="M9.5 3.5v3.5M12 3.5v3.5M14.5 3.5v3.5M9.5 17v3.5M12 17v3.5M14.5 17v3.5M3.5 9.5H7M3.5 12H7M3.5 14.5H7M17 9.5h3.5M17 12h3.5M17 14.5h3.5" pathLength="1"/><rect class="atlas__icon-life" x="9.5" y="9.5" width="5" height="5" rx=".6"/></svg>',
+        factory:
+            '<svg class="atlas__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.5V11l4.5 3v-3l4.5 3v-3l4.5 3V4.5h3.5v16Z" pathLength="1"/><path d="M6 17.5h2M10.5 17.5h2" pathLength="1"/><circle class="atlas__icon-life atlas__icon-smoke" cx="18.2" cy="2.6" r="1.3"/><circle class="atlas__icon-life atlas__icon-smoke" cx="19.6" cy="1.2" r="1"/></svg>',
+    };
+    /** Past this many levels the name is followed by "4/12" instead of a dot per level. */
+    const MAX_PIPS = 8;
+    /** How long a layout icon takes to draw itself after a switch (base.css `atlas-draw`, with its delay). */
+    const DRAW_MS = 900;
+
+    /**
+     * @typedef {object} View What the viewer says about the map, as its `view` message (CodeAtlas story/host.ts).
+     * @property {{ label: string, count: number }[]} levels How far the map can be opened, closed first.
+     * @property {number} level How far it is opened now.
+     * @property {{ name: string, label: string }[]} layouts The layouts it can draw.
+     * @property {string} layout The one it draws now.
+     */
+
+    /**
+     * The bar at the top of the story log: the level the map is opened to, with arrows to open it less or further,
+     * and a switch between its layouts. The viewer leaves both out of the frame's corners (`corner=page`) and tells
+     * this page about them; until it does, the bar holds its place with the arrows off, so nothing moves when it does.
+     * @param {HTMLElement} bar The `[data-atlas-view]` element.
+     * @param {(message: Record<string, unknown>) => void} send Posts a command to the viewer.
+     * @returns {(view: View) => void} Draws what the viewer said.
+     */
+    function viewBar(bar, send) {
+        /** @type {View | null} */
+        let shown = null;
+        /** The level drawn, which may run ahead of the viewer's answer for a moment after a click. */
+        let level = 0;
+        /** The timer that ends the new layout icon's drawing. */
+        let drawing = 0;
+
+        const depth = make("div", "atlas__depth");
+        depth.setAttribute("role", "group");
+        depth.setAttribute("aria-label", "Depth");
+        const name = make("span", "atlas__depth-name");
+        name.setAttribute("aria-live", "polite");
+        name.title = "How far the map is opened";
+        const word = make("span", "atlas__depth-word");
+        const pips = make("span", "atlas__pips");
+        pips.setAttribute("aria-hidden", "true");
+        name.append(word, pips);
+
+        /**
+         * @param {string} text
+         * @param {string} label
+         * @param {number} step
+         * @returns {HTMLButtonElement}
+         */
+        function arrow(text, label, step) {
+            const button = /** @type {HTMLButtonElement} */ (make("button", "atlas__view-step", text));
+            button.type = "button";
+            button.setAttribute("aria-label", label);
+            button.title = label;
+            button.disabled = true;
+            button.addEventListener("click", () => go(level + step));
+            return button;
+        }
+        const less = arrow("‹", "Open the map less", -1);
+        const more = arrow("›", "Open the map further", 1);
+        depth.append(name, less, more);
+
+        const layouts = make("div", "atlas__layouts");
+        layouts.setAttribute("role", "group");
+        layouts.setAttribute("aria-label", "Layout");
+        bar.append(depth, layouts);
+
+        /**
+         * Put the level's name in, the old one sliding out the way the map went and the new one in after it.
+         * @param {number} at
+         * @param {number} way -1 opened less, 1 further, 0 no motion.
+         */
+        function drawLevel(at, way) {
+            const levels = shown?.levels || [];
+            const text = levels[at]?.label || "";
+            if (way && word.textContent && word.textContent !== text && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                const old = /** @type {HTMLElement} */ (word.cloneNode(true));
+                old.classList.add("atlas__depth-word--old", way > 0 ? "is-out-left" : "is-out-right");
+                old.setAttribute("aria-hidden", "true");
+                old.addEventListener("animationend", () => old.remove());
+                name.prepend(old);
+                word.classList.remove("is-in-left", "is-in-right");
+                void word.offsetWidth;
+                word.classList.add(way > 0 ? "is-in-right" : "is-in-left");
+            }
+            word.textContent = text;
+            if (levels.length > MAX_PIPS) {
+                pips.textContent = `${at + 1}/${levels.length}`;
+            } else {
+                pips.replaceChildren(...levels.map((_, i) => make("i", i <= at ? "is-on" : "")));
+            }
+            less.disabled = at <= 0;
+            more.disabled = at >= levels.length - 1;
+            depth.hidden = levels.length < 2;
+        }
+
+        /** @param {number} at */
+        function go(at) {
+            const levels = shown?.levels || [];
+            if (at < 0 || at >= levels.length || at === level) {
+                return;
+            }
+            const way = Math.sign(at - level);
+            level = at;
+            drawLevel(at, way);
+            send({ type: "depth", level: at });
+        }
+
+        /**
+         * Mark the layout drawn; `animate` plays the thumb's spring and the new icon drawing itself.
+         * @param {string} on
+         * @param {boolean} animate
+         */
+        function drawLayout(on, animate) {
+            const buttons = [...layouts.querySelectorAll("button")];
+            const index = Math.max(0, buttons.findIndex((button) => button.dataset.layout === on));
+            layouts.style.setProperty("--at", String(index));
+            buttons.forEach((button, i) => {
+                button.setAttribute("aria-pressed", String(i === index));
+                button.classList.toggle("is-on", i === index);
+            });
+            if (animate) {
+                layouts.classList.remove("is-drawing");
+                void layouts.offsetWidth;
+                layouts.classList.add("is-drawing");
+                window.clearTimeout(drawing);
+                drawing = window.setTimeout(() => layouts.classList.remove("is-drawing"), DRAW_MS);
+            }
+        }
+
+        /** @param {View} view */
+        function buildLayouts(view) {
+            const thumb = make("span", "atlas__layouts-thumb");
+            layouts.replaceChildren(thumb);
+            layouts.style.setProperty("--count", String(view.layouts.length));
+            // Circuit first, then factory, as the site lists them; any other layout after them, in the viewer's order.
+            const known = Object.keys(LAYOUT_ICONS);
+            const rank = (/** @type {string} */ key) => (known.includes(key) ? known.indexOf(key) : known.length);
+            [...view.layouts].sort((a, b) => rank(a.name) - rank(b.name)).forEach(({ name: key, label }) => {
+                const button = /** @type {HTMLButtonElement} */ (make("button", "atlas__layout"));
+                button.type = "button";
+                button.dataset.layout = key;
+                button.setAttribute("aria-label", `${label} layout`);
+                button.title = label;
+                const icon = Object.prototype.hasOwnProperty.call(LAYOUT_ICONS, key) ? LAYOUT_ICONS[/** @type {keyof typeof LAYOUT_ICONS} */ (key)] : "";
+                if (icon) {
+                    button.innerHTML = icon;
+                } else {
+                    button.textContent = label;
+                    button.classList.add("atlas__layout--word");
+                }
+                button.addEventListener("click", () => {
+                    if (shown && shown.layout !== key) {
+                        shown = { ...shown, layout: key };
+                        drawLayout(key, true);
+                        send({ type: "layout", layout: key });
+                    }
+                });
+                layouts.append(button);
+            });
+            layouts.hidden = view.layouts.length < 2;
+        }
+
+        return (view) => {
+            if (!view || !Array.isArray(view.levels) || !Array.isArray(view.layouts)) {
+                return;
+            }
+            const first = !shown;
+            const names = (/** @type {View} */ v) => v.layouts.map((l) => `${l.name}:${l.label}`).join("|");
+            const sameLayouts = shown && names(shown) === names(view);
+            const way = first ? 0 : Math.sign(view.level - level);
+            const layoutChanged = !first && view.layout !== shown?.layout;
+            shown = view;
+            level = view.level;
+            drawLevel(view.level, way);
+            if (!sameLayouts) {
+                buildLayouts(view);
+            }
+            drawLayout(view.layout, layoutChanged);
+            bar.classList.add("is-ready");
+        };
+    }
+    // #endregion
+
 
     // #region Panel
     /**
@@ -476,9 +667,16 @@
         const hint = panel.querySelector("[data-atlas-hint]");
         const command = panel.querySelector("[data-atlas-command]");
         const log = /** @type {HTMLElement | null} */ (panel.querySelector("[data-atlas-log]"));
-        const embed = panel.dataset.atlasEmbed;
+        let embed = panel.dataset.atlasEmbed;
         if (!frame || !open || !embed) {
             return null;
+        }
+        const bar = /** @type {HTMLElement | null} */ (log?.querySelector("[data-atlas-view]") || null);
+        if (bar) {
+            // The log's bar draws the depth control and the layout switch, so the frame leaves them out of its corners.
+            const url = new URL(embed, location.href);
+            url.searchParams.set("corner", "page");
+            embed = url.href;
         }
 
         /**
@@ -522,6 +720,8 @@
               })
             : null;
 
+        const drawView = bar ? viewBar(bar, send) : null;
+
         window.addEventListener("message", (event) => {
             if (!iframe || event.source !== iframe.contentWindow || event.origin !== origin) {
                 return;
@@ -540,6 +740,8 @@
                 queued.forEach(send);
             } else if (data.type === "story" && draw) {
                 draw(data);
+            } else if (data.type === "view" && drawView) {
+                drawView(data);
             }
         });
 
