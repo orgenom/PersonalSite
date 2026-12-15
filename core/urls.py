@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from django.urls import path
-from django.views.generic import TemplateView
+from django.views.generic import RedirectView, TemplateView
 
 from . import views
 from .feeds import PostFeed
@@ -31,7 +31,8 @@ def _page_paths(subdir: str, name_prefix: str) -> list:
 # and is listed first so it wins over a Markdown entry with the same slug.
 urlpatterns = [
     path("", views.HomePageView.as_view(), name="home"),
-    path("about/", TemplateView.as_view(template_name="core/about.html"), name="about"),
+    # The About page was removed; old links to it land on home, which has the same contact links.
+    path("about/", RedirectView.as_view(pattern_name="core:home", permanent=False)),
     path("resume.pdf", views.resume_pdf, name="resume-pdf"),
     # Standalone privacy policy for the Opinonion browser extension (its Chrome Web Store listing links here).
     # Not linked from the site; the page comes from Opinonion's docs/store/PRIVACY.md via `npm run privacy`.
