@@ -21,8 +21,8 @@
  * Once open, the stage is a player: a HUD, one row above the map (the depth plates with the level and its parts;
  * the chapter being read; the graphics warning, the layout switch, full screen and the size switch), the map, and a
  * dock along the foot: a story's timeline (a segment per chapter, as long as its stops) or the stories to pick.
- * It opens at the size the still was; "expand" grows it in place to the window (the page scrolls to it), and
- * "shrink" or Esc puts it back.
+ * It opens at the size the still was; "expand" grows it in place, theater style, to the window's full width (the
+ * page glides to it as it grows), and "shrink" or Esc puts it back.
  *
  * An atlas with stories leads with its first one ("watch the story"). The viewer is opened with `stories=page`:
  * it plays a story on the map exactly as the full viewer does, leaves its own story dock out, and talks to this
@@ -993,11 +993,15 @@
     // #endregion
 
     // #region Theater
+    /** How long growing and shrinking take; base.css's `--grow-ms` default says the same. */
+    const GROW_MS = 650;
+
     /**
-     * Grow the player in place, and put it back: it stays in the page (nothing over it, the page still scrolls), widens
-     * to the window less a margin and grows as tall as the window less the status bar, and the page scrolls so it
-     * fills the screen. The sizes are measured here and set as custom properties, which base.css animates to. The
-     * frame never leaves its parent, which would reload the map.
+     * Grow the player in place, and put it back, like a video site's theater mode: it stays in the page (nothing over
+     * it, the page still scrolls), spans the window edge to edge and grows as tall as 16:9 allows (a phone: as tall as
+     * it can), never taller than the window less the status bar. The page glides to it over the same time the player grows, so the two read as
+     * one move. The sizes are measured here and set as custom properties, which base.css animates to. The frame
+     * never leaves its parent, which would reload the map.
      * @param {HTMLElement} panel The section.
      * @param {HTMLElement} stage The player.
      * @param {HTMLElement} screen The map's box inside it, whose height changes.
@@ -1006,22 +1010,46 @@
      */
     function grower(panel, stage, screen, onChange) {
         let on = false;
-
-        /** The margin around the grown player: none on a phone. */
-        const gutter = () => (document.documentElement.clientWidth < 700 ? 0 : 24);
+        /** The glide under way, stopped when the reader scrolls themselves. */
+        let gliding = 0;
 
         /** Work out the grown box for the window as it is now. */
         function measure() {
             const width = document.documentElement.clientWidth;
-            const grown = Math.min(width - gutter() * 2, 1680);
-            stage.style.setProperty("--grow-w", `${grown}px`);
-            stage.style.setProperty("--grow-x", `${(width - grown) / 2 - panel.getBoundingClientRect().left}px`);
+            stage.style.setProperty("--grow-w", `${width}px`);
+            stage.style.setProperty("--grow-x", `${-panel.getBoundingClientRect().left}px`);
             const status = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--status-height")) || 0;
-            // The bar, the dock and the borders keep their height; the map takes the rest of the window.
+            // The HUD, the dock and the borders keep their height; the map takes the rest, up to 16:9 where the window is
+            // wide (on a phone held upright 16:9 would be smaller than the player already is).
             const chrome = stage.offsetHeight - screen.offsetHeight;
-            const room = window.innerHeight - status - gutter() * (4 / 3) - chrome;
-            stage.style.setProperty("--grow-h", `${Math.round(Math.max(320, Math.min(room, 1000)))}px`);
+            const widest = width >= 700 ? (width * 9) / 16 : Infinity;
+            const room = Math.min(window.innerHeight - status - chrome, widest);
+            stage.style.setProperty("--grow-h", `${Math.round(Math.max(320, room))}px`);
         }
+
+        /**
+         * Scroll the page to `top` over GROW_MS, eased like the growth (base.css's curve, near enough).
+         * @param {number} top
+         */
+        function glide(top) {
+            cancelAnimationFrame(gliding);
+            const from = window.scrollY;
+            if (still() || Math.abs(top - from) < 2) {
+                window.scrollTo(0, top);
+                return;
+            }
+            const begun = performance.now();
+            const step = (now) => {
+                const t = Math.min(1, (now - begun) / GROW_MS);
+                window.scrollTo(0, from + (top - from) * (1 - (1 - t) ** 4));
+                gliding = t < 1 ? requestAnimationFrame(step) : 0;
+            };
+            gliding = requestAnimationFrame(step);
+        }
+
+        const stopGlide = () => cancelAnimationFrame(gliding);
+        window.addEventListener("wheel", stopGlide, { passive: true });
+        window.addEventListener("touchstart", stopGlide, { passive: true });
 
         window.addEventListener("resize", () => {
             if (on) {
@@ -1037,8 +1065,7 @@
             measure();
             panel.classList.add("is-big");
             document.documentElement.classList.add("atlas-grown");
-            const top = window.scrollY + stage.getBoundingClientRect().top - gutter() * (2 / 3);
-            window.scrollTo({ top: Math.max(0, top), behavior: still() ? "auto" : "smooth" });
+            glide(Math.max(0, window.scrollY + stage.getBoundingClientRect().top));
             onChange(true);
         }
 
@@ -1047,6 +1074,7 @@
                 return;
             }
             on = false;
+            stopGlide();
             panel.classList.remove("is-big");
             document.documentElement.classList.remove("atlas-grown");
             onChange(false);

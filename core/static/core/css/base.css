@@ -3170,24 +3170,35 @@ a.log-row:focus-visible .log-row__subject {
     color: var(--muted);
 }
 
-/* Grown in place ("expand"): as wide as the window less a margin and as tall as it less the status bar, still in
-   the page. atlas.js measures the sizes (--grow-w, --grow-x, --grow-h); these rules animate to them and back. */
+/* Grown in place ("expand"), like a video site's theater mode: the window's full width, edge to edge, and as tall as
+   16:9 allows short of the status bar (a phone: as tall as it can), still in the page. atlas.js measures the sizes
+   (--grow-w, --grow-x, --grow-h) and glides the page to the player over the same --grow-ms (its GROW_MS); these
+   rules animate to them and back. */
 .atlas__stage.is-player {
+    --grow-ms: 650ms;
+    --grow-ease: cubic-bezier(0.25, 1, 0.5, 1);
     box-sizing: border-box;
     width: 100%;
     margin-left: 0;
     transition:
-        width 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
-        margin-left 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+        width var(--grow-ms) var(--grow-ease),
+        margin-left var(--grow-ms) var(--grow-ease),
+        border-color var(--grow-ms) var(--grow-ease);
 }
 
 .atlas__stage.is-player > .atlas__screen {
-    transition: height 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition: height var(--grow-ms) var(--grow-ease);
 }
 
 .atlas.is-big .atlas__stage {
     width: var(--grow-w, 100%);
     margin-left: var(--grow-x, 0px);
+}
+
+/* Edge to edge, the side borders would only frame the window's own edges. */
+.atlas.is-big .atlas__stage.is-player {
+    border-left-color: transparent;
+    border-right-color: transparent;
 }
 
 .atlas.is-big .atlas__stage.is-player > .atlas__screen {
