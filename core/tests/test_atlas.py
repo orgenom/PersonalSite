@@ -169,7 +169,7 @@ class AtlasTests(TestCase):
         self.assertContains(response, '<span class="status status--building">building</span>')
         self.assertContains(response, "the code has likely moved on")
 
-    def test_project_page_leads_with_a_story_and_lists_them_beside_the_map(self) -> None:
+    def test_project_page_leads_with_a_story_and_lists_them_for_the_player(self) -> None:
         self._write_stories()
         with TemporaryContent() as content:
             content.write("projects", "demo.md", 'title = "Demo"\natlas = "demo"')
@@ -182,8 +182,8 @@ class AtlasTests(TestCase):
         self.assertContains(response, "A shopper checks out", count=2)
         self.assertContains(response, 'data-atlas-story="demo/signup"')
         self.assertNotContains(response, "2 stories through the code")
-        self.assertContains(response, "data-atlas-view")
-        self.assertContains(response, "data-atlas-log hidden")
+        self.assertContains(response, "data-atlas-stage")
+        self.assertContains(response, "data-atlas-stories hidden")
 
     def test_panel_carries_the_viewer_files_to_fetch_first(self) -> None:
         viewer = self.static / "atlases" / "_viewer"
