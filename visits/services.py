@@ -17,7 +17,8 @@ from .sources import classify
 logger = logging.getLogger("visits")
 
 # Crawlers, link-preview fetchers and scripts. Matched against the user agent, which is never stored.
-_BOT = re.compile(r"bot|crawl|spider|slurp|preview|fetch|scan|monitor|curl|wget|python-|httpx|go-http|headless",
+_BOT = re.compile(r"bot|crawl|spider|slurp|preview|fetch|scan|monitor|curl|wget|python-|httpx|go-http|headless"
+                  r"|blackbox|uptime|prometheus",
                   re.IGNORECASE)
 
 
