@@ -69,6 +69,11 @@ class FilterTests(VisitTestCase):
         self.get("/", HTTP_USER_AGENT="")
         self.assertEqual(self.counts(), {})
 
+    def test_uptime_probes_are_skipped(self) -> None:
+        self.get("/", HTTP_USER_AGENT="Blackbox Exporter/0.25.0")
+        self.get("/", HTTP_USER_AGENT="Prometheus/3.0.0")
+        self.assertEqual(self.counts(), {})
+
     def test_prefetch_is_skipped(self) -> None:
         self.get("/", HTTP_SEC_PURPOSE="prefetch;prerender")
         self.assertEqual(self.counts(), {})
