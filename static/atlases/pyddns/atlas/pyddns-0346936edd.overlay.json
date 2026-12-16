@@ -2,7 +2,7 @@
   "overlay_version": "0.1.0",
   "kind": "history",
   "atlas": "PyDDNS",
-  "generated_at": "2026-12-16T19:58:42+00:00",
+  "generated_at": "2026-12-16T22:55:03+00:00",
   "metric_defs": {
     "churn": {
       "label": "Commits",
@@ -77,7 +77,7 @@
         "churn_90d": 0,
         "churn_1y": 0,
         "authors": 1,
-        "age_days": 428,
+        "age_days": 429,
         "owner_share": 1.0,
         "first_days": 429,
         "growth": 417,
@@ -167,7 +167,7 @@
           352,
           383,
           413,
-          428
+          429
         ],
         "hotspot": [
           2.08,
@@ -345,7 +345,7 @@
         "churn_90d": 0,
         "churn_1y": 0,
         "authors": 1,
-        "age_days": 428,
+        "age_days": 429,
         "owner_share": 1.0,
         "first_days": 429,
         "growth": 370,
@@ -435,7 +435,7 @@
           352,
           383,
           413,
-          428
+          429
         ],
         "hotspot": [
           4.94,
@@ -493,7 +493,7 @@
       "2026-10-01T00:00:00+00:00",
       "2026-11-01T00:00:00+00:00",
       "2026-12-01T00:00:00+00:00",
-      "2026-12-16T19:58:42+00:00"
+      "2026-12-16T22:55:03+00:00"
     ],
     "commits": [
       2,
