@@ -1,10 +1,10 @@
 {
   "site_version": 1,
   "title": "Opinonion",
-  "atlas": "atlas/opinonion-759e7c2f57.atlas.json",
-  "vocab": "vocab-759e7c2f57.json",
-  "overlay": "atlas/opinonion-759e7c2f57.overlay.json",
-  "published_at": "2026-12-15T23:19:31Z",
+  "atlas": "atlas/opinonion-606c9b11f9.atlas.json",
+  "vocab": "vocab-606c9b11f9.json",
+  "overlay": "atlas/opinonion-606c9b11f9.overlay.json",
+  "published_at": "2026-12-16T19:08:19Z",
   "generated_at": "2026-12-14T04:43:29Z",
   "sources": [
     {

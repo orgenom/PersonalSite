@@ -1,9 +1,9 @@
 {
   "site_version": 1,
   "title": "PersonalSite",
-  "atlas": "atlas/personalsite-f26f4a56da.atlas.json",
-  "vocab": "vocab-f26f4a56da.json",
-  "published_at": "2026-12-15T23:19:09Z",
+  "atlas": "atlas/personalsite-846302368d.atlas.json",
+  "vocab": "vocab-846302368d.json",
+  "published_at": "2026-12-16T19:07:52Z",
   "generated_at": "2026-12-13T17:29:07Z",
   "sources": [
     {
