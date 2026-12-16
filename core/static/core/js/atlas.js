@@ -18,8 +18,8 @@
  * arrive, because the viewer cannot show any progress until they are all in; the frame then opens the viewer
  * from the cache, and the screen follows the viewer's own loading steps until the map is drawn.
  *
- * Once open, the stage is a player: a bar on top (the command, the graphics warning, the layout switch, full
- * screen and the size switch), the map with the depth plates and the playing chapter's caption over it, and a
+ * Once open, the stage is a player: a HUD, one row above the map (the depth plates with the level and its parts;
+ * the chapter being read; the graphics warning, the layout switch, full screen and the size switch), the map, and a
  * dock along the foot: a story's timeline (a segment per chapter, as long as its stops) or the stories to pick.
  * It opens at the size the still was; "expand" grows it in place to the window (the page scrolls to it), and
  * "shrink" or Esc puts it back.
@@ -29,7 +29,7 @@
  * page with postMessage. It says which chapter it is on (`{source: "codeatlas", type: "story", ...}`) and takes
  * `{target: "codeatlas", type: "open" | "play" | "pause" | "next" | "back" | "chapter" | "close"}` (CodeAtlas
  * docs/viewer.md, "Stories on the page"). It is also opened with `corner=page`: the plates show how far the map
- * is opened (its `view` message) and fold or open it a level (`depth`), and the bar switches its layout (`layout`).
+ * is opened (its `view` message) and fold or open it a level (`depth`), and the HUD switches its layout (`layout`).
  *
  * A link in the project's Markdown written as `[the publish flow](#atlas:flow=codeatlas/publish@0&play=1)`
  * opens the frame (if it is not open yet) at that view: anything after "#atlas:" becomes the viewer's
@@ -355,7 +355,7 @@
         return GUIDES.find((guide) => guide.match(navigator.userAgent, brands)) || null;
     }
 
-    /** The warning before the map loads is shown once a session; the one in the bar stays. */
+    /** The warning before the map loads is shown once a session; the one in the HUD stays. */
     const SEEN = "atlas-graphics-seen";
 
     /**
@@ -491,8 +491,8 @@
 
     /**
      * How far the map is opened, drawn as a stack of plates: one per level, the top one the map closed, the one it is
-     * opened to lit and those above it washed. Beside it the level's number, name and parts, and under it "fold" and
-     * "open" to go a level up or down. A note under it says where each change went and how much it added or folded.
+     * opened to lit and those above it washed. Beside it the level's number, name and parts, and small ▲ fold and ▼ open
+     * steps stacked to go a level up or down. A note under it says where each change went and how much it added or folded.
      * @param {(level: number) => void} go Asks the viewer for a level.
      * @returns {{ element: HTMLElement, draw: (view: View) => void, step: (way: number) => void }}
      */
@@ -512,8 +512,8 @@
         text.append(of, name, parts);
         const top = make("div", "atlas__depth-top");
         top.append(plates, text);
-        const fold = button("", "▲", "Fold the map a level ([)", () => step(-1), " fold");
-        const open = button("", "▼", "Open the map a level (])", () => step(1), " open");
+        const fold = button("", "▲", "Fold the map a level ([)", () => step(-1));
+        const open = button("", "▼", "Open the map a level (])", () => step(1));
         const steps = make("div", "atlas__depth-steps");
         steps.append(fold, open);
         const note = make("p", "atlas__depth-note");
@@ -725,7 +725,7 @@
     }
 
     /**
-     * The story parts of the player: the caption over the map, the dock along its foot (a story's timeline, or the
+     * The story parts of the player: the caption in the HUD, the dock along its foot (a story's timeline, or the
      * stories to pick from), and the two lists the dock opens over the map (the chapters, the stories).
      * @param {Listed[]} stories
      * @param {(command: Record<string, unknown>) => void} send Sends a command to the viewer.
@@ -921,20 +921,16 @@
             if (!chapter) {
                 const minutes = Math.max(1, Math.round((reading.seconds || 0) / 60));
                 const head = ["◆ " + (which || "a story"), ...(chapters.length ? [`${chapters.length} chapters`, `about ${minutes} min`] : [])].join(" · ");
-                const parts = [make("p", "atlas__caption-kicker", head), make("p", "atlas__caption-title", story.name), make("p", "atlas__caption-text", story.summary || "")];
-                if (!reading.playing) {
-                    parts.push(button("atlas__btn--accent", "▶ start", "Play the story", () => send({ type: "play" })));
-                }
-                caption.replaceChildren(...parts);
+                const title = make("p", "atlas__caption-title", story.name);
+                title.title = story.summary || story.name;
+                caption.replaceChildren(make("p", "atlas__caption-kicker", head), title);
                 return;
             }
             const head = [`${two(at + 1)} / ${two(chapters.length)}`, ...(chapter.pass ? [`↻ ${chapter.pass}`] : []), ...(which ? [which] : [])].join(" · ");
-            caption.replaceChildren(
-                make("p", "atlas__caption-kicker", head),
-                make("p", "atlas__caption-title", chapter.label),
-                make("p", "atlas__caption-text", reading.caption && reading.caption !== chapter.label ? reading.caption : ""),
-                make("p", "atlas__caption-ask", askedOf(reading)),
-            );
+            // One line for the chapter, so the row stays short: its sentence is the title's tooltip.
+            const title = make("p", "atlas__caption-title", chapter.label);
+            title.title = reading.caption && reading.caption !== chapter.label ? reading.caption : chapter.label;
+            caption.replaceChildren(make("p", "atlas__caption-kicker", head), title, make("p", "atlas__caption-ask", askedOf(reading)));
         }
 
         /** @param {Reading} next */
@@ -1133,18 +1129,14 @@
         /**
          * @type {{ depth: ReturnType<typeof depthControl>, layouts: ReturnType<typeof layoutSwitch>,
          *   story: ReturnType<typeof storyParts>, gpu: HTMLButtonElement, help: HTMLElement, over: HTMLElement,
-         *   size: HTMLButtonElement, grow: ReturnType<typeof grower>, barCommand: HTMLElement } | null}
+         *   size: HTMLButtonElement, grow: ReturnType<typeof grower> } | null}
          */
         let player = null;
 
         /** @param {string | null} id The story open, or null. */
         function saySlug(id) {
-            const text = id ? `atlas play ${panel.dataset.atlasSlug} --story ${id}` : opened;
             if (command) {
-                command.textContent = text;
-            }
-            if (player) {
-                player.barCommand.textContent = text;
+                command.textContent = id ? `atlas play ${panel.dataset.atlasSlug} --story ${id}` : opened;
             }
         }
 
@@ -1158,7 +1150,7 @@
             player.gpu.setAttribute("aria-expanded", String(on));
         }
 
-        /** Show the warning in the bar: the browser draws the map in software. */
+        /** Show the warning in the HUD: the browser draws the map in software. */
         function warn() {
             if (player) {
                 player.gpu.hidden = false;
@@ -1166,15 +1158,14 @@
         }
 
         /**
-         * Turn the stage into the player, around the frame (which stays where it is in the page): the bar, the screen
-         * with the map and what goes over it, and the dock.
+         * Turn the stage into the player, around the frame (which stays where it is in the page): the HUD, one row above
+         * the map with how far it is opened, the chapter and the tools; the screen with the map and the lists over it;
+         * and the dock.
          */
         function build() {
             if (player || !stage || !frame) {
                 return;
             }
-            const bar = make("div", "atlas__bar");
-            const barCommand = make("p", "atlas__bar-command", opened);
             const help = graphicsHelp(() => toggleHelp(false));
             const gpu = button("atlas__gpu", "⚠", "Graphics acceleration is off: how to turn it on", () => toggleHelp(), " graphics card off");
             gpu.hidden = true;
@@ -1182,18 +1173,28 @@
             gpu.setAttribute("aria-expanded", "false");
             const depth = depthControl((level) => send({ type: "depth", level }));
             const layouts = layoutSwitch((layout) => send({ type: "layout", layout }));
-            const full = make("a", "atlas__bar-full", "full screen ↗");
+            const full = make("a", "atlas__hud-full", "↗");
             full.setAttribute("href", fullUrl);
             full.setAttribute("target", "_blank");
             full.setAttribute("rel", "noopener");
-            const size = button("", "⤢", "Grow the map to the window", () => (room.on() ? room.leave() : room.enter()), " expand");
-            bar.append(barCommand, gpu, layouts.element, full, size);
+            full.setAttribute("aria-label", "Open the map full screen in a new tab");
+            full.title = full.getAttribute("aria-label") || "";
+            const size = button("", "⤢", "Grow the map to the window", () => (room.on() ? room.leave() : room.enter()));
+            const story = storyParts(stories, send, saySlug);
+
+            const hud = make("div", "atlas__hud");
+            const hudDepth = make("div", "atlas__hud-depth");
+            hudDepth.append(depth.element);
+            const hudStory = make("div", "atlas__hud-story");
+            hudStory.append(story.caption);
+            const hudTools = make("div", "atlas__hud-tools");
+            hudTools.append(gpu, layouts.element, full, size);
+            hud.append(hudDepth, hudStory, hudTools);
 
             const screen = make("div", "atlas__screen");
             const over = make("div", "atlas__over");
-            const story = storyParts(stories, send, saySlug);
-            over.append(depth.element, story.caption, ...story.menus, help);
-            stage.prepend(bar);
+            over.append(...story.menus, help);
+            stage.prepend(hud);
             stage.append(screen);
             // The frame moves into the screen before it holds the viewer, so the map is never reloaded by the move.
             screen.append(frame, over);
@@ -1203,14 +1204,14 @@
             stage.classList.add("is-player");
 
             const room = grower(panel, stage, screen, (on) => {
-                setText(size, on ? "⤡" : "⤢", on ? " shrink · esc" : " expand");
+                setText(size, on ? "⤡" : "⤢", "");
                 size.setAttribute("aria-label", on ? "Shrink the map back (Esc)" : "Grow the map to the window");
                 size.title = size.getAttribute("aria-label") || "";
                 if (!on) {
                     story.closeMenus();
                 }
             });
-            player = { depth, layouts, story, gpu, help, over, size, grow: room, barCommand };
+            player = { depth, layouts, story, gpu, help, over, size, grow: room };
 
             // Clicks outside an open list close it.
             stage.addEventListener("pointerdown", (event) => {
