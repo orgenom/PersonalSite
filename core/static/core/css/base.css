@@ -2524,62 +2524,126 @@ a.log-row:focus-visible .log-row__subject {
     height: clamp(300px, 34vw, 420px);
 }
 
-.atlas__bar,
+.atlas__hud,
 .atlas__dock {
     display: flex;
     align-items: center;
     gap: 10px;
     padding: 0 10px 0 14px;
-    background: rgba(7, 8, 13, 0.92);
+    background: rgba(7, 8, 13, 0.95);
     font-family: var(--font-mono);
     font-size: 12px;
 }
 
-.atlas__bar {
-    min-height: 46px;
+/* The HUD: one row above the map for how far it is opened, the chapter being read and the player's tools, each
+   group set off by a thin line. */
+.atlas__hud {
+    gap: 14px;
+    min-height: 58px;
+    padding: 8px 10px 8px 12px;
     border-bottom: 1px solid var(--rule);
 }
 
-.atlas__bar-command {
-    flex: 1;
+.atlas__hud > * {
     min-width: 0;
-    margin: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    font-size: 13px;
-    color: var(--fg);
 }
 
-.atlas__bar-command::before {
-    content: "$ ";
-    color: var(--accent);
+.atlas__hud > * + * {
+    padding-left: 14px;
+    border-left: 1px solid var(--rule);
 }
 
-.atlas__bar a {
+.atlas__hud-depth,
+.atlas__hud-tools {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.atlas__hud-story {
+    flex: 1;
+}
+
+.atlas__hud-depth:has(> .atlas__depth[hidden]) {
+    display: none;
+}
+
+.atlas__hud-depth:has(> .atlas__depth[hidden]) + .atlas__hud-story {
+    padding-left: 0;
+    border-left: 0;
+}
+
+.atlas__hud-tools .atlas__btn {
+    min-width: 34px;
+    height: 34px;
+}
+
+.atlas__hud-full {
     color: var(--muted);
     white-space: nowrap;
 }
 
-.atlas__bar a:hover {
+.atlas__hud-full:hover {
     color: var(--accent);
 }
 
-/* At its first size the heading above already says the command and links full screen; grown, the page has
-   scrolled the heading away. */
-.atlas:not(.is-big) .atlas__bar-command {
-    visibility: hidden;
+/* At its first size the heading above already links full screen; grown, the page has scrolled the heading away. */
+.atlas:not(.is-big) .atlas__hud-full {
+    display: none;
 }
 
-.atlas:not(.is-big) .atlas__bar-full {
-    display: none;
+/* On a narrow player (a phone) the chapter takes a row of its own, above the plates and the tools. */
+.atlas__stage.is-player {
+    container-type: inline-size;
+}
+
+@container (max-width: 640px) {
+    .atlas__hud {
+        flex-wrap: wrap;
+        gap: 8px 10px;
+    }
+
+    .atlas__hud-story {
+        order: -1;
+        flex: 1 1 100%;
+        padding-left: 0;
+        border-left: 0;
+    }
+
+    .atlas__hud-depth {
+        padding-left: 0;
+        border-left: 0;
+    }
+
+    .atlas__hud-tools {
+        margin-left: auto;
+        padding-left: 0;
+        border-left: 0;
+    }
+
+    /* The plates, the level's name and the steps on one row with the tools: the level's number and parts come up
+       in the note under the plates on a change. */
+    .atlas__depth-of,
+    .atlas__depth-parts {
+        display: none;
+    }
+
+    .atlas__depth-name {
+        max-width: 11ch;
+    }
+
+    .atlas__depth-steps .atlas__btn {
+        min-width: 34px;
+        height: 26px;
+    }
 }
 
 .atlas__dock-spacer {
     display: none;
 }
 
-/* Buttons of the bar, the dock and the overlays: square, outlined, 36px or more to hit. */
+/* Buttons of the HUD, the dock and the overlays: square, outlined, 36px or more to hit. */
 .atlas__btn {
     display: inline-flex;
     align-items: center;
@@ -2633,7 +2697,7 @@ a.log-row:focus-visible .log-row__subject {
     color: var(--fg);
 }
 
-/* The graphics-card warning in the bar, and the steps it opens. */
+/* The graphics-card warning in the HUD, and the steps it opens. */
 .atlas__gpu {
     border-color: rgba(255, 180, 84, 0.55);
     background: rgba(255, 180, 84, 0.08);
@@ -2773,22 +2837,13 @@ a.log-row:focus-visible .log-row__subject {
     pointer-events: auto;
 }
 
-/* How far the map is opened: a stack of plates, one per level (the one drawn lit), its name and parts, and fold / open.
-   Top right, as the map keeps its own breadcrumb in the top left. */
+/* How far the map is opened: a stack of plates, one per level (the one drawn lit), the level's number, name and parts,
+   and small fold / open steps stacked beside them. */
 .atlas__depth {
-    position: absolute;
-    top: 12px;
-    right: 12px;
+    position: relative;
     display: flex;
-    flex-direction: column;
+    align-items: center;
     gap: 10px;
-    width: 220px;
-    padding: 12px;
-    box-sizing: border-box;
-    border: 1px solid var(--rule);
-    background: rgba(13, 14, 20, 0.9);
-    font-family: var(--font-mono);
-    font-size: 12px;
 }
 
 .atlas__depth[hidden] {
@@ -2798,12 +2853,12 @@ a.log-row:focus-visible .log-row__subject {
 .atlas__depth-top {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
 }
 
 .atlas__plates {
     flex: none;
-    width: 64px;
+    width: 34px;
     height: auto;
     overflow: visible;
 }
@@ -2827,7 +2882,7 @@ a.log-row:focus-visible .log-row__subject {
 .atlas__depth-text {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 1px;
     min-width: 0;
 }
 
@@ -2838,26 +2893,34 @@ a.log-row:focus-visible .log-row__subject {
 }
 
 .atlas__depth-name {
-    overflow-wrap: anywhere;
-    font-size: 14px;
-    line-height: 1.3;
+    max-width: 16ch;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 13px;
     color: var(--fg);
 }
 
 .atlas__depth-steps {
     display: flex;
-    gap: 6px;
+    flex-direction: column;
+    gap: 4px;
 }
 
 .atlas__depth-steps .atlas__btn {
-    flex: 1;
+    min-width: 28px;
+    height: 22px;
+    padding: 0 6px;
+    font-size: 10px;
 }
 
 /* A note under the plates after each change: where the map went and how much it added or folded away. */
 .atlas__depth-note {
     position: absolute;
-    top: calc(100% + 6px);
-    right: 0;
+    z-index: 3;
+    top: calc(100% + 10px);
+    left: 0;
+    margin: 0;
     padding: 5px 9px;
     border: 1px solid var(--accent);
     background: #0d0e14;
@@ -2874,19 +2937,11 @@ a.log-row:focus-visible .log-row__subject {
     transform: none;
 }
 
-/* The chapter being read, over the map's lower left, clear of the map's own note under it ("showing only ..."). */
+/* The chapter being read: where it is, its name, and what the map is asking when it is. */
 .atlas__caption {
-    position: absolute;
-    left: 12px;
-    bottom: 44px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    width: min(540px, calc(100% - 24px));
-    padding: 14px 16px;
-    box-sizing: border-box;
-    border: 1px solid var(--rule-strong);
-    background: rgba(13, 14, 20, 0.93);
+    gap: 2px;
 }
 
 .atlas__caption[hidden] {
@@ -2895,25 +2950,22 @@ a.log-row:focus-visible .log-row__subject {
 
 .atlas__caption > * {
     margin: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
 .atlas__caption-kicker {
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 11px;
     color: var(--accent);
 }
 
 .atlas__caption-title {
     font-family: var(--font-display);
-    font-size: clamp(16px, 1.5vw, 21px);
+    font-size: 16px;
     line-height: 1.2;
     color: var(--fg);
-}
-
-.atlas__caption-text {
-    font-size: 14px;
-    line-height: 1.5;
-    color: var(--prose);
 }
 
 .atlas__caption-ask {
@@ -2923,13 +2975,8 @@ a.log-row:focus-visible .log-row__subject {
     color: #ffb454;
 }
 
-:is(.atlas__caption-text, .atlas__caption-ask):empty {
+.atlas__caption-ask:empty {
     display: none;
-}
-
-.atlas__caption .atlas__btn {
-    align-self: flex-start;
-    margin-top: 4px;
 }
 
 /* The dock: a story's timeline, a segment per chapter as long as its stops, or the stories to pick from. */
@@ -3703,71 +3750,8 @@ kbd {
 }
 
 @media (max-width: 699px), (max-height: 500px) and (orientation: landscape) {
-    .atlas:not(.is-big) .atlas__caption-text {
-        display: none;
-    }
-
-    .atlas__bar {
-        gap: 6px;
-        padding: 0 6px 0 10px;
-    }
-
-    .atlas__bar-command {
-        font-size: 12px;
-    }
-
-    .atlas__bar-full,
     .atlas__label {
         display: none;
-    }
-
-    /* The plates alone, between fold above and open below: the level's name comes up in the note on a change. */
-    .atlas__depth {
-        top: 8px;
-        right: 8px;
-        width: auto;
-        align-items: center;
-        gap: 6px;
-        padding: 6px;
-    }
-
-    .atlas__depth-top,
-    .atlas__depth-steps {
-        display: contents;
-    }
-
-    .atlas__depth-text {
-        display: none;
-    }
-
-    .atlas__depth-steps .atlas__btn {
-        flex: none;
-        width: 40px;
-        min-width: 40px;
-        height: 32px;
-        padding: 0;
-    }
-
-    .atlas__depth-steps .atlas__btn:first-child {
-        order: -1;
-    }
-
-    .atlas__plates {
-        width: 38px;
-    }
-
-    .atlas__caption {
-        left: 8px;
-        bottom: 8px;
-        width: calc(100% - 16px);
-        padding: 12px 14px;
-    }
-
-    .atlas__caption-text {
-        display: -webkit-box;
-        -webkit-line-clamp: 3;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
     }
 
     .atlas__dock {
@@ -3790,13 +3774,6 @@ kbd {
     .atlas__dock-spacer {
         display: block;
         flex: 1;
-    }
-}
-
-/* A phone on its side: little height, so the caption is one line and the plates lose their buttons' row. */
-@media (max-height: 500px) and (orientation: landscape) {
-    .atlas__caption-text {
-        display: none;
     }
 }
 
