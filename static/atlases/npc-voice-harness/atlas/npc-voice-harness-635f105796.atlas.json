@@ -1,0 +1,7062 @@
+{
+  "$schema": "https://codeatlas.dev/schema/atlas/v0.2/atlas.schema.json",
+  "atlas_version": "0.2.0",
+  "meta": {
+    "title": "npc-voice-harness",
+    "generated_at": "2026-12-16T19:32:17Z",
+    "generator": {
+      "name": "codeatlas-skill",
+      "version": "0.5.0",
+      "model": "claude-opus-5-5",
+      "profile": "claude",
+      "x-ids": "canonical"
+    }
+  },
+  "extensions": [
+    {
+      "pack": "core",
+      "version": "0.1"
+    }
+  ],
+  "sources": [
+    {
+      "id": "npcvoice",
+      "kind": "git",
+      "url": "https://github.com/orgenom/npc-voice-harness",
+      "revision": "9081ef8",
+      "url_template": "{url}/blob/{revision}/{path}#L{start}-L{end}",
+      "ignore": [
+        "**/*.md",
+        "**/*.markdown",
+        "**/*.rst",
+        "**/LICENSE",
+        "**/LICENSE.*",
+        "**/NOTICE",
+        "**/CODEOWNERS",
+        "**/.gitignore",
+        "**/.gitattributes",
+        "**/.dockerignore",
+        ".chloggen/**",
+        ".github/ISSUE_TEMPLATE/**",
+        ".github/PULL_REQUEST_TEMPLATE*",
+        "**/*.lock",
+        "**/*.lockfile",
+        "**/package-lock.json",
+        "**/packages.lock.json",
+        "**/pnpm-lock.yaml",
+        "**/go.sum",
+        "**/Gemfile.lock",
+        "**/composer.lock",
+        "**/gradlew",
+        "**/gradlew.bat",
+        "**/gradle/wrapper/**",
+        "**/*.png",
+        "**/*.jpg",
+        "**/*.jpeg",
+        "**/*.gif",
+        "**/*.ico",
+        "**/*.svg",
+        "**/*.webp",
+        "**/*.ttf",
+        "**/*.otf",
+        "**/*.woff",
+        "**/*.woff2",
+        "**/*.eot",
+        "**/.markdownlint*",
+        "**/.yamllint*",
+        "**/.yamlignore",
+        "**/.licenserc*",
+        "**/.editorconfig",
+        "**/.prettierrc*",
+        "**/.prettierignore",
+        "**/.eslintignore",
+        "**/robots.txt"
+      ],
+      "depth": "package",
+      "name": "npc-voice-harness",
+      "commands": [
+        {
+          "does": "setup",
+          "cmd": "uv venv && uv pip install -e \".[dev]\""
+        },
+        {
+          "does": "test",
+          "cmd": "pytest"
+        },
+        {
+          "does": "run",
+          "cmd": "npcvoice --config configs/phase0.yaml play --scene save_arabella",
+          "note": "Typed play, no models needed"
+        }
+      ],
+      "needs": [
+        "python>=3.11",
+        "uv"
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "npcvoice",
+      "kind": "repository",
+      "name": "npc-voice-harness",
+      "tech": [
+        "python",
+        "pydantic"
+      ],
+      "summary": "A text-first sandbox for voice-driven NPCs: what a player says becomes a scene action, a d20 result and an NPC reply.",
+      "source": [
+        {
+          "source": "npcvoice",
+          "path": "pyproject.toml"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "It exists to find out, on evidence, which decider maps a player's sentence to the right action fast enough, before training anything.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "README.md",
+              "lines": [
+                9,
+                10
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Each pipeline stage is one typing.Protocol. Implementations register under a short name and a YAML run config picks one per stage.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "README.md",
+              "lines": [
+                44,
+                46
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "The model never decides success. Deciders only pick an intent; the rules engine validates it, rolls and applies the effects.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "README.md",
+              "lines": [
+                51,
+                53
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Data extracted from BG3 belongs to Larian. It stays in a gitignored folder on the user's machine, along with anything trained on it.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "README.md",
+              "lines": [
+                144,
+                145
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "npcvoice/src/npcvoice/deciders: sits in the Turn loop region because the README draws the decider as one stage of the turn, beside rules and brain.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "README.md",
+              "lines": [
+                30,
+                30
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "npcvoice/src/npcvoice/rules: sits in the Turn loop region; the README's pipeline names rules as its own stage after the decider.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "README.md",
+              "lines": [
+                30,
+                30
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "npcvoice/src/npcvoice/npc: sits in the Turn loop region; it implements the brain and lines stages of the README's pipeline.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "README.md",
+              "lines": [
+                30,
+                30
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "npcvoice/src/npcvoice/backends: sits in the Turn loop region; the registry lists backends as model servers shared by stages.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/registry.py",
+              "lines": [
+                33,
+                33
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "npcvoice/src: sits in the Turn loop region, since the files left directly in it are the turn loop, its registry and its command.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/pipeline.py",
+              "lines": [
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "npcvoice/src/npcvoice/audio: sits in the Speech region; the package calls itself the phase 2 audio path.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/audio/__init__.py",
+              "lines": [
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "npcvoice/src/npcvoice/io: sits in the Speech region; beside typed input it holds the speech recognition and speech output stages.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/io/asr.py",
+              "lines": [
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "npcvoice/src/npcvoice/scene: sits with the scene files in zone-2; it is the code that loads, validates and renders exactly those files.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/scene/loader.py",
+              "lines": [
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "npcvoice/party: sits with the scene files in zone-2; its header says it is the party used by the BG3 scenes.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "party/default.yaml",
+              "lines": [
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "npcvoice/src/npcvoice/eval: sits beside evalsets in zone-1 rather than inside src, so the measuring and training tools read as one area.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "README.md",
+              "lines": [
+                129,
+                129
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "npcvoice/src/npcvoice/train: sits beside evalsets in zone-1 rather than inside src; it builds on the eval package and the held-out manifest.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/dataset.py",
+              "lines": [
+                16,
+                16
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "npcvoice/src/npcvoice/extract: sits beside evalsets in zone-1 rather than inside src; its output feeds teacher prompts and training menus.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/gen/teacher.py",
+              "lines": [
+                15,
+                15
+              ]
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 41
+      },
+      "layout": {
+        "archetype": "block"
+      }
+    },
+    {
+      "id": "npcvoice/local-stores",
+      "kind": "cluster",
+      "name": "Local stores",
+      "parent": "npcvoice",
+      "tags": [
+        "edge:stores"
+      ],
+      "summary": "Gitignored folders on the user's machine that hold run logs and model files.",
+      "notes": [
+        {
+          "aspect": "rule",
+          "text": "Both folders are gitignored: run output and model files never enter the repository.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": ".gitignore",
+              "lines": [
+                5,
+                5
+              ]
+            },
+            {
+              "source": "npcvoice",
+              "path": ".gitignore",
+              "lines": [
+                12,
+                12
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/models",
+      "kind": "datastore",
+      "name": "models",
+      "parent": "npcvoice/local-stores",
+      "tech": [
+        "safetensors",
+        "gguf",
+        "onnx"
+      ],
+      "attrs": {
+        "family": "filesystem"
+      },
+      "tags": [
+        "role:storage"
+      ],
+      "summary": "Local model files: merged checkpoints, quantized GGUFs and the Kokoro voice model.",
+      "source": [
+        {
+          "source": "npcvoice",
+          "path": ".gitignore",
+          "lines": [
+            12,
+            12
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "rule",
+          "text": "Models trained on game text stay in gitignored folders, like the data they came from.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "docs/training.md",
+              "lines": [
+                8,
+                10
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/runs",
+      "kind": "datastore",
+      "name": "runs",
+      "parent": "npcvoice/local-stores",
+      "tech": [
+        "jsonl"
+      ],
+      "tags": [
+        "role:storage"
+      ],
+      "attrs": {
+        "family": "filesystem"
+      },
+      "summary": "Run folders: turn traces, eval reports and predictions, cached voice WAVs, LoRA checkpoints and adapters.",
+      "source": [
+        {
+          "source": "npcvoice",
+          "path": ".gitignore",
+          "lines": [
+            5,
+            5
+          ]
+        },
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/tracing.py",
+          "lines": [
+            30,
+            30
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "A run folder's predictions keep each item's confidence and server timings, which the clarify-sweep and stalls commands re-read.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/runner.py",
+              "lines": [
+                262,
+                264
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "A crash mid-save is survivable: the previous checkpoint stays as ckpt.old until the next save.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/lora.py",
+              "lines": [
+                137,
+                138
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/outside",
+      "kind": "cluster",
+      "name": "Outside",
+      "parent": "npcvoice",
+      "tags": [
+        "edge:outside"
+      ],
+      "summary": "Model servers, the model hub, the game install and converter tools the harness calls.",
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Heavy or optional dependencies are imported only when a stage that needs them is built, so typed play needs none of these.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/registry.py",
+              "lines": [
+                116,
+                117
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/baldur-s-gate-3-install",
+      "kind": "external_service",
+      "name": "Baldur's Gate 3 install",
+      "parent": "npcvoice/outside",
+      "origin": "external",
+      "summary": "The user's own copy of the game, whose dialog archives are read and never written.",
+      "notes": [
+        {
+          "aspect": "rule",
+          "text": "Extraction runs on the user's own machine against their own install, or a folder they unpacked from it.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/extract/bg3.py",
+              "lines": [
+                3,
+                3
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/huggingface",
+      "kind": "external_service",
+      "name": "Hugging Face Hub",
+      "parent": "npcvoice/outside",
+      "origin": "external",
+      "attrs": {
+        "provider": "huggingface"
+      },
+      "summary": "Where base models, tokenizers and the Parakeet and Whisper speech models are downloaded from.",
+      "notes": [
+        {
+          "aspect": "when",
+          "text": "Contacted the first time a speech model or base model is used, then served from the local download.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "docs/phase2.md",
+              "lines": [
+                46,
+                47
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/llama.cpp",
+      "kind": "external_service",
+      "name": "llama-server",
+      "parent": "npcvoice/outside",
+      "origin": "external",
+      "tech": [
+        "llama.cpp"
+      ],
+      "attrs": {
+        "provider": "llama.cpp",
+        "protocol": "http"
+      },
+      "summary": "llama.cpp's local HTTP server. One port serves the decider model, another the 9B teacher model.",
+      "notes": [
+        {
+          "aspect": "risk",
+          "text": "Two of the model families tested cannot reuse a cached prompt prefix without extra server flags, so every call redoes the whole menu.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "docs/phase1.md",
+              "lines": [
+                82,
+                86
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "The decider prompt puts the scene first and the utterance last, so the server can reuse the long prefix between turns.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "docs/phase1.md",
+              "lines": [
+                59,
+                60
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/llama.cpp-converter",
+      "kind": "external_service",
+      "name": "llama.cpp converter",
+      "parent": "npcvoice/outside",
+      "origin": "external",
+      "tech": [
+        "llama.cpp"
+      ],
+      "summary": "A llama.cpp source checkout whose converter and quantizer are run as subprocesses.",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "The converter is run from a source checkout because llama.cpp's binary release does not ship it.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/export.py",
+              "lines": [
+                9,
+                10
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/openrouter",
+      "kind": "external_service",
+      "name": "Jev on OpenRouter",
+      "parent": "npcvoice/outside",
+      "origin": "external",
+      "tech": [
+        "http"
+      ],
+      "attrs": {
+        "provider": "openrouter",
+        "protocol": "http"
+      },
+      "summary": "TypeSafe's hosted Jev model, used as a cloud accuracy reference for deciders.",
+      "notes": [
+        {
+          "aspect": "rule",
+          "text": "An accuracy reference only: it is never used at play time, because of network latency.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "configs/bakeoff/jev.yaml",
+              "lines": [
+                2,
+                2
+              ]
+            }
+          ]
+        }
+      ],
+      "runtime": {
+        "hosts": [
+          "openrouter.ai"
+        ]
+      }
+    },
+    {
+      "id": "npcvoice/people",
+      "kind": "cluster",
+      "name": "People",
+      "parent": "npcvoice",
+      "tags": [
+        "edge:people"
+      ],
+      "summary": "Who starts work: someone playing a scene, or someone measuring and training deciders.",
+      "notes": [
+        {
+          "aspect": "when",
+          "text": "Every session starts from the npcvoice command line; there is no server or scheduled job.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "pyproject.toml",
+              "lines": [
+                37,
+                37
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/a-harness-developer",
+      "kind": "actor",
+      "name": "A harness developer",
+      "parent": "npcvoice/people",
+      "summary": "Compares deciders, builds data, trains models and edits scenes on their own machine.",
+      "notes": [
+        {
+          "aspect": "when",
+          "text": "Runs the phase 1, phase 2 and training runbooks, which need a GPU, the game, or both.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "docs/phase1.md",
+              "lines": [
+                5,
+                6
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/a-player",
+      "kind": "actor",
+      "name": "A player",
+      "parent": "npcvoice/people",
+      "summary": "Types or speaks to NPCs in a scene.",
+      "notes": [
+        {
+          "aspect": "when",
+          "text": "Plays by typing in phase 0 and by speaking in phase 2, in the same scenes.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "docs/phase2.md",
+              "lines": [
+                6,
+                7
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/speech",
+      "kind": "cluster",
+      "name": "Speech",
+      "parent": "npcvoice",
+      "summary": "Sound in and sound out: microphone, end-of-speech detection, speech recognition and spoken NPC lines.",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Phase 2 asks how long it takes from the player's last word to the game acting, and how much accuracy speech costs.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "docs/phase2.md",
+              "lines": [
+                3,
+                4
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/audio",
+      "kind": "package",
+      "name": "audio",
+      "source": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/audio"
+        }
+      ],
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:inner-folder"
+        }
+      },
+      "parent": "npcvoice/speech",
+      "tags": [
+        "role:capture"
+      ],
+      "tech": [
+        "python",
+        "numpy",
+        "onnxruntime",
+        "sounddevice"
+      ],
+      "summary": "Microphone or WAV frames, voice activity detection and endpointing into closed speech segments.",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "The endpoint wait is the largest fixed cost in voice play, so every segment records exactly how long it was.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/audio/vad.py",
+              "lines": [
+                3,
+                5
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "The mic and WAV replay both yield 32 ms frames with a stream time, so latency is measured the same way live and offline.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/audio/__init__.py",
+              "lines": [
+                3,
+                5
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "If the reader falls more than 10 seconds behind, new mic frames are dropped rather than blocking the audio driver.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/audio/frames.py",
+              "lines": [
+                37,
+                37
+              ]
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 250
+      }
+    },
+    {
+      "id": "npcvoice/src/npcvoice/io",
+      "kind": "package",
+      "name": "io",
+      "source": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/io"
+        }
+      ],
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:inner-folder"
+        }
+      },
+      "parent": "npcvoice/speech",
+      "tags": [
+        "role:none"
+      ],
+      "tech": [
+        "python",
+        "onnx-asr",
+        "faster-whisper",
+        "kokoro-onnx"
+      ],
+      "summary": "Typed and replayed input, the speech recognition stages and the Kokoro text-to-speech worker.",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Recognition runs as a traced stage of the turn, so the trace shows endpoint, ASR, linker and decider as one chain.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/audio/input.py",
+              "lines": [
+                5,
+                6
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Scene names are passed as bias. Whisper uses them as hotwords; Parakeet ignores them and leaves names to the linker.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/io/asr.py",
+              "lines": [
+                13,
+                15
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "There is no echo cancellation. The mic is ignored while an NPC talks, and headphones are still advised.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "docs/phase2.md",
+              "lines": [
+                73,
+                74
+              ]
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 200
+      }
+    },
+    {
+      "id": "npcvoice/tools",
+      "kind": "cluster",
+      "name": "Tests and tooling",
+      "parent": "npcvoice",
+      "tags": [
+        "edge:tools"
+      ],
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:edge-regions"
+        }
+      },
+      "summary": "The pytest suite and the scripted playthroughs that gate phase 0.",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Phase 0 counts as done when every scene plays end to end from typed commands, and these scripts are that gate.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/playthrough.py",
+              "lines": [
+                3,
+                4
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/tests",
+      "kind": "package",
+      "name": "tests",
+      "source": [
+        {
+          "source": "npcvoice",
+          "path": "tests"
+        }
+      ],
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:folder"
+        }
+      },
+      "tags": [
+        "role:tests",
+        "tests"
+      ],
+      "parent": "npcvoice/tools",
+      "tech": [
+        "python",
+        "pytest",
+        "yaml"
+      ],
+      "summary": "Unit tests for every stage, plus 15 scripted playthroughs that check intents, moves and endings.",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Scripts force the dice, so a chance-based scene can be checked step by step for intents, moves, flags and endings.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/playthrough.py",
+              "lines": [
+                10,
+                10
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Every scene must have playthroughs that reach at least three different outcomes.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "tests/test_phase0_gate.py",
+              "lines": [
+                34,
+                34
+              ]
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 1321
+      }
+    },
+    {
+      "id": "npcvoice/turn-loop",
+      "kind": "cluster",
+      "name": "Turn loop",
+      "parent": "npcvoice",
+      "summary": "One player turn: the session loop and the stages that decide, resolve and answer it.",
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Typed messages cross every stage boundary, so a stage can run in-process now and move behind a socket later.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/messages.py",
+              "lines": [
+                3,
+                5
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src",
+      "kind": "package",
+      "name": "src",
+      "source": [
+        {
+          "source": "npcvoice",
+          "path": "src"
+        }
+      ],
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:folder"
+        }
+      },
+      "parent": "npcvoice/turn-loop",
+      "tags": [
+        "entry-point",
+        "role:none"
+      ],
+      "attrs": {
+        "trigger": "person"
+      },
+      "layout": {
+        "importance": 1
+      },
+      "tech": [
+        "python",
+        "pydantic",
+        "rapidfuzz"
+      ],
+      "summary": "The npcvoice command, the session turn loop, the stage registry, typed messages, name linker, world state and tracing.",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "It owns the loop and the shared vocabulary of messages, so each stage can be replaced without touching the others.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/protocols.py",
+              "lines": [
+                3,
+                5
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "when",
+          "text": "Runs when someone types an npcvoice command; play, eval, gen, extract and train are all subcommands of it.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/cli.py",
+              "lines": [
+                218,
+                218
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "After the rules, NPCs may react to each other's moves for up to two rounds, with one move per NPC per turn.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/pipeline.py",
+              "lines": [
+                43,
+                43
+              ]
+            },
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/pipeline.py",
+              "lines": [
+                121,
+                121
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Scene conditions are parsed against a whitelist of syntax, so a typo or unsafe expression fails at load, not mid-scene.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/world/conditions.py",
+              "lines": [
+                8,
+                10
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "The eval, extract and train commands are added inside try/except ImportError, so a broken import hides the command without an error.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/cli.py",
+              "lines": [
+                256,
+                259
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Installed packages can add stages through the npcvoice.plugins entry-point group, or a run config can list modules to import.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/registry.py",
+              "lines": [
+                123,
+                123
+              ]
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 6514
+      }
+    },
+    {
+      "id": "npcvoice/src/npcvoice/backends",
+      "kind": "package",
+      "name": "backends",
+      "source": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/backends"
+        }
+      ],
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:inner-folder"
+        }
+      },
+      "parent": "npcvoice/turn-loop",
+      "tags": [
+        "role:none"
+      ],
+      "tech": [
+        "python",
+        "httpx",
+        "transformers"
+      ],
+      "summary": "Model clients shared by stages: an OpenAI-compatible HTTP client and in-process transformers scoring.",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Stages share one persistent HTTP connection, since a fresh handshake per decision can cost more than the decode.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/backends/openai_compat.py",
+              "lines": [
+                8,
+                9
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Use the in-process backend for accuracy, not latency: it has no prefix cache and no quantization.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/backends/hf_local.py",
+              "lines": [
+                4,
+                5
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "gbnf_nows turns the schema into a grammar with no free whitespace, because small models waste their tokens on indentation.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/scene/gbnf.py",
+              "lines": [
+                4,
+                6
+              ]
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 182
+      }
+    },
+    {
+      "id": "npcvoice/src/npcvoice/deciders",
+      "kind": "package",
+      "name": "deciders",
+      "source": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/deciders"
+        }
+      ],
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:inner-folder"
+        }
+      },
+      "parent": "npcvoice/turn-loop",
+      "tags": [
+        "role:none"
+      ],
+      "tech": [
+        "python",
+        "rapidfuzz",
+        "httpx"
+      ],
+      "summary": "Interchangeable deciders that map an utterance onto one of the legal actions, from keyword matching to LLM scoring.",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Comparing deciders is the question of phase 1, so every option sits behind the same one-method interface.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "docs/phase1.md",
+              "lines": [
+                3,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "llm_choice reads the probabilities of one letter token instead of generating JSON, which avoids checking a grammar at every token.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/deciders/llm_choice.py",
+              "lines": [
+                3,
+                6
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Everything that decides what the model reads lives in choice_format, so play and training build identical prompts.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/deciders/choice_format.py",
+              "lines": [
+                4,
+                6
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Jev may be used to evaluate and to filter, not as a teacher: its terms forbid training a model to imitate its output.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/deciders/jev.py",
+              "lines": [
+                11,
+                13
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "The letters A and I are left out of the menu labels, because a model may start a sentence with them and look confident.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/deciders/choice_format.py",
+              "lines": [
+                30,
+                31
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "Two-action lines are the weak spot of every tuned model, at about 0.60 exact.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "docs/training.md",
+              "lines": [
+                34,
+                34
+              ]
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 706
+      }
+    },
+    {
+      "id": "npcvoice/src/npcvoice/npc",
+      "kind": "package",
+      "name": "npc",
+      "source": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/npc"
+        }
+      ],
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:inner-folder"
+        }
+      },
+      "parent": "npcvoice/turn-loop",
+      "tags": [
+        "role:none"
+      ],
+      "tech": [
+        "python"
+      ],
+      "summary": "NPC brains pick at most one move per turn from events; line policies turn that move into words.",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "NPCs act from their own bounded list of moves, so a generated line cannot promise what the move does not deliver.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/npc/lines.py",
+              "lines": [
+                6,
+                7
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "The scripted brain matches events against each move's patterns and takes the highest-priority hit.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/npc/brain.py",
+              "lines": [
+                3,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "The LLM brain and generated lines fall back to the scripted pick and authored lines when the model fails.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/npc/brain.py",
+              "lines": [
+                87,
+                87
+              ]
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 176
+      }
+    },
+    {
+      "id": "npcvoice/src/npcvoice/rules",
+      "kind": "package",
+      "name": "rules",
+      "source": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/rules"
+        }
+      ],
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:inner-folder"
+        }
+      },
+      "parent": "npcvoice/turn-loop",
+      "tags": [
+        "role:none"
+      ],
+      "tech": [
+        "python"
+      ],
+      "summary": "The d20 rules engine: checks an intent is legal, rolls against the DC, applies effects and emits events.",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Keeping outcomes in a deterministic engine makes them fair and testable, because no model decides success.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/rules/engine.py",
+              "lines": [
+                6,
+                7
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Each call of a compound command gets a fresh context, and the rest is dropped once the scene moves to another beat.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/rules/engine.py",
+              "lines": [
+                76,
+                76
+              ]
+            },
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/rules/engine.py",
+              "lines": [
+                108,
+                108
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "On active checks a natural 20 always succeeds and a natural 1 always fails, as in BG3 dialogue.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/rules/engine.py",
+              "lines": [
+                57,
+                60
+              ]
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 127
+      }
+    },
+    {
+      "id": "npcvoice/zone-1",
+      "kind": "cluster",
+      "name": "Zone 1 (around evalsets)",
+      "parent": "npcvoice",
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:regions",
+          "note": "grouped by links; the person names it"
+        }
+      },
+      "summary": "Where deciders are measured and trained: eval sets, run configs, BG3 extraction and LoRA fine-tuning.",
+      "notes": [
+        {
+          "aspect": "rule",
+          "text": "Mol's gang is the held-out scene. Its eval items and dialog files are dropped from training whatever the config says.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "docs/training.md",
+              "lines": [
+                188,
+                190
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/configs",
+      "kind": "package",
+      "name": "configs",
+      "source": [
+        {
+          "source": "npcvoice",
+          "path": "configs"
+        }
+      ],
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:folder"
+        }
+      },
+      "parent": "npcvoice/zone-1",
+      "tags": [
+        "role:config"
+      ],
+      "layout": {
+        "importance": 1
+      },
+      "tech": [
+        "yaml"
+      ],
+      "summary": "YAML run configs that pick one implementation per stage, plus generation, extraction and training settings.",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "One YAML file per run makes swapping a decider or speech model a one-line change.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "README.md",
+              "lines": [
+                46,
+                46
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "A tuned model needs answer_format multi and last_line tail on its decider, matching how it was trained.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "docs/training.md",
+              "lines": [
+                169,
+                170
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "The voice configs fall through to keyword only on an error. An unsure answer makes the NPC ask again instead.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "configs/voice/play_tuned.yaml",
+              "lines": [
+                32,
+                32
+              ]
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 557
+      }
+    },
+    {
+      "id": "npcvoice/data-private",
+      "kind": "datastore",
+      "name": "data/private",
+      "parent": "npcvoice/zone-1",
+      "tech": [
+        "jsonl",
+        "yaml",
+        "wav"
+      ],
+      "attrs": {
+        "family": "filesystem"
+      },
+      "tags": [
+        "role:storage"
+      ],
+      "summary": "The gitignored folder for everything derived from the game's text, and for the player's own recordings.",
+      "source": [
+        {
+          "source": "npcvoice",
+          "path": ".gitignore",
+          "lines": [
+            7,
+            7
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Extracted text belongs to Larian and recordings are the player's own voice, so neither may reach the repository.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": ".gitignore",
+              "lines": [
+                6,
+                6
+              ]
+            },
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/record.py",
+              "lines": [
+                16,
+                16
+              ]
+            }
+          ]
+        }
+      ],
+      "layout": {
+        "archetype": "grid"
+      }
+    },
+    {
+      "id": "npcvoice/data-private/extracted",
+      "kind": "table",
+      "name": "extracted",
+      "parent": "npcvoice/data-private",
+      "summary": "Per scene: player options with their checks, an NPC line bank and a draft scene file.",
+      "source": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/extract/cli.py",
+          "lines": [
+            132,
+            132
+          ]
+        }
+      ],
+      "tags": [
+        "role:storage"
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Options can be passed to the teacher as anchors, to show it the game's own wording for each action.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/gen/teacher.py",
+              "lines": [
+                15,
+                17
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/data-private/menu-items",
+      "kind": "table",
+      "name": "menu items",
+      "parent": "npcvoice/data-private",
+      "summary": "Menus paired with a teacher-written spoken paraphrase and the option it picks.",
+      "source": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/train/menus.py",
+          "lines": [
+            129,
+            129
+          ]
+        }
+      ],
+      "tags": [
+        "role:storage"
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "About 15% of sampled menus also get lines that pick nothing, so the model learns to decline.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/menus.py",
+              "lines": [
+                134,
+                134
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/data-private/menus",
+      "kind": "table",
+      "name": "menus",
+      "parent": "npcvoice/data-private",
+      "summary": "One row per BG3 NPC line that has two or more player options under it.",
+      "source": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/train/menus.py",
+          "lines": [
+            128,
+            128
+          ]
+        }
+      ],
+      "tags": [
+        "role:storage"
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Thousands of real menus give training far more variety than the three hand-written scenes.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/menus.py",
+              "lines": [
+                4,
+                4
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/data-private/recordings",
+      "kind": "table",
+      "name": "recordings",
+      "parent": "npcvoice/data-private",
+      "summary": "Live voice turns: a WAV per segment, the world state it was said in, and labels added later.",
+      "source": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/eval/record.py",
+          "lines": [
+            34,
+            34
+          ]
+        }
+      ],
+      "tags": [
+        "role:storage"
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Turns are saved as .ndjson, not .jsonl, so the eval loader never mistakes them for labelled items.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/record.py",
+              "lines": [
+                30,
+                30
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/data-private/training-sets",
+      "kind": "table",
+      "name": "training sets",
+      "parent": "npcvoice/data-private",
+      "summary": "Train and val JSONL of choice prompts with their answers, plus a stats file.",
+      "source": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/train/dataset.py",
+          "lines": [
+            60,
+            60
+          ]
+        }
+      ],
+      "tags": [
+        "role:storage"
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Option order is shuffled per training example, so the model learns to read options instead of remembering a letter.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/examples.py",
+              "lines": [
+                13,
+                15
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Training lines identical to an eval line are dropped.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/dataset.py",
+              "lines": [
+                22,
+                22
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/evalsets",
+      "kind": "package",
+      "name": "evalsets",
+      "source": [
+        {
+          "source": "npcvoice",
+          "path": "evalsets"
+        }
+      ],
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:folder"
+        }
+      },
+      "parent": "npcvoice/zone-1",
+      "layout": {
+        "importance": 1
+      },
+      "tags": [
+        "role:none"
+      ],
+      "tech": [
+        "yaml"
+      ],
+      "summary": "The hand-written seed eval set for three scenes, and the manifest naming the held-out scene.",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "The seed set is for sanity checks and few-shot anchors; the phase 1 measurement uses generated lines and recordings.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "evalsets/manifest.yaml",
+              "lines": [
+                6,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Held-out scenes are never used for prompt tuning, few-shot examples or training.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "evalsets/manifest.yaml",
+              "lines": [
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "Scores on the seed set are optimistic, because the same author wrote the scene examples and the test lines.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "docs/phase1.md",
+              "lines": [
+                34,
+                35
+              ]
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 195
+      }
+    },
+    {
+      "id": "npcvoice/src/npcvoice/eval",
+      "kind": "package",
+      "name": "eval",
+      "source": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/eval"
+        }
+      ],
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:inner-folder"
+        }
+      },
+      "parent": "npcvoice/zone-1",
+      "tags": [
+        "role:none"
+      ],
+      "tech": [
+        "python",
+        "numpy"
+      ],
+      "summary": "Scores deciders on eval sets, runs bake-offs and spoken evals, generates teacher lines and labels recordings.",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "The plan is to compare deciders on evidence, so every comparison is one run of the same runner with a different config.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/runner.py",
+              "lines": [
+                3,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Each gold answer is checked as legal in its setup, so a scene edit that invalidates eval items fails loudly.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/runner.py",
+              "lines": [
+                4,
+                5
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Clarify-sweep replays finished runs at several confidence thresholds, so picking one needs no model run.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/clarify.py",
+              "lines": [
+                4,
+                5
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "Synthetic voices are cleaner than a player at a desk mic, so word error rates from voice-eval are a floor.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/voice.py",
+              "lines": [
+                12,
+                13
+              ]
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 1242
+      }
+    },
+    {
+      "id": "npcvoice/src/npcvoice/extract",
+      "kind": "package",
+      "name": "extract",
+      "source": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/extract"
+        }
+      ],
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:inner-folder"
+        }
+      },
+      "parent": "npcvoice/zone-1",
+      "tags": [
+        "role:none"
+      ],
+      "tech": [
+        "python",
+        "bg3forge"
+      ],
+      "summary": "Reads Baldur's Gate 3 dialog files and turns them into player options, NPC line banks, scene drafts and menus.",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "The game's files hold its real options, DCs and NPC lines, which hand-written scenes can be checked against.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "docs/phase1.md",
+              "lines": [
+                178,
+                178
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Attribute names come from community tooling, not documentation, so they sit in one table a YAML file can override.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/extract/bg3.py",
+              "lines": [
+                13,
+                15
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Everything the extractor writes derives from Larian's text and goes under the private data folder.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/extract/bg3.py",
+              "lines": [
+                4,
+                5
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "It calls a private method of bg3forge to locate files, noted as stable in version 0.2.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/extract/bg3.py",
+              "lines": [
+                124,
+                124
+              ]
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 457
+      }
+    },
+    {
+      "id": "npcvoice/src/npcvoice/train",
+      "kind": "package",
+      "name": "train",
+      "source": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/train"
+        }
+      ],
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:inner-folder"
+        }
+      },
+      "parent": "npcvoice/zone-1",
+      "tags": [
+        "role:none"
+      ],
+      "tech": [
+        "python",
+        "pytorch",
+        "transformers",
+        "peft"
+      ],
+      "summary": "Builds choice-prompt training data, fine-tunes a LoRA adapter, and exports it as a GGUF.",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "The goal is better accuracy on the held-out scene than the untuned 4B model, with p95 decider latency under about 100 ms.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "docs/training.md",
+              "lines": [
+                3,
+                6
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Pick checkpoints and thresholds on dev, and read the test split once per experiment.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "docs/training.md",
+              "lines": [
+                192,
+                192
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "A checkpoint only resumes with the same config. A changed one refuses, unless the checkpoint is deleted or resume is off.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/lora.py",
+              "lines": [
+                172,
+                173
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "history",
+          "text": "Hints are left out of training data because they lowered test accuracy when measured on the untuned 4B model.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "docs/training.md",
+              "lines": [
+                78,
+                78
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "The BG3 menus carry most of the gain on an unseen scene: without them, the 2B model lost about 12 points on test.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "docs/training.md",
+              "lines": [
+                31,
+                32
+              ]
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 1244
+      }
+    },
+    {
+      "id": "npcvoice/zone-2",
+      "kind": "cluster",
+      "name": "Zone 2 (around scenes)",
+      "parent": "npcvoice",
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:regions",
+          "note": "grouped by links; the person names it"
+        }
+      },
+      "summary": "What can happen in a scene: the scene, NPC and party files, and the code that turns them into a menu of legal actions.",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Scenes and NPCs are data: the decider's menu, the LLM's grammar and the teacher prompts are all derived from the scene file.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "README.md",
+              "lines": [
+                49,
+                50
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/party",
+      "kind": "package",
+      "name": "party",
+      "source": [
+        {
+          "source": "npcvoice",
+          "path": "party"
+        }
+      ],
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:folder"
+        }
+      },
+      "parent": "npcvoice/zone-2",
+      "tags": [
+        "role:none"
+      ],
+      "tech": [
+        "yaml"
+      ],
+      "summary": "The party sheet BG3 scenes use: class, race, abilities, spells and known mishearings per companion.",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Class and race matter because BG3 gates dialogue options on them, so scenes need a full sheet per companion.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "party/default.yaml",
+              "lines": [
+                2,
+                3
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Each companion lists how speech recognition tends to mangle their name, which the linker matches against.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "party/default.yaml",
+              "lines": [
+                30,
+                30
+              ]
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 68
+      }
+    },
+    {
+      "id": "npcvoice/scenes",
+      "kind": "package",
+      "name": "scenes",
+      "source": [
+        {
+          "source": "npcvoice",
+          "path": "scenes"
+        }
+      ],
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:folder"
+        }
+      },
+      "parent": "npcvoice/zone-2",
+      "tags": [
+        "role:none"
+      ],
+      "tech": [
+        "yaml"
+      ],
+      "summary": "Three scenes modelled on BG3 encounters, shared actions, and eight NPC specs with moves and lines.",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Each scene tests something different: obeying an order, timed persuasion, or stealth and haggling across places.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "README.md",
+              "lines": [
+                62,
+                64
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Anything the wiki does not state is tagged harness_assumption with a note, and each scene lists its sources and check date.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "README.md",
+              "lines": [
+                66,
+                67
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "NPC lines are placeholders in the harness's own words. Extraction can replace them with the game's lines locally.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "README.md",
+              "lines": [
+                67,
+                69
+              ]
+            }
+          ]
+        }
+      ],
+      "lifecycle": {
+        "of": "the Olak checkpoint scene",
+        "states": [
+          {
+            "id": "challenge",
+            "name": "Challenge",
+            "initial": true,
+            "summary": "Olak blocks the gate and asks who you are."
+          },
+          {
+            "id": "war_paint",
+            "name": "War paint",
+            "summary": "Olak insists newcomers wear worg dung before entering."
+          },
+          {
+            "id": "entered_camp",
+            "name": "Let into the camp",
+            "final": true
+          },
+          {
+            "id": "entered_camp_painted",
+            "name": "In, wearing the paint",
+            "final": true
+          },
+          {
+            "id": "combat",
+            "name": "Fight at the gate",
+            "final": true
+          },
+          {
+            "id": "left",
+            "name": "Walked away",
+            "final": true
+          }
+        ],
+        "transitions": [
+          {
+            "from": "challenge",
+            "to": "entered_camp",
+            "trigger": "The player intimidates Olak.",
+            "guard": "The Intimidation check passes.",
+            "evidence": [
+              {
+                "source": "npcvoice",
+                "path": "scenes/bg3/npcs/olak.yaml",
+                "lines": [
+                  18,
+                  22
+                ]
+              }
+            ]
+          },
+          {
+            "from": "challenge",
+            "to": "war_paint",
+            "trigger": "The player tries anything else, or fails to intimidate him.",
+            "evidence": [
+              {
+                "source": "npcvoice",
+                "path": "scenes/bg3/olak_checkpoint.yaml",
+                "lines": [
+                  14,
+                  15
+                ]
+              }
+            ]
+          },
+          {
+            "from": "war_paint",
+            "to": "entered_camp_painted",
+            "trigger": "The player smears the dung on.",
+            "evidence": [
+              {
+                "source": "npcvoice",
+                "path": "scenes/bg3/npcs/olak.yaml",
+                "lines": [
+                  31,
+                  35
+                ]
+              }
+            ]
+          },
+          {
+            "from": "war_paint",
+            "to": "entered_camp",
+            "trigger": "A barbarian refuses and intimidates him.",
+            "guard": "The Intimidation check passes.",
+            "evidence": [
+              {
+                "source": "npcvoice",
+                "path": "scenes/bg3/olak_checkpoint.yaml",
+                "lines": [
+                  242,
+                  249
+                ]
+              }
+            ]
+          },
+          {
+            "from": "war_paint",
+            "to": "combat",
+            "trigger": "The player flings the dung at Olak.",
+            "evidence": [
+              {
+                "source": "npcvoice",
+                "path": "scenes/bg3/olak_checkpoint.yaml",
+                "lines": [
+                  233,
+                  239
+                ]
+              }
+            ]
+          },
+          {
+            "from": "challenge",
+            "to": "combat",
+            "trigger": "The player attacks.",
+            "evidence": [
+              {
+                "source": "npcvoice",
+                "path": "scenes/bg3/_common.yaml",
+                "lines": [
+                  4,
+                  11
+                ]
+              }
+            ]
+          },
+          {
+            "from": "challenge",
+            "to": "left",
+            "trigger": "The player walks away.",
+            "evidence": [
+              {
+                "source": "npcvoice",
+                "path": "scenes/bg3/_common.yaml",
+                "lines": [
+                  22,
+                  29
+                ]
+              }
+            ]
+          },
+          {
+            "from": "war_paint",
+            "to": "left",
+            "trigger": "The player walks away instead of wearing the paint.",
+            "evidence": [
+              {
+                "source": "npcvoice",
+                "path": "scenes/bg3/_common.yaml",
+                "lines": [
+                  22,
+                  29
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "metrics": {
+        "loc": 1208
+      }
+    },
+    {
+      "id": "npcvoice/src/npcvoice/scene",
+      "kind": "package",
+      "name": "scene",
+      "source": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/scene"
+        }
+      ],
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:inner-folder"
+        }
+      },
+      "parent": "npcvoice/zone-2",
+      "tags": [
+        "role:none"
+      ],
+      "tech": [
+        "python",
+        "pydantic"
+      ],
+      "summary": "Scene, NPC and party schemas, the validating loader, the per-turn menu of candidates and the grammars built from it.",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Deciders see only this menu, never the whole game, which is what lets one small model work across different games' scenes.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/scene/context.py",
+              "lines": [
+                5,
+                6
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Loading cross-checks beats, outcomes, entity ids and NPC lines, and reports every problem at once.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/scene/loader.py",
+              "lines": [
+                58,
+                58
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "A scene's id must match its file name.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/scene/loader.py",
+              "lines": [
+                76,
+                76
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "history",
+          "text": "The grammars list calls before the kind, because small models that wrote the kind first often contradicted their own calls.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "docs/phase1.md",
+              "lines": [
+                77,
+                79
+              ]
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 739
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "id": "npcvoice/a-harness-developer-calls-src",
+      "kind": "calls",
+      "from": "npcvoice/a-harness-developer",
+      "to": "npcvoice/src",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/cli.py",
+          "lines": [
+            8,
+            8
+          ]
+        }
+      ],
+      "label": "npcvoice"
+    },
+    {
+      "id": "npcvoice/a-player-calls-src",
+      "kind": "calls",
+      "from": "npcvoice/a-player",
+      "to": "npcvoice/src",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "README.md",
+          "lines": [
+            17,
+            17
+          ]
+        }
+      ],
+      "label": "npcvoice play"
+    },
+    {
+      "id": "npcvoice/llama.cpp-reads-models",
+      "kind": "reads",
+      "from": "npcvoice/llama.cpp",
+      "to": "npcvoice/models",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "configs/voice/play_tuned.yaml",
+          "lines": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/llama.cpp-converter-generates-models",
+      "kind": "generates",
+      "from": "npcvoice/llama.cpp-converter",
+      "to": "npcvoice/models",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/train/export.py",
+          "lines": [
+            104,
+            104
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src-depends_on-configs",
+      "kind": "depends_on",
+      "from": "npcvoice/src",
+      "to": "npcvoice/configs",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/config.py",
+          "lines": [
+            59,
+            59
+          ]
+        }
+      ],
+      "label": "--config"
+    },
+    {
+      "kind": "depends_on",
+      "from": "npcvoice/src",
+      "to": "npcvoice/party",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/config.py",
+          "lines": [
+            43,
+            43
+          ]
+        }
+      ],
+      "x-prov": {
+        "relationship": {
+          "tier": "scaffold",
+          "source": "rule:refs"
+        }
+      },
+      "id": "npcvoice/src-depends_on-party"
+    },
+    {
+      "id": "npcvoice/src-writes-runs",
+      "kind": "writes",
+      "from": "npcvoice/src",
+      "to": "npcvoice/runs",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/tracing.py",
+          "lines": [
+            46,
+            46
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src-depends_on-src/npcvoice/audio",
+      "kind": "depends_on",
+      "from": "npcvoice/src",
+      "to": "npcvoice/src/npcvoice/audio",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/cli.py",
+          "lines": [
+            138,
+            138
+          ]
+        },
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/registry.py",
+          "lines": [
+            92,
+            92
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "The loop is by design: stages import the core's registry and message types, and the core reaches them only by registered name, so either side can be swapped.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/registry.py",
+              "lines": [
+                8,
+                11
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src-depends_on-src/npcvoice/backends",
+      "kind": "depends_on",
+      "from": "npcvoice/src",
+      "to": "npcvoice/src/npcvoice/backends",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/registry.py",
+          "lines": [
+            107,
+            107
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "The loop is by design: stages import the core's registry and message types, and the core reaches them only by registered name, so either side can be swapped.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/registry.py",
+              "lines": [
+                8,
+                11
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src-depends_on-src/npcvoice/deciders",
+      "kind": "depends_on",
+      "from": "npcvoice/src",
+      "to": "npcvoice/src/npcvoice/deciders",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/pipeline.py",
+          "lines": [
+            86,
+            86
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "The loop is by design: stages import the core's registry and message types, and the core reaches them only by registered name, so either side can be swapped.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/registry.py",
+              "lines": [
+                8,
+                11
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src-depends_on-src/npcvoice/eval",
+      "kind": "depends_on",
+      "from": "npcvoice/src",
+      "to": "npcvoice/src/npcvoice/eval",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/cli.py",
+          "lines": [
+            246,
+            246
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "The loop is by design: stages import the core's registry and message types, and the core reaches them only by registered name, so either side can be swapped.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/registry.py",
+              "lines": [
+                8,
+                11
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src-depends_on-src/npcvoice/extract",
+      "kind": "depends_on",
+      "from": "npcvoice/src",
+      "to": "npcvoice/src/npcvoice/extract",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/cli.py",
+          "lines": [
+            251,
+            251
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "The loop is by design: stages import the core's registry and message types, and the core reaches them only by registered name, so either side can be swapped.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/registry.py",
+              "lines": [
+                8,
+                11
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src-depends_on-src/npcvoice/io",
+      "kind": "depends_on",
+      "from": "npcvoice/src",
+      "to": "npcvoice/src/npcvoice/io",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/pipeline.py",
+          "lines": [
+            80,
+            80
+          ]
+        },
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/pipeline.py",
+          "lines": [
+            139,
+            139
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "The loop is by design: stages import the core's registry and message types, and the core reaches them only by registered name, so either side can be swapped.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/registry.py",
+              "lines": [
+                8,
+                11
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src-depends_on-src/npcvoice/npc",
+      "kind": "depends_on",
+      "from": "npcvoice/src",
+      "to": "npcvoice/src/npcvoice/npc",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/pipeline.py",
+          "lines": [
+            118,
+            118
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "The loop is by design: stages import the core's registry and message types, and the core reaches them only by registered name, so either side can be swapped.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/registry.py",
+              "lines": [
+                8,
+                11
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src-depends_on-src/npcvoice/rules",
+      "kind": "depends_on",
+      "from": "npcvoice/src",
+      "to": "npcvoice/src/npcvoice/rules",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/pipeline.py",
+          "lines": [
+            92,
+            92
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "The loop is by design: stages import the core's registry and message types, and the core reaches them only by registered name, so either side can be swapped.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/registry.py",
+              "lines": [
+                8,
+                11
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src-depends_on-src/npcvoice/scene",
+      "kind": "depends_on",
+      "from": "npcvoice/src",
+      "to": "npcvoice/src/npcvoice/scene",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/pipeline.py",
+          "lines": [
+            61,
+            61
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "The loop is by design: stages import the core's registry and message types, and the core reaches them only by registered name, so either side can be swapped.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/registry.py",
+              "lines": [
+                8,
+                11
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src-depends_on-src/npcvoice/train",
+      "kind": "depends_on",
+      "from": "npcvoice/src",
+      "to": "npcvoice/src/npcvoice/train",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/cli.py",
+          "lines": [
+            256,
+            256
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "The loop is by design: stages import the core's registry and message types, and the core reaches them only by registered name, so either side can be swapped.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/registry.py",
+              "lines": [
+                8,
+                11
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src-depends_on-tests",
+      "kind": "depends_on",
+      "from": "npcvoice/src",
+      "to": "npcvoice/tests",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/cli.py",
+          "lines": [
+            198,
+            198
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/audio-depends_on-src",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/audio",
+      "to": "npcvoice/src",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/audio/input.py",
+          "lines": [
+            14,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/backends-calls-llama.cpp",
+      "kind": "calls",
+      "from": "npcvoice/src/npcvoice/backends",
+      "to": "npcvoice/llama.cpp",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/backends/openai_compat.py",
+          "lines": [
+            51,
+            51
+          ]
+        }
+      ],
+      "label": "HTTP",
+      "notes": [
+        {
+          "aspect": "risk",
+          "text": "If the server's log sits on a slow disk its queue fills and every request blocks for 1 to 5 seconds. Log to an SSD or disable the log.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "docs/training.md",
+              "lines": [
+                37,
+                40
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/backends-depends_on-src",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/backends",
+      "to": "npcvoice/src",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/backends/openai_compat.py",
+          "lines": [
+            19,
+            19
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/backends-depends_on-src/npcvoice/scene",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/backends",
+      "to": "npcvoice/src/npcvoice/scene",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/backends/openai_compat.py",
+          "lines": [
+            83,
+            83
+          ]
+        }
+      ],
+      "weight": 1
+    },
+    {
+      "id": "npcvoice/src/npcvoice/backends-depends_on-src/npcvoice/train",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/backends",
+      "to": "npcvoice/src/npcvoice/train",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/backends/hf_local.py",
+          "lines": [
+            31,
+            31
+          ]
+        }
+      ],
+      "weight": 1,
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "The in-process backend shares the trainer's model loading and prompt rendering, so a checkpoint is scored on exactly the prompt it was trained on.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/hf.py",
+              "lines": [
+                3,
+                5
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/deciders-calls-openrouter",
+      "kind": "calls",
+      "from": "npcvoice/src/npcvoice/deciders",
+      "to": "npcvoice/openrouter",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/deciders/jev.py",
+          "lines": [
+            63,
+            63
+          ]
+        }
+      ],
+      "label": "HTTPS"
+    },
+    {
+      "id": "npcvoice/src/npcvoice/deciders-depends_on-src",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/deciders",
+      "to": "npcvoice/src",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/deciders/chain.py",
+          "lines": [
+            25,
+            25
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/deciders-depends_on-src/npcvoice/backends",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/deciders",
+      "to": "npcvoice/src/npcvoice/backends",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/deciders/llm_choice.py",
+          "lines": [
+            89,
+            89
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/deciders-depends_on-src/npcvoice/scene",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/deciders",
+      "to": "npcvoice/src/npcvoice/scene",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/deciders/llm_choice.py",
+          "lines": [
+            157,
+            157
+          ]
+        }
+      ],
+      "weight": 9
+    },
+    {
+      "id": "npcvoice/src/npcvoice/eval-depends_on-configs",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/eval",
+      "to": "npcvoice/configs",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/eval/cli.py",
+          "lines": [
+            63,
+            63
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/eval-reads-data-private/extracted",
+      "kind": "reads",
+      "from": "npcvoice/src/npcvoice/eval",
+      "to": "npcvoice/data-private/extracted",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/eval/gen/teacher.py",
+          "lines": [
+            227,
+            227
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/eval-reads-data-private/recordings",
+      "kind": "reads",
+      "from": "npcvoice/src/npcvoice/eval",
+      "to": "npcvoice/data-private/recordings",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/eval/record.py",
+          "lines": [
+            115,
+            115
+          ]
+        },
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/eval/voice.py",
+          "lines": [
+            121,
+            121
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/eval-writes-data-private/recordings",
+      "kind": "writes",
+      "from": "npcvoice/src/npcvoice/eval",
+      "to": "npcvoice/data-private/recordings",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/eval/record.py",
+          "lines": [
+            58,
+            58
+          ]
+        },
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/eval/record.py",
+          "lines": [
+            146,
+            146
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/eval",
+      "to": "npcvoice/evalsets",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/eval/cli.py",
+          "lines": [
+            127,
+            127
+          ]
+        }
+      ],
+      "x-prov": {
+        "relationship": {
+          "tier": "scaffold",
+          "source": "rule:refs"
+        }
+      },
+      "id": "npcvoice/src/npcvoice/eval-depends_on-evalsets"
+    },
+    {
+      "id": "npcvoice/src/npcvoice/eval-generates-evalsets",
+      "kind": "generates",
+      "from": "npcvoice/src/npcvoice/eval",
+      "to": "npcvoice/evalsets",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/eval/gen/teacher.py",
+          "lines": [
+            307,
+            307
+          ]
+        },
+        {
+          "source": "npcvoice",
+          "path": "configs/gen/teacher_local.yaml",
+          "lines": [
+            5,
+            5
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "rule",
+          "text": "When the generator is shown anchors from extracted game text, its output must be written under data/private, not here.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "docs/phase1.md",
+              "lines": [
+                152,
+                153
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/eval-reads-runs",
+      "kind": "reads",
+      "from": "npcvoice/src/npcvoice/eval",
+      "to": "npcvoice/runs",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/eval/stalls.py",
+          "lines": [
+            27,
+            27
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/eval-writes-runs",
+      "kind": "writes",
+      "from": "npcvoice/src/npcvoice/eval",
+      "to": "npcvoice/runs",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/eval/runner.py",
+          "lines": [
+            256,
+            256
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/eval-depends_on-src",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/eval",
+      "to": "npcvoice/src",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/eval/runner.py",
+          "lines": [
+            19,
+            19
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/eval-depends_on-src/npcvoice/audio",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/eval",
+      "to": "npcvoice/src/npcvoice/audio",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/eval/voice.py",
+          "lines": [
+            149,
+            149
+          ]
+        }
+      ],
+      "weight": 3
+    },
+    {
+      "id": "npcvoice/src/npcvoice/eval-depends_on-src/npcvoice/backends",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/eval",
+      "to": "npcvoice/src/npcvoice/backends",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/eval/gen/teacher.py",
+          "lines": [
+            243,
+            243
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/eval-depends_on-src/npcvoice/deciders",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/eval",
+      "to": "npcvoice/src/npcvoice/deciders",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/eval/runner.py",
+          "lines": [
+            235,
+            235
+          ]
+        },
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/eval/voice.py",
+          "lines": [
+            163,
+            163
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/eval-depends_on-src/npcvoice/io",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/eval",
+      "to": "npcvoice/src/npcvoice/io",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/eval/voice.py",
+          "lines": [
+            127,
+            127
+          ]
+        },
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/eval/voice.py",
+          "lines": [
+            152,
+            152
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/eval-depends_on-src/npcvoice/scene",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/eval",
+      "to": "npcvoice/src/npcvoice/scene",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/eval/runner.py",
+          "lines": [
+            38,
+            38
+          ]
+        }
+      ],
+      "weight": 8
+    },
+    {
+      "id": "npcvoice/src/npcvoice/extract-reads-baldur-s-gate-3-install",
+      "kind": "reads",
+      "from": "npcvoice/src/npcvoice/extract",
+      "to": "npcvoice/baldur-s-gate-3-install",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/extract/bg3.py",
+          "lines": [
+            116,
+            116
+          ]
+        }
+      ],
+      "label": ".pak archives"
+    },
+    {
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/extract",
+      "to": "npcvoice/configs",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/extract/cli.py",
+          "lines": [
+            130,
+            130
+          ]
+        }
+      ],
+      "x-prov": {
+        "relationship": {
+          "tier": "scaffold",
+          "source": "rule:refs"
+        }
+      },
+      "id": "npcvoice/src/npcvoice/extract-depends_on-configs"
+    },
+    {
+      "id": "npcvoice/src/npcvoice/extract-writes-data-private/extracted",
+      "kind": "writes",
+      "from": "npcvoice/src/npcvoice/extract",
+      "to": "npcvoice/data-private/extracted",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/extract/cli.py",
+          "lines": [
+            80,
+            80
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/extract",
+      "to": "npcvoice/evalsets",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/extract/cli.py",
+          "lines": [
+            140,
+            140
+          ]
+        }
+      ],
+      "x-prov": {
+        "relationship": {
+          "tier": "scaffold",
+          "source": "rule:refs"
+        }
+      },
+      "id": "npcvoice/src/npcvoice/extract-depends_on-evalsets"
+    },
+    {
+      "id": "npcvoice/src/npcvoice/extract-depends_on-src",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/extract",
+      "to": "npcvoice/src",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/extract/cli.py",
+          "lines": [
+            17,
+            17
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/extract-depends_on-src/npcvoice/eval",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/extract",
+      "to": "npcvoice/src/npcvoice/eval",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/extract/cli.py",
+          "lines": [
+            95,
+            95
+          ]
+        }
+      ],
+      "weight": 1
+    },
+    {
+      "id": "npcvoice/src/npcvoice/extract-depends_on-src/npcvoice/scene",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/extract",
+      "to": "npcvoice/src/npcvoice/scene",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/extract/cli.py",
+          "lines": [
+            73,
+            73
+          ]
+        }
+      ],
+      "weight": 1
+    },
+    {
+      "id": "npcvoice/src/npcvoice/extract-depends_on-src/npcvoice/train",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/extract",
+      "to": "npcvoice/src/npcvoice/train",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/extract/cli.py",
+          "lines": [
+            96,
+            96
+          ]
+        }
+      ],
+      "weight": 1,
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "The two packages need each other: extract menus runs the trainer's menu walker, and that walker uses the extractor's dialog graph helpers.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/menus.py",
+              "lines": [
+                54,
+                54
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/io-calls-huggingface",
+      "kind": "calls",
+      "from": "npcvoice/src/npcvoice/io",
+      "to": "npcvoice/huggingface",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/io/asr.py",
+          "lines": [
+            76,
+            77
+          ]
+        }
+      ],
+      "label": "download"
+    },
+    {
+      "id": "npcvoice/src/npcvoice/io-reads-models",
+      "kind": "reads",
+      "from": "npcvoice/src/npcvoice/io",
+      "to": "npcvoice/models",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "configs/voice/play_tuned.yaml",
+          "lines": [
+            50,
+            50
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/io-depends_on-src",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/io",
+      "to": "npcvoice/src",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/io/tts.py",
+          "lines": [
+            18,
+            18
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/io-depends_on-src/npcvoice/audio",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/io",
+      "to": "npcvoice/src/npcvoice/audio",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/io/asr.py",
+          "lines": [
+            42,
+            42
+          ]
+        }
+      ],
+      "weight": 2
+    },
+    {
+      "id": "npcvoice/src/npcvoice/npc-depends_on-src",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/npc",
+      "to": "npcvoice/src",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/npc/brain.py",
+          "lines": [
+            19,
+            19
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/npc-depends_on-src/npcvoice/backends",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/npc",
+      "to": "npcvoice/src/npcvoice/backends",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/npc/lines.py",
+          "lines": [
+            90,
+            90
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/npc-depends_on-src/npcvoice/scene",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/npc",
+      "to": "npcvoice/src/npcvoice/scene",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/npc/brain.py",
+          "lines": [
+            20,
+            20
+          ]
+        }
+      ],
+      "weight": 4
+    },
+    {
+      "id": "npcvoice/src/npcvoice/rules-depends_on-src",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/rules",
+      "to": "npcvoice/src",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/rules/engine.py",
+          "lines": [
+            13,
+            13
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/rules-depends_on-src/npcvoice/scene",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/rules",
+      "to": "npcvoice/src/npcvoice/scene",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/rules/engine.py",
+          "lines": [
+            78,
+            78
+          ]
+        }
+      ],
+      "weight": 2
+    },
+    {
+      "id": "npcvoice/src/npcvoice/scene-loads-party",
+      "kind": "loads",
+      "from": "npcvoice/src/npcvoice/scene",
+      "to": "npcvoice/party",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/scene/loader.py",
+          "lines": [
+            44,
+            44
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/scene-loads-scenes",
+      "kind": "loads",
+      "from": "npcvoice/src/npcvoice/scene",
+      "to": "npcvoice/scenes",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/scene/loader.py",
+          "lines": [
+            52,
+            52
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/scene-depends_on-src",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/scene",
+      "to": "npcvoice/src",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/scene/context.py",
+          "lines": [
+            16,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/train",
+      "to": "npcvoice/configs",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/train/cli.py",
+          "lines": [
+            120,
+            120
+          ]
+        }
+      ],
+      "x-prov": {
+        "relationship": {
+          "tier": "scaffold",
+          "source": "rule:refs"
+        }
+      },
+      "id": "npcvoice/src/npcvoice/train-depends_on-configs"
+    },
+    {
+      "id": "npcvoice/src/npcvoice/train-reads-data-private/menu-items",
+      "kind": "reads",
+      "from": "npcvoice/src/npcvoice/train",
+      "to": "npcvoice/data-private/menu-items",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/train/dataset.py",
+          "lines": [
+            135,
+            135
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/train-writes-data-private/menu-items",
+      "kind": "writes",
+      "from": "npcvoice/src/npcvoice/train",
+      "to": "npcvoice/data-private/menu-items",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/train/menus.py",
+          "lines": [
+            242,
+            246
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/train-reads-data-private/menus",
+      "kind": "reads",
+      "from": "npcvoice/src/npcvoice/train",
+      "to": "npcvoice/data-private/menus",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/train/menus.py",
+          "lines": [
+            194,
+            194
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/train-writes-data-private/menus",
+      "kind": "writes",
+      "from": "npcvoice/src/npcvoice/train",
+      "to": "npcvoice/data-private/menus",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/train/menus.py",
+          "lines": [
+            106,
+            106
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/train-reads-data-private/training-sets",
+      "kind": "reads",
+      "from": "npcvoice/src/npcvoice/train",
+      "to": "npcvoice/data-private/training-sets",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/train/lora.py",
+          "lines": [
+            285,
+            285
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/train-writes-data-private/training-sets",
+      "kind": "writes",
+      "from": "npcvoice/src/npcvoice/train",
+      "to": "npcvoice/data-private/training-sets",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/train/dataset.py",
+          "lines": [
+            179,
+            179
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/train",
+      "to": "npcvoice/evalsets",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/train/cli.py",
+          "lines": [
+            121,
+            121
+          ]
+        }
+      ],
+      "x-prov": {
+        "relationship": {
+          "tier": "scaffold",
+          "source": "rule:refs"
+        }
+      },
+      "id": "npcvoice/src/npcvoice/train-depends_on-evalsets"
+    },
+    {
+      "id": "npcvoice/src/npcvoice/train-calls-huggingface",
+      "kind": "calls",
+      "from": "npcvoice/src/npcvoice/train",
+      "to": "npcvoice/huggingface",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/train/hf.py",
+          "lines": [
+            62,
+            62
+          ]
+        }
+      ],
+      "label": "download"
+    },
+    {
+      "id": "npcvoice/src/npcvoice/train-calls-llama.cpp-converter",
+      "kind": "calls",
+      "from": "npcvoice/src/npcvoice/train",
+      "to": "npcvoice/llama.cpp-converter",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/train/export.py",
+          "lines": [
+            126,
+            126
+          ]
+        }
+      ],
+      "label": "subprocess"
+    },
+    {
+      "id": "npcvoice/src/npcvoice/train-writes-models",
+      "kind": "writes",
+      "from": "npcvoice/src/npcvoice/train",
+      "to": "npcvoice/models",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/train/export.py",
+          "lines": [
+            49,
+            49
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/train-reads-runs",
+      "kind": "reads",
+      "from": "npcvoice/src/npcvoice/train",
+      "to": "npcvoice/runs",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/train/export.py",
+          "lines": [
+            42,
+            42
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/train-writes-runs",
+      "kind": "writes",
+      "from": "npcvoice/src/npcvoice/train",
+      "to": "npcvoice/runs",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/train/lora.py",
+          "lines": [
+            390,
+            390
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/train-depends_on-src",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/train",
+      "to": "npcvoice/src",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/train/cli.py",
+          "lines": [
+            18,
+            18
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/train-depends_on-src/npcvoice/backends",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/train",
+      "to": "npcvoice/src/npcvoice/backends",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/train/menus.py",
+          "lines": [
+            192,
+            192
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/train-depends_on-src/npcvoice/deciders",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/train",
+      "to": "npcvoice/src/npcvoice/deciders",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/train/examples.py",
+          "lines": [
+            26,
+            26
+          ]
+        }
+      ],
+      "weight": 2,
+      "notes": [
+        {
+          "aspect": "rule",
+          "text": "The last_line, hints and answer format used for training data must match the decider's settings at play time.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/examples.py",
+              "lines": [
+                45,
+                45
+              ]
+            },
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/examples.py",
+              "lines": [
+                53,
+                53
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/src/npcvoice/train-depends_on-src/npcvoice/eval",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/train",
+      "to": "npcvoice/src/npcvoice/eval",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/train/menus.py",
+          "lines": [
+            31,
+            31
+          ]
+        }
+      ],
+      "weight": 8
+    },
+    {
+      "id": "npcvoice/src/npcvoice/train-depends_on-src/npcvoice/extract",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/train",
+      "to": "npcvoice/src/npcvoice/extract",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/train/menus.py",
+          "lines": [
+            84,
+            84
+          ]
+        }
+      ],
+      "weight": 2
+    },
+    {
+      "id": "npcvoice/src/npcvoice/train-depends_on-src/npcvoice/scene",
+      "kind": "depends_on",
+      "from": "npcvoice/src/npcvoice/train",
+      "to": "npcvoice/src/npcvoice/scene",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/train/examples.py",
+          "lines": [
+            29,
+            29
+          ]
+        }
+      ],
+      "weight": 3
+    },
+    {
+      "id": "npcvoice/tests-verifies-evalsets",
+      "kind": "verifies",
+      "from": "npcvoice/tests",
+      "to": "npcvoice/evalsets",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "tests/test_phase1.py",
+          "lines": [
+            21,
+            21
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "depends_on",
+      "from": "npcvoice/tests",
+      "to": "npcvoice/party",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "tests/test_voice.py",
+          "lines": [
+            75,
+            75
+          ]
+        }
+      ],
+      "x-prov": {
+        "relationship": {
+          "tier": "scaffold",
+          "source": "rule:refs"
+        }
+      },
+      "id": "npcvoice/tests-depends_on-party"
+    },
+    {
+      "id": "npcvoice/tests-verifies-scenes",
+      "kind": "verifies",
+      "from": "npcvoice/tests",
+      "to": "npcvoice/scenes",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "tests/test_phase0_gate.py",
+          "lines": [
+            26,
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "depends_on",
+      "from": "npcvoice/tests",
+      "to": "npcvoice/src",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "tests/test_llm_choice.py",
+          "lines": [
+            8,
+            8
+          ]
+        }
+      ],
+      "x-prov": {
+        "relationship": {
+          "tier": "scaffold",
+          "source": "rule:refs"
+        }
+      },
+      "id": "npcvoice/tests-depends_on-src"
+    },
+    {
+      "id": "npcvoice/tests-verifies-src",
+      "kind": "verifies",
+      "from": "npcvoice/tests",
+      "to": "npcvoice/src",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "tests/test_phase0_gate.py",
+          "lines": [
+            14,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "depends_on",
+      "from": "npcvoice/tests",
+      "to": "npcvoice/src/npcvoice/audio",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "tests/test_train.py",
+          "lines": [
+            318,
+            318
+          ]
+        }
+      ],
+      "x-prov": {
+        "relationship": {
+          "tier": "scaffold",
+          "source": "rule:refs"
+        }
+      },
+      "id": "npcvoice/tests-depends_on-src/npcvoice/audio"
+    },
+    {
+      "id": "npcvoice/tests-verifies-src/npcvoice/audio",
+      "kind": "verifies",
+      "from": "npcvoice/tests",
+      "to": "npcvoice/src/npcvoice/audio",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "tests/test_voice.py",
+          "lines": [
+            47,
+            47
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "depends_on",
+      "from": "npcvoice/tests",
+      "to": "npcvoice/src/npcvoice/backends",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "tests/test_train.py",
+          "lines": [
+            362,
+            362
+          ]
+        }
+      ],
+      "x-prov": {
+        "relationship": {
+          "tier": "scaffold",
+          "source": "rule:refs"
+        }
+      },
+      "id": "npcvoice/tests-depends_on-src/npcvoice/backends"
+    },
+    {
+      "id": "npcvoice/tests-verifies-src/npcvoice/backends",
+      "kind": "verifies",
+      "from": "npcvoice/tests",
+      "to": "npcvoice/src/npcvoice/backends",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "tests/test_train.py",
+          "lines": [
+            344,
+            344
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "depends_on",
+      "from": "npcvoice/tests",
+      "to": "npcvoice/src/npcvoice/deciders",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "tests/test_llm_choice.py",
+          "lines": [
+            3,
+            3
+          ]
+        }
+      ],
+      "x-prov": {
+        "relationship": {
+          "tier": "scaffold",
+          "source": "rule:refs"
+        }
+      },
+      "id": "npcvoice/tests-depends_on-src/npcvoice/deciders"
+    },
+    {
+      "id": "npcvoice/tests-verifies-src/npcvoice/deciders",
+      "kind": "verifies",
+      "from": "npcvoice/tests",
+      "to": "npcvoice/src/npcvoice/deciders",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "tests/test_clarify.py",
+          "lines": [
+            38,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "depends_on",
+      "from": "npcvoice/tests",
+      "to": "npcvoice/src/npcvoice/eval",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "tests/test_llm_choice.py",
+          "lines": [
+            5,
+            5
+          ]
+        }
+      ],
+      "x-prov": {
+        "relationship": {
+          "tier": "scaffold",
+          "source": "rule:refs"
+        }
+      },
+      "id": "npcvoice/tests-depends_on-src/npcvoice/eval"
+    },
+    {
+      "id": "npcvoice/tests-verifies-src/npcvoice/eval",
+      "kind": "verifies",
+      "from": "npcvoice/tests",
+      "to": "npcvoice/src/npcvoice/eval",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "tests/test_phase1.py",
+          "lines": [
+            58,
+            58
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "depends_on",
+      "from": "npcvoice/tests",
+      "to": "npcvoice/src/npcvoice/extract",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "tests/test_extract_rolls.py",
+          "lines": [
+            52,
+            52
+          ]
+        }
+      ],
+      "x-prov": {
+        "relationship": {
+          "tier": "scaffold",
+          "source": "rule:refs"
+        }
+      },
+      "id": "npcvoice/tests-depends_on-src/npcvoice/extract"
+    },
+    {
+      "id": "npcvoice/tests-verifies-src/npcvoice/extract",
+      "kind": "verifies",
+      "from": "npcvoice/tests",
+      "to": "npcvoice/src/npcvoice/extract",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "tests/test_extract_rolls.py",
+          "lines": [
+            48,
+            48
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "depends_on",
+      "from": "npcvoice/tests",
+      "to": "npcvoice/src/npcvoice/io",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "tests/test_voice.py",
+          "lines": [
+            14,
+            14
+          ]
+        }
+      ],
+      "x-prov": {
+        "relationship": {
+          "tier": "scaffold",
+          "source": "rule:refs"
+        }
+      },
+      "id": "npcvoice/tests-depends_on-src/npcvoice/io"
+    },
+    {
+      "id": "npcvoice/tests-verifies-src/npcvoice/io",
+      "kind": "verifies",
+      "from": "npcvoice/tests",
+      "to": "npcvoice/src/npcvoice/io",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "tests/test_voice.py",
+          "lines": [
+            127,
+            127
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/tests-verifies-src/npcvoice/rules",
+      "kind": "verifies",
+      "from": "npcvoice/tests",
+      "to": "npcvoice/src/npcvoice/rules",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "tests/test_core.py",
+          "lines": [
+            54,
+            54
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "depends_on",
+      "from": "npcvoice/tests",
+      "to": "npcvoice/src/npcvoice/scene",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "tests/conftest.py",
+          "lines": [
+            6,
+            6
+          ]
+        }
+      ],
+      "x-prov": {
+        "relationship": {
+          "tier": "scaffold",
+          "source": "rule:refs"
+        }
+      },
+      "id": "npcvoice/tests-depends_on-src/npcvoice/scene"
+    },
+    {
+      "id": "npcvoice/tests-verifies-src/npcvoice/scene",
+      "kind": "verifies",
+      "from": "npcvoice/tests",
+      "to": "npcvoice/src/npcvoice/scene",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "tests/test_grammar_gbnf.py",
+          "lines": [
+            73,
+            73
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "depends_on",
+      "from": "npcvoice/tests",
+      "to": "npcvoice/src/npcvoice/train",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "tests/test_train.py",
+          "lines": [
+            153,
+            153
+          ]
+        }
+      ],
+      "x-prov": {
+        "relationship": {
+          "tier": "scaffold",
+          "source": "rule:refs"
+        }
+      },
+      "id": "npcvoice/tests-depends_on-src/npcvoice/train"
+    },
+    {
+      "id": "npcvoice/tests-verifies-src/npcvoice/train",
+      "kind": "verifies",
+      "from": "npcvoice/tests",
+      "to": "npcvoice/src/npcvoice/train",
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "tests/test_train.py",
+          "lines": [
+            169,
+            169
+          ]
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "domain/npcvoice-decider-training",
+      "kind": "domain",
+      "name": "Decider training",
+      "members": [
+        "npcvoice/data-private",
+        "npcvoice/huggingface",
+        "npcvoice/llama.cpp-converter",
+        "npcvoice/models",
+        "npcvoice/src/npcvoice/deciders",
+        "npcvoice/src/npcvoice/eval",
+        "npcvoice/src/npcvoice/extract",
+        "npcvoice/src/npcvoice/train"
+      ],
+      "summary": "What it takes to turn game dialogue into a fine-tuned decider.",
+      "notes": [
+        {
+          "aspect": "rule",
+          "text": "Nothing here trains on Jev's output; it may only label or filter eval data.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "docs/training.md",
+              "lines": [
+                10,
+                10
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "domain/npcvoice-voice-path",
+      "kind": "domain",
+      "name": "Voice path (phase 2)",
+      "members": [
+        "npcvoice/llama.cpp",
+        "npcvoice/src",
+        "npcvoice/src/npcvoice/audio",
+        "npcvoice/src/npcvoice/backends",
+        "npcvoice/src/npcvoice/deciders",
+        "npcvoice/src/npcvoice/io"
+      ],
+      "summary": "What a spoken command passes through, from microphone to NPC voice."
+    },
+    {
+      "id": "process/npcvoice-cli",
+      "kind": "process",
+      "name": "npcvoice command",
+      "members": [
+        "npcvoice/src",
+        "npcvoice/src/npcvoice/audio",
+        "npcvoice/src/npcvoice/backends",
+        "npcvoice/src/npcvoice/deciders",
+        "npcvoice/src/npcvoice/eval",
+        "npcvoice/src/npcvoice/extract",
+        "npcvoice/src/npcvoice/io",
+        "npcvoice/src/npcvoice/npc",
+        "npcvoice/src/npcvoice/rules",
+        "npcvoice/src/npcvoice/scene",
+        "npcvoice/src/npcvoice/train"
+      ],
+      "summary": "Every stage and tool runs inside the one Python process the command starts.",
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "The run config already has a transport setting, fixed to in-process, for moving stages to other machines later.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/config.py",
+              "lines": [
+                47,
+                47
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "process/npcvoice-llama-server",
+      "kind": "process",
+      "name": "llama-server",
+      "members": [
+        "npcvoice/llama.cpp"
+      ],
+      "summary": "Started by hand before any config that uses an LLM decider or teacher."
+    }
+  ],
+  "flows": [
+    {
+      "id": "npcvoice/ask-again",
+      "name": "The NPC asks the player to repeat",
+      "trigger": "The decider's confidence is under the voice config's threshold.",
+      "summary": "In voice play an unsure pick becomes a question instead of an action.",
+      "steps": [
+        {
+          "at": "npcvoice/src/npcvoice/deciders",
+          "caption": "The chain drops the pick and returns an unclear intent.",
+          "via": "npcvoice/src/npcvoice/deciders-depends_on-src/npcvoice/backends",
+          "why": "A wrong action costs the player more than repeating themselves.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/deciders/chain.py",
+              "lines": [
+                55,
+                55
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/src/npcvoice/npc",
+          "caption": "The player_unclear event fires the NPC's 'didn't catch that' move.",
+          "via": "npcvoice/src-depends_on-src/npcvoice/npc",
+          "why": "The scene stays in character while asking again.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "scenes/bg3/npcs/olak.yaml",
+              "lines": [
+                40,
+                42
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/src/npcvoice/io",
+          "caption": "The NPC asks the player to say it again.",
+          "via": "npcvoice/src-depends_on-src/npcvoice/io",
+          "why": "The player needs to hear that the turn did not count."
+        }
+      ],
+      "forks": {
+        "flow": "npcvoice/spoken-turn",
+        "after": 7,
+        "when": "Confidence is below min_confidence."
+      }
+    },
+    {
+      "id": "npcvoice/build-data",
+      "name": "A training set is built",
+      "trigger": "A developer runs npcvoice train build.",
+      "summary": "Teacher lines and menus are mixed into train and val, with the test scene guarded.",
+      "steps": [
+        {
+          "at": "npcvoice/src",
+          "caption": "The command loads the data config.",
+          "via": "npcvoice/a-harness-developer-calls-src",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/cli.py",
+              "lines": [
+                28,
+                28
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/src/npcvoice/train",
+          "caption": "The builder starts from a fixed seed.",
+          "via": "npcvoice/src-depends_on-src/npcvoice/train",
+          "why": "Mixing sources is the trainer's job.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/dataset.py",
+              "lines": [
+                154,
+                154
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/evalsets",
+          "caption": "The manifest names the held-out scene, whose items are dropped.",
+          "via": "npcvoice/src/npcvoice/train-depends_on-evalsets",
+          "why": "The test scene must stay unseen whatever the config says.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/dataset.py",
+              "lines": [
+                86,
+                86
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/data-private/menu-items",
+          "caption": "Menu items are read, minus the held-out scene's dialogs.",
+          "via": "npcvoice/src/npcvoice/train-reads-data-private/menu-items",
+          "why": "They add thousands of situations beyond the harness's own scenes.",
+          "carries": "menu items"
+        },
+        {
+          "at": "npcvoice/src/npcvoice/deciders",
+          "caption": "Each item is rendered through the decider's own prompt format, options shuffled.",
+          "via": "npcvoice/src/npcvoice/train-depends_on-src/npcvoice/deciders",
+          "why": "The model must train on exactly the prompt it will see in play.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/deciders/choice_format.py",
+              "lines": [
+                3,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/data-private/training-sets",
+          "caption": "Train, val and a stats file with skip reasons are written.",
+          "via": "npcvoice/src/npcvoice/train-writes-data-private/training-sets",
+          "why": "Training and the preview command read from here.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/dataset.py",
+              "lines": [
+                182,
+                182
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/decider-timeout",
+      "name": "The model server is too slow",
+      "trigger": "The decider call times out during a voice turn.",
+      "summary": "A stall is capped at the timeout, then keyword matching answers.",
+      "steps": [
+        {
+          "at": "npcvoice/src/npcvoice/backends",
+          "caption": "The timeout is recorded and raised to the decider.",
+          "via": "npcvoice/src/npcvoice/backends-calls-llama.cpp",
+          "why": "A failed request has no probabilities to read.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/backends/openai_compat.py",
+              "lines": [
+                54,
+                55
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/src/npcvoice/deciders",
+          "caption": "The chain catches the error and lets the keyword decider answer.",
+          "via": "npcvoice/src/npcvoice/deciders-depends_on-src/npcvoice/backends",
+          "why": "A rough answer now is better than a frozen turn.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/deciders/chain.py",
+              "lines": [
+                44,
+                46
+              ]
+            }
+          ]
+        }
+      ],
+      "forks": {
+        "flow": "npcvoice/spoken-turn",
+        "after": 7,
+        "when": "The request times out or the connection drops."
+      },
+      "rejoins": {
+        "flow": "npcvoice/spoken-turn",
+        "at": 8
+      }
+    },
+    {
+      "id": "npcvoice/eval-run",
+      "name": "A decider is scored",
+      "trigger": "A developer runs npcvoice eval or npcvoice bakeoff.",
+      "summary": "Every model comparison is this flow with a different run config.",
+      "steps": [
+        {
+          "at": "npcvoice/src",
+          "caption": "The command loads the run config that names the decider.",
+          "via": "npcvoice/a-harness-developer-calls-src",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/cli.py",
+              "lines": [
+                23,
+                23
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/src/npcvoice/eval",
+          "caption": "The runner builds the linker and decider and warms the model server up.",
+          "via": "npcvoice/src-depends_on-src/npcvoice/eval",
+          "why": "The first item's latency should not be a cold start.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/runner.py",
+              "lines": [
+                218,
+                218
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/evalsets",
+          "caption": "Eval items are read and split into dev and the held-out test scene.",
+          "via": "npcvoice/src/npcvoice/eval-depends_on-evalsets",
+          "why": "Scores need gold intents, kept apart from anything tuned on.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/schema.py",
+              "lines": [
+                166,
+                166
+              ]
+            }
+          ],
+          "carries": "utterances with gold intents"
+        },
+        {
+          "at": "npcvoice/src/npcvoice/scene",
+          "caption": "The world state each line was said in is rebuilt, and its gold answer is checked as legal.",
+          "via": "npcvoice/src/npcvoice/eval-depends_on-src/npcvoice/scene",
+          "why": "The same words mean different things in different states.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/runner.py",
+              "lines": [
+                227,
+                227
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/src/npcvoice/deciders",
+          "caption": "The decider answers and is timed. A failing call counts as a miss.",
+          "via": "npcvoice/src/npcvoice/eval-depends_on-src/npcvoice/deciders",
+          "why": "This is the one stage being compared.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/runner.py",
+              "lines": [
+                237,
+                237
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/runs",
+          "caption": "Report, scores by split and per-item predictions are written to a run folder.",
+          "via": "npcvoice/src/npcvoice/eval-writes-runs",
+          "why": "Later commands re-read predictions without running a model again.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/runner.py",
+              "lines": [
+                258,
+                258
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/export-gguf",
+      "name": "A tuned model is exported",
+      "trigger": "A developer runs npcvoice train merge, then train gguf.",
+      "summary": "From adapter to a quantized file llama-server can load.",
+      "steps": [
+        {
+          "at": "npcvoice/src",
+          "caption": "The merge and gguf commands are parsed.",
+          "via": "npcvoice/a-harness-developer-calls-src",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/cli.py",
+              "lines": [
+                150,
+                150
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/src/npcvoice/train",
+          "caption": "The exporter loads the base model on the CPU.",
+          "via": "npcvoice/src-depends_on-src/npcvoice/train",
+          "why": "Merging then needs no GPU.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/export.py",
+              "lines": [
+                45,
+                45
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/runs",
+          "caption": "The adapter and the name of its base model are read.",
+          "via": "npcvoice/src/npcvoice/train-reads-runs",
+          "why": "The adapter records which base it belongs to.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/export.py",
+              "lines": [
+                43,
+                43
+              ]
+            }
+          ],
+          "carries": "the LoRA adapter"
+        },
+        {
+          "at": "npcvoice/models",
+          "caption": "The merged weights and tokenizer files are saved.",
+          "via": "npcvoice/src/npcvoice/train-writes-models",
+          "why": "The converter needs a full model folder.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/export.py",
+              "lines": [
+                49,
+                49
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/llama.cpp-converter",
+          "caption": "llama.cpp's scripts convert and quantize it.",
+          "via": "npcvoice/src/npcvoice/train-calls-llama.cpp-converter",
+          "why": "llama-server only loads GGUF files.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/export.py",
+              "lines": [
+                109,
+                109
+              ]
+            }
+          ],
+          "carries": "the merged model"
+        },
+        {
+          "at": "npcvoice/models",
+          "caption": "The quantized GGUF is written beside the merged model.",
+          "via": "npcvoice/llama.cpp-converter-generates-models",
+          "why": "It is served on the decider's port like any other model."
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/extract-menus",
+      "name": "BG3 menus are collected",
+      "trigger": "A developer runs npcvoice extract menus.",
+      "summary": "Every dialogue menu in the game, minus the held-out scene's.",
+      "steps": [
+        {
+          "at": "npcvoice/src",
+          "caption": "The command is parsed with the path of the game install.",
+          "via": "npcvoice/a-harness-developer-calls-src",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/cli.py",
+              "lines": [
+                252,
+                252
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/src/npcvoice/extract",
+          "caption": "Barks and the held-out scene's dialogs are put on the exclude list.",
+          "via": "npcvoice/src-depends_on-src/npcvoice/extract",
+          "why": "The test scene must never reach training data.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/extract/cli.py",
+              "lines": [
+                99,
+                100
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/baldur-s-gate-3-install",
+          "caption": "Every remaining dialog file is read.",
+          "via": "npcvoice/src/npcvoice/extract-reads-baldur-s-gate-3-install",
+          "why": "Three scenes give a model too few situations to learn from.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/menus.py",
+              "lines": [
+                3,
+                3
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/src/npcvoice/train",
+          "caption": "NPC lines with two or more player options are kept as menus.",
+          "via": "npcvoice/src/npcvoice/extract-depends_on-src/npcvoice/train",
+          "why": "Each such line is a choice problem like the decider's.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/menus.py",
+              "lines": [
+                75,
+                75
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/data-private/menus",
+          "caption": "Unique menus are written as JSONL.",
+          "via": "npcvoice/src/npcvoice/train-writes-data-private/menus",
+          "why": "The teacher step reads them later.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/menus.py",
+              "lines": [
+                103,
+                105
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/extract-scenes",
+      "name": "Game dialogue is extracted",
+      "trigger": "A developer runs npcvoice extract scenes.",
+      "summary": "Dialog files for the three scenes become options, line banks and drafts.",
+      "steps": [
+        {
+          "at": "npcvoice/src",
+          "caption": "The command is parsed with the path of the game install.",
+          "via": "npcvoice/a-harness-developer-calls-src",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/cli.py",
+              "lines": [
+                252,
+                252
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/src/npcvoice/extract",
+          "caption": "The extractor opens the game through bg3forge and indexes its dialogs.",
+          "via": "npcvoice/src-depends_on-src/npcvoice/extract",
+          "why": "bg3forge can read the archives but drops the scripting this needs.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/extract/bg3.py",
+              "lines": [
+                9,
+                11
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/configs",
+          "caption": "A config says which dialog files belong to each scene.",
+          "via": "npcvoice/src/npcvoice/extract-depends_on-configs",
+          "why": "File names follow the quest, not the NPC.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "configs/extract/bg3_scenes.yaml",
+              "lines": [
+                4,
+                4
+              ]
+            }
+          ],
+          "carries": "dialog name patterns"
+        },
+        {
+          "at": "npcvoice/baldur-s-gate-3-install",
+          "caption": "The matching dialog graphs are read, with roll checks and text resolved.",
+          "via": "npcvoice/src/npcvoice/extract-reads-baldur-s-gate-3-install",
+          "why": "The game's own files hold the options and the DCs.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/extract/cli.py",
+              "lines": [
+                65,
+                65
+              ]
+            }
+          ],
+          "carries": "dialog graphs"
+        },
+        {
+          "at": "npcvoice/src/npcvoice/scene",
+          "caption": "Options whose skill and DC match exactly one scene action are mapped to it.",
+          "via": "npcvoice/src/npcvoice/extract-depends_on-src/npcvoice/scene",
+          "why": "The text is only useful if it lines up with the harness's actions.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/extract/bg3.py",
+              "lines": [
+                367,
+                369
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/data-private/extracted",
+          "caption": "Options, a line bank and a draft scene are written per scene.",
+          "via": "npcvoice/src/npcvoice/extract-writes-data-private/extracted",
+          "why": "Text derived from the game stays in the private folder.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/extract/cli.py",
+              "lines": [
+                83,
+                83
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/gen-menus",
+      "name": "Menus get spoken paraphrases",
+      "trigger": "A developer runs npcvoice train gen-menus.",
+      "summary": "The teacher writes how a player would say an option out loud.",
+      "steps": [
+        {
+          "at": "npcvoice/src",
+          "caption": "The command loads the menu generation config.",
+          "via": "npcvoice/a-harness-developer-calls-src",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/cli.py",
+              "lines": [
+                257,
+                257
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/src/npcvoice/train",
+          "caption": "The trainer prepares to sample menus, leaving out held-out dialogs again.",
+          "via": "npcvoice/src-depends_on-src/npcvoice/train",
+          "why": "The guard holds even if the menus file was made without it.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/cli.py",
+              "lines": [
+                37,
+                37
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/data-private/menus",
+          "caption": "A random sample of menus is read.",
+          "via": "npcvoice/src/npcvoice/train-reads-data-private/menus",
+          "why": "Each menu costs teacher calls, so only some are used.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/menus.py",
+              "lines": [
+                196,
+                196
+              ]
+            }
+          ],
+          "carries": "menus"
+        },
+        {
+          "at": "npcvoice/src/npcvoice/backends",
+          "caption": "The client asks for paraphrases of one or two options per menu.",
+          "via": "npcvoice/src/npcvoice/train-depends_on-src/npcvoice/backends",
+          "why": "The game has the option's text, not how someone would say it.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/menus.py",
+              "lines": [
+                225,
+                225
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/llama.cpp",
+          "caption": "The local teacher model writes the lines.",
+          "via": "npcvoice/src/npcvoice/backends-calls-llama.cpp",
+          "why": "The same teacher serves eval and training data.",
+          "carries": "paraphrases"
+        },
+        {
+          "at": "npcvoice/data-private/menu-items",
+          "caption": "Lines that are not read back verbatim are saved with the option they pick.",
+          "via": "npcvoice/src/npcvoice/train-writes-data-private/menu-items",
+          "why": "Copied option text would teach copying, not understanding.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/menus.py",
+              "lines": [
+                214,
+                214
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/label-turns",
+      "name": "Recordings become eval items",
+      "trigger": "A developer runs npcvoice record-label on a recording folder.",
+      "summary": "A person confirms or corrects what the decider picked.",
+      "steps": [
+        {
+          "at": "npcvoice/src",
+          "caption": "The command is given the recording folders.",
+          "via": "npcvoice/a-harness-developer-calls-src",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/cli.py",
+              "lines": [
+                120,
+                120
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/src/npcvoice/eval",
+          "caption": "The labeller opens each folder.",
+          "via": "npcvoice/src-depends_on-src/npcvoice/eval",
+          "why": "Labelling shares the eval item format.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/record.py",
+              "lines": [
+                110,
+                110
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/data-private/recordings",
+          "caption": "Turns without a label are read.",
+          "via": "npcvoice/src/npcvoice/eval-reads-data-private/recordings",
+          "why": "Work can stop and resume between turns.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/record.py",
+              "lines": [
+                115,
+                115
+              ]
+            }
+          ],
+          "carries": "recorded turns"
+        },
+        {
+          "at": "npcvoice/src/npcvoice/scene",
+          "caption": "The menu the player faced is rebuilt and shown.",
+          "via": "npcvoice/src/npcvoice/eval-depends_on-src/npcvoice/scene",
+          "why": "The labeller picks from the same options.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/record.py",
+              "lines": [
+                121,
+                121
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/data-private/recordings",
+          "caption": "Each answer is written straight away as an eval item pointing at its WAV.",
+          "via": "npcvoice/src/npcvoice/eval-writes-data-private/recordings",
+          "why": "Quitting halfway loses nothing.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/record.py",
+              "lines": [
+                146,
+                146
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/lora-train",
+      "name": "A decider is fine-tuned",
+      "trigger": "A developer runs npcvoice train lora.",
+      "summary": "A plain PyTorch loop that survives crashes and keeps the best adapter.",
+      "steps": [
+        {
+          "at": "npcvoice/src",
+          "caption": "The command loads the training config.",
+          "via": "npcvoice/a-harness-developer-calls-src",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/cli.py",
+              "lines": [
+                94,
+                94
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/src/npcvoice/train",
+          "caption": "A finished run with the same config is skipped.",
+          "via": "npcvoice/src-depends_on-src/npcvoice/train",
+          "why": "A job script can then be rerun from the top.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/lora.py",
+              "lines": [
+                279,
+                279
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/data-private/training-sets",
+          "caption": "Training and validation examples are read and tokenised.",
+          "via": "npcvoice/src/npcvoice/train-reads-data-private/training-sets",
+          "why": "The examples carry the prompts and the answer letters.",
+          "carries": "choice examples"
+        },
+        {
+          "at": "npcvoice/huggingface",
+          "caption": "The base model and its tokenizer are loaded.",
+          "via": "npcvoice/src/npcvoice/train-calls-huggingface",
+          "why": "LoRA trains a small adapter on top of an existing model.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/hf.py",
+              "lines": [
+                29,
+                29
+              ]
+            }
+          ],
+          "carries": "base weights"
+        },
+        {
+          "at": "npcvoice/src/npcvoice/train",
+          "caption": "Loss is taken on the answer tokens only.",
+          "via": "npcvoice/src/npcvoice/train-calls-huggingface",
+          "why": "Only the letter the decider reads matters.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/lora.py",
+              "lines": [
+                7,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/runs",
+          "caption": "Checkpoints are swapped in safely, and the adapter with the best val accuracy is kept.",
+          "via": "npcvoice/src/npcvoice/train-writes-runs",
+          "why": "A crash loses little, and the metric is the one the decider uses.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/train/lora.py",
+              "lines": [
+                136,
+                138
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/playthrough",
+      "name": "Scripted playthroughs run",
+      "trigger": "A developer runs npcvoice playthrough.",
+      "summary": "The phase 0 gate: scripted lines in, expected intents, moves and endings out.",
+      "steps": [
+        {
+          "at": "npcvoice/src",
+          "caption": "The command collects the scripts and turns trace files off.",
+          "via": "npcvoice/a-harness-developer-calls-src",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/cli.py",
+              "lines": [
+                196,
+                196
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/tests",
+          "caption": "A script gives each line to say, the forced dice and what should happen.",
+          "via": "npcvoice/src-depends_on-tests",
+          "why": "The expectations live in the script, not in code.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/playthrough.py",
+              "lines": [
+                110,
+                110
+              ]
+            }
+          ],
+          "carries": "scripted lines"
+        },
+        {
+          "at": "npcvoice/src/npcvoice/deciders",
+          "caption": "Each scripted line is decided exactly as typed play would be.",
+          "via": "npcvoice/src-depends_on-src/npcvoice/deciders",
+          "why": "The gate must exercise the real decider, not a stub.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/playthrough.py",
+              "lines": [
+                122,
+                122
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/src/npcvoice/rules",
+          "caption": "The check is resolved with the forced result or queued rolls.",
+          "via": "npcvoice/src-depends_on-src/npcvoice/rules",
+          "why": "Forced dice make a chance-based scene repeatable.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/playthrough.py",
+              "lines": [
+                119,
+                119
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/src/npcvoice/npc",
+          "caption": "NPC moves fire and are compared with the moves the script expects.",
+          "via": "npcvoice/src-depends_on-src/npcvoice/npc",
+          "why": "A scene only passes if its characters react as written.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/playthrough.py",
+              "lines": [
+                80,
+                80
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/record-turns",
+      "name": "Spoken turns are recorded",
+      "trigger": "A player starts voice play with --record.",
+      "summary": "Live speech is saved for later labelling.",
+      "steps": [
+        {
+          "at": "npcvoice/src",
+          "caption": "The voice loop creates a recorder for the scene.",
+          "via": "npcvoice/a-player-calls-src",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/cli.py",
+              "lines": [
+                136,
+                136
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/src/npcvoice/eval",
+          "caption": "The world state is captured before the turn and the decider's pick after it.",
+          "via": "npcvoice/src-depends_on-src/npcvoice/eval",
+          "why": "A label only makes sense with the state the line answered.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/record.py",
+              "lines": [
+                46,
+                49
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/data-private/recordings",
+          "caption": "The WAV and one row per turn are saved.",
+          "via": "npcvoice/src/npcvoice/eval-writes-data-private/recordings",
+          "why": "Synthetic voices cannot stand in for real speech.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/record.py",
+              "lines": [
+                3,
+                3
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/spoken-turn",
+      "name": "A player speaks a command",
+      "trigger": "A player talks into the microphone during a voice scene.",
+      "summary": "The same turn with sound at both ends and a language model choosing.",
+      "steps": [
+        {
+          "at": "npcvoice/src",
+          "caption": "The voice loop starts listening and mutes the mic while an NPC talks.",
+          "via": "npcvoice/a-player-calls-src",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/cli.py",
+              "lines": [
+                141,
+                141
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/src/npcvoice/audio",
+          "caption": "Silence after speech closes the segment.",
+          "via": "npcvoice/src-depends_on-src/npcvoice/audio",
+          "why": "Nothing can be recognised until the player has stopped talking.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/audio/vad.py",
+              "lines": [
+                61,
+                61
+              ]
+            }
+          ],
+          "carries": "a speech segment"
+        },
+        {
+          "at": "npcvoice/src/npcvoice/io",
+          "caption": "Parakeet or Whisper turns the segment into text, with scene names offered as bias.",
+          "via": "npcvoice/src-depends_on-src/npcvoice/io",
+          "why": "The decider reads text, and recognition is timed inside the turn.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/io/asr.py",
+              "lines": [
+                59,
+                66
+              ]
+            }
+          ],
+          "carries": "a transcript"
+        },
+        {
+          "at": "npcvoice/src",
+          "caption": "The linker matches misheard words to the names present in the scene.",
+          "via": "npcvoice/src-depends_on-src/npcvoice/io",
+          "why": "Speech recognition gets fantasy names wrong.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/linker.py",
+              "lines": [
+                63,
+                63
+              ]
+            }
+          ],
+          "carries": "entity mentions"
+        },
+        {
+          "at": "npcvoice/src/npcvoice/deciders",
+          "caption": "llm_choice builds a lettered menu of the legal actions.",
+          "via": "npcvoice/src-depends_on-src/npcvoice/deciders",
+          "why": "A single letter is faster to score than generated JSON.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/deciders/llm_choice.py",
+              "lines": [
+                170,
+                171
+              ]
+            }
+          ],
+          "carries": "a lettered prompt"
+        },
+        {
+          "at": "npcvoice/src/npcvoice/backends",
+          "caption": "The client asks for the log-probabilities of the next token.",
+          "via": "npcvoice/src/npcvoice/deciders-depends_on-src/npcvoice/backends",
+          "why": "All model traffic goes through one shared, traced connection.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/backends/openai_compat.py",
+              "lines": [
+                125,
+                125
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/llama.cpp",
+          "caption": "The local model scores the letters in one pass.",
+          "via": "npcvoice/src/npcvoice/backends-calls-llama.cpp",
+          "why": "The model runs in its own server process on the GPU.",
+          "carries": "letter probabilities"
+        },
+        {
+          "at": "npcvoice/src/npcvoice/rules",
+          "caption": "The picked action is validated and rolled.",
+          "via": "npcvoice/src-depends_on-src/npcvoice/rules",
+          "why": "The model picks an intent and never decides success.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/rules/engine.py",
+              "lines": [
+                6,
+                7
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/src/npcvoice/npc",
+          "caption": "The NPC picks a move and a line.",
+          "via": "npcvoice/src-depends_on-src/npcvoice/npc",
+          "why": "Characters react to the result of the roll.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/pipeline.py",
+              "lines": [
+                134,
+                134
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/src/npcvoice/io",
+          "caption": "Kokoro speaks the line on a worker thread, in the NPC's own voice.",
+          "via": "npcvoice/src-depends_on-src/npcvoice/io",
+          "why": "The turn ends when the line is queued, so speech does not add latency.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/io/tts.py",
+              "lines": [
+                3,
+                3
+              ]
+            }
+          ],
+          "carries": "spoken audio"
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/teacher-gen",
+      "name": "A teacher model writes player lines",
+      "trigger": "A developer runs npcvoice gen.",
+      "summary": "Game files hold what NPCs say, so the player side is generated.",
+      "steps": [
+        {
+          "at": "npcvoice/src",
+          "caption": "The command loads the generation config and picks the scenes.",
+          "via": "npcvoice/a-harness-developer-calls-src",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/cli.py",
+              "lines": [
+                69,
+                69
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/src/npcvoice/eval",
+          "caption": "Reachable setups are enumerated from each beat and the flags actions need.",
+          "via": "npcvoice/src-depends_on-src/npcvoice/eval",
+          "why": "Lines are needed for every state a scene can be in.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/gen/teacher.py",
+              "lines": [
+                115,
+                129
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/src/npcvoice/scene",
+          "caption": "Each setup yields its legal candidates.",
+          "via": "npcvoice/src/npcvoice/eval-depends_on-src/npcvoice/scene",
+          "why": "Each candidate is the gold answer for the lines written for it.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/gen/teacher.py",
+              "lines": [
+                280,
+                280
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/src/npcvoice/backends",
+          "caption": "The client asks for styled lines, negatives and two-action commands as JSON.",
+          "via": "npcvoice/src/npcvoice/eval-depends_on-src/npcvoice/backends",
+          "why": "The teacher is reached like any other model server.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/gen/teacher.py",
+              "lines": [
+                256,
+                256
+              ]
+            }
+          ],
+          "carries": "a teacher prompt"
+        },
+        {
+          "at": "npcvoice/llama.cpp",
+          "caption": "The local 9B teacher model writes the lines.",
+          "via": "npcvoice/src/npcvoice/backends-calls-llama.cpp",
+          "why": "A local model costs nothing per token.",
+          "carries": "player lines"
+        },
+        {
+          "at": "npcvoice/evalsets",
+          "caption": "Deduplicated lines, with misheard copies added, are saved as one JSONL per scene.",
+          "via": "npcvoice/src/npcvoice/eval-generates-evalsets",
+          "why": "The generated set is the fairer test, since its wording is not the scene author's.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "docs/phase1.md",
+              "lines": [
+                34,
+                36
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/typed-turn",
+      "name": "A player types a line",
+      "trigger": "A player types what they would say at the play prompt.",
+      "summary": "One turn with no models: menu, keyword match, dice, NPC reply.",
+      "steps": [
+        {
+          "at": "npcvoice/src",
+          "caption": "The typed line becomes an utterance and a new turn begins.",
+          "via": "npcvoice/a-player-calls-src",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/cli.py",
+              "lines": [
+                120,
+                120
+              ]
+            }
+          ],
+          "carries": "the typed line"
+        },
+        {
+          "at": "npcvoice/src/npcvoice/scene",
+          "caption": "Every action that is legal right now is listed with its possible targets.",
+          "via": "npcvoice/src-depends_on-src/npcvoice/scene",
+          "why": "Deciders may only choose from what the scene allows at this moment.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/scene/context.py",
+              "lines": [
+                136,
+                151
+              ]
+            }
+          ],
+          "carries": "the menu of candidates"
+        },
+        {
+          "at": "npcvoice/src/npcvoice/deciders",
+          "caption": "The chain tries an option number first, then keyword matching.",
+          "via": "npcvoice/src/npcvoice/deciders-depends_on-src/npcvoice/scene",
+          "why": "The words have to be matched to one of those candidates.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "configs/phase0.yaml",
+              "lines": [
+                15,
+                16
+              ]
+            }
+          ],
+          "carries": "an intent"
+        },
+        {
+          "at": "npcvoice/src/npcvoice/rules",
+          "caption": "The intent is validated, a d20 is rolled against the DC and effects are applied.",
+          "via": "npcvoice/src-depends_on-src/npcvoice/rules",
+          "why": "Only the rules engine may say whether the attempt succeeds.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/rules/engine.py",
+              "lines": [
+                91,
+                91
+              ]
+            }
+          ],
+          "carries": "events"
+        },
+        {
+          "at": "npcvoice/src/npcvoice/npc",
+          "caption": "Each NPC picks at most one move for the events, and that move gets a line.",
+          "via": "npcvoice/src-depends_on-src/npcvoice/npc",
+          "why": "NPCs answer what happened, not what was said.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/npc/brain.py",
+              "lines": [
+                52,
+                52
+              ]
+            }
+          ],
+          "carries": "an NPC line"
+        },
+        {
+          "at": "npcvoice/runs",
+          "caption": "The whole turn and its stage timings are appended to trace.jsonl.",
+          "via": "npcvoice/src-writes-runs",
+          "why": "Latency per stage is what the harness exists to compare.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/tracing.py",
+              "lines": [
+                42,
+                46
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/voice-eval",
+      "name": "A decider is scored from speech",
+      "trigger": "A developer runs npcvoice voice-eval.",
+      "summary": "Eval lines are spoken, heard and decided, to price what speech costs.",
+      "steps": [
+        {
+          "at": "npcvoice/src",
+          "caption": "The command loads a voice config and an eval set.",
+          "via": "npcvoice/a-harness-developer-calls-src",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/cli.py",
+              "lines": [
+                90,
+                90
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/src/npcvoice/eval",
+          "caption": "A voice is picked for the item, and a cached WAV is reused if there is one.",
+          "via": "npcvoice/src-depends_on-src/npcvoice/eval",
+          "why": "The test has to be repeatable without anyone talking.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/voice.py",
+              "lines": [
+                126,
+                126
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/src/npcvoice/io",
+          "caption": "Kokoro synthesises the line when no WAV is cached.",
+          "via": "npcvoice/src/npcvoice/eval-depends_on-src/npcvoice/io",
+          "why": "There is no audio for this voice and line yet.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/voice.py",
+              "lines": [
+                127,
+                127
+              ]
+            }
+          ],
+          "condition": "No cached or recorded WAV exists."
+        },
+        {
+          "at": "npcvoice/src/npcvoice/audio",
+          "caption": "The audio is replayed through the configured VAD on a simulated clock.",
+          "via": "npcvoice/src/npcvoice/eval-depends_on-src/npcvoice/audio",
+          "why": "The endpoint wait must be measured as it would be live.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/voice.py",
+              "lines": [
+                149,
+                149
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/src/npcvoice/io",
+          "caption": "Speech recognition transcribes each segment.",
+          "via": "npcvoice/src/npcvoice/io-depends_on-src/npcvoice/audio",
+          "why": "Word errors are part of what is being measured.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/voice.py",
+              "lines": [
+                152,
+                152
+              ]
+            }
+          ],
+          "carries": "a transcript"
+        },
+        {
+          "at": "npcvoice/src/npcvoice/deciders",
+          "caption": "The transcript and the clean text are both decided.",
+          "via": "npcvoice/src/npcvoice/eval-depends_on-src/npcvoice/deciders",
+          "why": "The gap between the two is what recognition costs.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/voice.py",
+              "lines": [
+                168,
+                168
+              ]
+            }
+          ]
+        },
+        {
+          "at": "npcvoice/runs",
+          "caption": "Word error rate, accuracy and latency percentiles are written out.",
+          "via": "npcvoice/src/npcvoice/eval-writes-runs",
+          "why": "Runs with different speech models are compared side by side.",
+          "evidence": [
+            {
+              "source": "npcvoice",
+              "path": "src/npcvoice/eval/voice.py",
+              "lines": [
+                178,
+                178
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "id": "npcvoice/player-talks-past-olak",
+      "name": "A player talks their way past a goblin",
+      "actor": "a player",
+      "summary": "A voice session at the goblin camp gate, from the first challenge to the end of the scene.",
+      "beats": [
+        {
+          "kind": "moment",
+          "caption": "The player puts on headphones and starts the scene. Olak blocks the gate.",
+          "at": "npcvoice/scenes"
+        },
+        {
+          "kind": "repeat",
+          "label": "once per thing the player says",
+          "beats": [
+            {
+              "kind": "moment",
+              "caption": "The player says what they would really say to him."
+            },
+            {
+              "kind": "flow",
+              "flow": "npcvoice/spoken-turn",
+              "caption": "The words become an action, a roll and an answer."
+            },
+            {
+              "kind": "choice",
+              "branches": [
+                {
+                  "when": "the model is unsure what was meant",
+                  "beats": [
+                    {
+                      "kind": "flow",
+                      "flow": "npcvoice/ask-again",
+                      "caption": "Olak asks them to say it properly."
+                    }
+                  ]
+                },
+                {
+                  "when": "the model server stalls",
+                  "beats": [
+                    {
+                      "kind": "flow",
+                      "flow": "npcvoice/decider-timeout",
+                      "caption": "Keyword matching answers in its place."
+                    }
+                  ]
+                },
+                {
+                  "when": "otherwise",
+                  "beats": []
+                }
+              ],
+              "notes": [
+                {
+                  "aspect": "when",
+                  "text": "Voice configs use a 0.6 confidence threshold and a 0.3 second timeout.",
+                  "evidence": [
+                    {
+                      "source": "npcvoice",
+                      "path": "configs/voice/play_tuned.yaml",
+                      "lines": [
+                        35,
+                        35
+                      ]
+                    },
+                    {
+                      "source": "npcvoice",
+                      "path": "configs/voice/play_tuned.yaml",
+                      "lines": [
+                        42,
+                        42
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "moment",
+          "caption": "The scene ends: in the camp, painted or not, in a fight, or walking away.",
+          "at": "npcvoice/scenes"
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/developer-picks-decider",
+      "name": "A developer finds the best decider",
+      "actor": "a harness developer",
+      "summary": "From a hand-written baseline to accuracy measured on generated and spoken lines.",
+      "beats": [
+        {
+          "kind": "flow",
+          "flow": "npcvoice/playthrough",
+          "caption": "The scenes are confirmed to play end to end."
+        },
+        {
+          "kind": "flow",
+          "flow": "npcvoice/teacher-gen",
+          "caption": "A larger, less biased eval set is written by a teacher model."
+        },
+        {
+          "kind": "moment",
+          "caption": "The developer spot-checks about 30 lines per scene.",
+          "at": "npcvoice/evalsets"
+        },
+        {
+          "kind": "repeat",
+          "label": "once per decider config",
+          "beats": [
+            {
+              "kind": "flow",
+              "flow": "npcvoice/eval-run",
+              "caption": "The decider is scored and timed on the same items."
+            }
+          ],
+          "notes": [
+            {
+              "aspect": "how",
+              "text": "The bakeoff command loops over the configs and carries on if one backend is broken.",
+              "evidence": [
+                {
+                  "source": "npcvoice",
+                  "path": "src/npcvoice/eval/cli.py",
+                  "lines": [
+                    43,
+                    43
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "flow",
+          "flow": "npcvoice/voice-eval",
+          "caption": "The winner is tested again from speech."
+        },
+        {
+          "kind": "moment",
+          "caption": "The developer reads the report and picks a model and a threshold.",
+          "at": "npcvoice/runs"
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/developer-trains-decider",
+      "name": "A developer trains a better decider",
+      "actor": "a harness developer",
+      "summary": "Game dialogue becomes training data, and training data becomes a served model.",
+      "beats": [
+        {
+          "kind": "flow",
+          "flow": "npcvoice/extract-scenes",
+          "caption": "The game's wording for the scenes is extracted."
+        },
+        {
+          "kind": "flow",
+          "flow": "npcvoice/extract-menus",
+          "caption": "Every dialogue menu in the game is collected."
+        },
+        {
+          "kind": "flow",
+          "flow": "npcvoice/gen-menus",
+          "caption": "A teacher says those options out loud, over about two hours."
+        },
+        {
+          "kind": "flow",
+          "flow": "npcvoice/build-data",
+          "caption": "Everything is mixed, with the test scene kept out."
+        },
+        {
+          "kind": "moment",
+          "caption": "The developer stops the teacher to free the GPU."
+        },
+        {
+          "kind": "flow",
+          "flow": "npcvoice/lora-train",
+          "caption": "The model trains for one to four hours."
+        },
+        {
+          "kind": "flow",
+          "flow": "npcvoice/export-gguf",
+          "caption": "The best adapter becomes a file llama-server can load."
+        },
+        {
+          "kind": "moment",
+          "caption": "The developer serves the new model on the decider's port.",
+          "at": "npcvoice/llama.cpp"
+        },
+        {
+          "kind": "flow",
+          "flow": "npcvoice/eval-run",
+          "caption": "The held-out scene shows whether the tuning generalises."
+        }
+      ]
+    },
+    {
+      "id": "npcvoice/recordings-become-evals",
+      "name": "Real speech becomes a test",
+      "actor": "a player, then a harness developer",
+      "summary": "A play session is recorded, labelled and replayed as eval data.",
+      "beats": [
+        {
+          "kind": "together",
+          "tracks": [
+            {
+              "label": "the player",
+              "beats": [
+                {
+                  "kind": "flow",
+                  "flow": "npcvoice/spoken-turn",
+                  "caption": "The player talks to an NPC as usual."
+                }
+              ]
+            },
+            {
+              "label": "the recorder",
+              "beats": [
+                {
+                  "kind": "flow",
+                  "flow": "npcvoice/record-turns",
+                  "caption": "Each turn's audio and state are saved."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "moment",
+          "caption": "The developer listens back and recalls what was meant.",
+          "at": "npcvoice/data-private/recordings"
+        },
+        {
+          "kind": "flow",
+          "flow": "npcvoice/label-turns",
+          "caption": "Each turn gets its correct answer."
+        },
+        {
+          "kind": "flow",
+          "flow": "npcvoice/voice-eval",
+          "caption": "The recordings are played in place of a synthetic voice."
+        }
+      ]
+    }
+  ],
+  "constraints": [
+    {
+      "id": "npcvoice/extract-writes-only-private",
+      "text": "Extraction writes nothing into the repository's own folders, only private data.",
+      "forbid_from": {
+        "entity": "npcvoice/src/npcvoice/extract"
+      },
+      "forbid_to": {
+        "kind": "package"
+      },
+      "kinds": [
+        "writes",
+        "generates"
+      ],
+      "evidence": [
+        {
+          "source": "npcvoice",
+          "path": "src/npcvoice/extract/bg3.py",
+          "lines": [
+            4,
+            5
+          ]
+        }
+      ]
+    }
+  ],
+  "metric_defs": {
+    "loc": {
+      "label": "Lines of code",
+      "unit": "lines"
+    }
+  },
+  "styles": [
+    {
+      "match": {
+        "kind": [
+          "repository",
+          "package",
+          "module"
+        ]
+      },
+      "visual": {
+        "params": {
+          "height": {
+            "bind": "metrics.loc",
+            "scale": "log",
+            "range": [
+              0.4,
+              8
+            ]
+          }
+        }
+      }
+    },
+    {
+      "match": {
+        "kind": [
+          "repository",
+          "package",
+          "module"
+        ]
+      },
+      "visual": {
+        "params": {
+          "color": {
+            "bind": "tech.0",
+            "scale": "categorical"
+          }
+        }
+      }
+    },
+    {
+      "match": {
+        "kind": [
+          "package",
+          "module",
+          "symbol"
+        ],
+        "tags": "hub"
+      },
+      "visual": {
+        "shape": "hub"
+      }
+    },
+    {
+      "match": {
+        "kind": [
+          "package",
+          "module",
+          "symbol"
+        ],
+        "tags": "entry-point"
+      },
+      "visual": {
+        "shape": "beacon",
+        "params": {
+          "emphasis": 0.6,
+          "label": "always"
+        }
+      }
+    },
+    {
+      "match": {
+        "kind": [
+          "package",
+          "module",
+          "symbol"
+        ],
+        "tags": "minor-entry"
+      },
+      "visual": {
+        "shape": "beacon",
+        "params": {
+          "emphasis": 0.2,
+          "opacity": 0.7
+        }
+      }
+    },
+    {
+      "match": {
+        "kind": "interface"
+      },
+      "visual": {
+        "params": {
+          "emphasis": 0.6,
+          "label": "always"
+        }
+      }
+    },
+    {
+      "match": {
+        "tags": "standalone"
+      },
+      "visual": {
+        "params": {
+          "opacity": 0.6
+        }
+      }
+    },
+    {
+      "match": {
+        "origin": "generated"
+      },
+      "visual": {
+        "params": {
+          "surface": "hologram"
+        }
+      }
+    },
+    {
+      "match": {
+        "origin": "vendored"
+      },
+      "visual": {
+        "params": {
+          "opacity": 0.5
+        }
+      }
+    },
+    {
+      "match": {
+        "tags": "tests"
+      },
+      "visual": {
+        "params": {
+          "opacity": 0.45
+        }
+      }
+    },
+    {
+      "match": {
+        "tags": [
+          "tooling",
+          "ci"
+        ]
+      },
+      "visual": {
+        "params": {
+          "surface": "striped"
+        }
+      }
+    },
+    {
+      "match": {
+        "kind": "external_service"
+      },
+      "visual": {
+        "params": {
+          "color": "muted"
+        }
+      }
+    },
+    {
+      "applies_to": "relationships",
+      "match": {
+        "kind": "calls"
+      },
+      "visual": {
+        "params": {
+          "flow": "forward"
+        }
+      }
+    },
+    {
+      "applies_to": "relationships",
+      "match": {
+        "kind": "notifies"
+      },
+      "visual": {
+        "params": {
+          "color": "accent-4",
+          "flow": "forward"
+        }
+      }
+    },
+    {
+      "applies_to": "relationships",
+      "match": {
+        "kind": [
+          "reads",
+          "writes"
+        ]
+      },
+      "visual": {
+        "params": {
+          "color": "accent-3",
+          "flow": "forward"
+        }
+      }
+    },
+    {
+      "applies_to": "relationships",
+      "match": {
+        "kind": [
+          "publishes",
+          "consumes",
+          "generates"
+        ]
+      },
+      "visual": {
+        "params": {
+          "color": "accent-2",
+          "lift": 2
+        }
+      }
+    },
+    {
+      "applies_to": "groups",
+      "match": {
+        "kind": "layer"
+      },
+      "visual": {
+        "params": {
+          "color": "muted"
+        }
+      }
+    }
+  ],
+  "layout": {
+    "strategy": "circuit",
+    "seed": 7
+  },
+  "homes": [
+    {
+      "id": "scene",
+      "for": "scene",
+      "aliases": [
+        "encounter",
+        "level"
+      ],
+      "where": "scenes/bg3/**",
+      "name": "{scene}.yaml",
+      "summary": "One YAML file per scene. Its id must match the file name.",
+      "example": "scenes/bg3/olak_checkpoint.yaml",
+      "recipe": "add-a-scene",
+      "status": "proposed",
+      "source": "npcvoice",
+      "entity": "npcvoice/scenes",
+      "health": {
+        "files": 12,
+        "follow": 12,
+        "outliers": [],
+        "why": {}
+      }
+    },
+    {
+      "id": "npc",
+      "for": "NPC",
+      "aliases": [
+        "character",
+        "persona",
+        "npc lines"
+      ],
+      "where": "scenes/bg3/npcs/",
+      "name": "{npc}.yaml",
+      "summary": "Persona, moves and lines for one character.",
+      "example": "scenes/bg3/npcs/olak.yaml",
+      "status": "proposed",
+      "source": "npcvoice",
+      "entity": "npcvoice/scenes",
+      "health": {
+        "files": 8,
+        "follow": 8,
+        "outliers": [],
+        "why": {}
+      }
+    },
+    {
+      "id": "playthrough",
+      "for": "scripted playthrough",
+      "aliases": [
+        "scene test",
+        "walkthrough"
+      ],
+      "where": "tests/playthroughs/",
+      "name": "{script}.yaml",
+      "summary": "Lines to say, forced dice and what should happen.",
+      "example": "tests/playthroughs/olak_lie_then_paint.yaml",
+      "status": "proposed",
+      "source": "npcvoice",
+      "entity": "npcvoice/tests",
+      "health": {
+        "files": 15,
+        "follow": 15,
+        "outliers": [],
+        "why": {}
+      }
+    },
+    {
+      "id": "decider-config",
+      "for": "decider config",
+      "aliases": [
+        "bake-off config",
+        "model config"
+      ],
+      "where": "configs/bakeoff/",
+      "name": "{decider}.yaml",
+      "summary": "One run config per decider being compared.",
+      "example": "configs/bakeoff/llm_choice.yaml",
+      "status": "proposed",
+      "source": "npcvoice",
+      "entity": "npcvoice/configs",
+      "health": {
+        "files": 11,
+        "follow": 11,
+        "outliers": [],
+        "why": {}
+      }
+    }
+  ],
+  "terms": [
+    {
+      "term": "Decider",
+      "means": "The stage that maps what the player said onto one of the actions that are legal right now.",
+      "maps": [
+        "npcvoice/src/npcvoice/deciders"
+      ],
+      "status": "proposed"
+    },
+    {
+      "term": "Candidate",
+      "means": "One concrete legal action with its arguments filled in, shown to the decider as a menu line.",
+      "maps": [
+        "npcvoice/src/npcvoice/scene"
+      ],
+      "status": "proposed"
+    },
+    {
+      "term": "Beat",
+      "means": "A named stage of a scene. Moving to another beat changes which actions are legal.",
+      "maps": [
+        "npcvoice/scenes"
+      ],
+      "status": "proposed"
+    },
+    {
+      "term": "Linker",
+      "means": "The stage that matches possibly misheard words to names present in the scene.",
+      "maps": [
+        "npcvoice/src"
+      ],
+      "status": "proposed"
+    },
+    {
+      "term": "Endpoint",
+      "means": "The moment silence has lasted long enough to decide the player has stopped talking.",
+      "maps": [
+        "npcvoice/src/npcvoice/audio"
+      ],
+      "status": "proposed"
+    },
+    {
+      "term": "Held-out scene",
+      "means": "A scene kept out of prompt tuning, examples and training, so it measures generalisation.",
+      "maps": [
+        "npcvoice/evalsets"
+      ],
+      "status": "proposed"
+    },
+    {
+      "term": "Teacher",
+      "means": "The larger local model that writes player lines for eval and training data.",
+      "maps": [
+        "npcvoice/src/npcvoice/eval"
+      ],
+      "status": "proposed"
+    }
+  ],
+  "guides": [
+    {
+      "id": "add-a-scene",
+      "kind": "recipe",
+      "name": "Add a scene",
+      "for": [
+        "designer",
+        "writer"
+      ],
+      "beats": [
+        {
+          "caption": "Describe who is present, the beats, the actions with their checks, and the outcomes.",
+          "notes": [],
+          "kind": "edit",
+          "home": "scene"
+        },
+        {
+          "caption": "Give each character moves triggered by events, and lines for each move.",
+          "notes": [],
+          "kind": "edit",
+          "home": "npc"
+        },
+        {
+          "caption": "Script playthroughs that reach at least three different outcomes.",
+          "notes": [],
+          "kind": "edit",
+          "home": "playthrough"
+        }
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "add-a-decider",
+      "kind": "recipe",
+      "name": "Add a decider",
+      "for": [
+        "programmer",
+        "contributor"
+      ],
+      "beats": [
+        {
+          "caption": "Write a class with a decide method and register it under a short name.",
+          "notes": [],
+          "kind": "edit",
+          "at": "npcvoice/src/npcvoice/deciders",
+          "show": {
+            "source": "npcvoice",
+            "path": "src/npcvoice/deciders/menu.py",
+            "lines": [
+              20,
+              20
+            ]
+          }
+        },
+        {
+          "caption": "Add the module to the built-in list, or name it under plugins in a run config.",
+          "notes": [],
+          "kind": "edit",
+          "at": "npcvoice/src",
+          "show": {
+            "source": "npcvoice",
+            "path": "src/npcvoice/registry.py",
+            "lines": [
+              89,
+              89
+            ]
+          }
+        },
+        {
+          "caption": "Add a run config that picks it, then compare it with the bakeoff command.",
+          "notes": [],
+          "kind": "edit",
+          "home": "decider-config"
+        }
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "start-here",
+      "kind": "tour",
+      "name": "Start here",
+      "for": [
+        "newcomer"
+      ],
+      "beats": [
+        {
+          "caption": "The turn loop: every stage is called from here, once per player turn.",
+          "notes": [],
+          "kind": "stop",
+          "at": "npcvoice/src",
+          "show": {
+            "source": "npcvoice",
+            "path": "src/npcvoice/pipeline.py",
+            "lines": [
+              74,
+              74
+            ]
+          }
+        },
+        {
+          "caption": "Scenes are data: entities, beats, actions and outcomes.",
+          "notes": [],
+          "kind": "stop",
+          "at": "npcvoice/scenes"
+        },
+        {
+          "caption": "Turns a scene and the world state into the menu of what is legal now.",
+          "notes": [],
+          "kind": "stop",
+          "at": "npcvoice/src/npcvoice/scene"
+        },
+        {
+          "caption": "Picks one item from that menu. This is the part the project compares.",
+          "notes": [],
+          "kind": "stop",
+          "at": "npcvoice/src/npcvoice/deciders"
+        },
+        {
+          "caption": "Rolls the dice. No model has a say in success.",
+          "notes": [],
+          "kind": "stop",
+          "at": "npcvoice/src/npcvoice/rules"
+        },
+        {
+          "caption": "Characters react to what happened with one move and one line.",
+          "notes": [],
+          "kind": "stop",
+          "at": "npcvoice/src/npcvoice/npc"
+        },
+        {
+          "caption": "Replays known lines through the deciders and scores them.",
+          "notes": [],
+          "kind": "stop",
+          "at": "npcvoice/src/npcvoice/eval"
+        }
+      ],
+      "status": "proposed"
+    }
+  ]
+}

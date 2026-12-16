@@ -11,7 +11,7 @@
 [atlas.code-atlas]
 title = "CodeAtlas"
 repo = "CodeAtlas"
-atlas = "src/codeatlas/showcase/codeatlas.atlas.json"
+atlas = ".codeatlas/codeatlas.atlas.json"
 source = "codeatlas"
 
 [atlas.personal-site]

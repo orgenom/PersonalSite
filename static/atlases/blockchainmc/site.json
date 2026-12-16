@@ -1,11 +1,11 @@
 {
   "site_version": 1,
   "title": "BlockchainMC",
-  "atlas": "atlas/blockchainmc-55db60cf93.atlas.json",
-  "vocab": "vocab-55db60cf93.json",
-  "overlay": "atlas/blockchainmc-55db60cf93.overlay.json",
-  "published_at": "2026-12-15T23:20:03Z",
-  "generated_at": "2026-12-14T19:21:07Z",
+  "atlas": "atlas/blockchainmc-1ad670d9c4.atlas.json",
+  "vocab": "vocab-1ad670d9c4.json",
+  "overlay": "atlas/blockchainmc-1ad670d9c4.overlay.json",
+  "published_at": "2026-12-16T19:58:40Z",
+  "generated_at": "2026-12-16T19:43:03Z",
   "sources": [
     {
       "id": "bmc",

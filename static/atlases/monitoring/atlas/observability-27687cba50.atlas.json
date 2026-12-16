@@ -1,0 +1,4503 @@
+{
+  "$schema": "https://codeatlas.dev/schema/atlas/v0.2/atlas.schema.json",
+  "atlas_version": "0.2.0",
+  "meta": {
+    "title": "Observability",
+    "generated_at": "2026-12-16T19:43:01Z",
+    "generator": {
+      "name": "codeatlas-skill",
+      "version": "0.5.0",
+      "model": "claude-opus-5-5",
+      "profile": "claude",
+      "x-ids": "canonical"
+    }
+  },
+  "extensions": [
+    {
+      "pack": "core",
+      "version": "0.1"
+    }
+  ],
+  "sources": [
+    {
+      "id": "obs",
+      "kind": "git",
+      "url": "https://github.com/orgenom/Observability",
+      "revision": "6e7e014",
+      "url_template": "{url}/blob/{revision}/{path}#L{start}-L{end}",
+      "ignore": [
+        "**/*.md",
+        "**/*.markdown",
+        "**/*.rst",
+        "**/LICENSE",
+        "**/LICENSE.*",
+        "**/NOTICE",
+        "**/CODEOWNERS",
+        "**/.gitignore",
+        "**/.gitattributes",
+        "**/.dockerignore",
+        ".chloggen/**",
+        ".github/ISSUE_TEMPLATE/**",
+        ".github/PULL_REQUEST_TEMPLATE*",
+        "**/*.lock",
+        "**/*.lockfile",
+        "**/package-lock.json",
+        "**/packages.lock.json",
+        "**/pnpm-lock.yaml",
+        "**/go.sum",
+        "**/Gemfile.lock",
+        "**/composer.lock",
+        "**/gradlew",
+        "**/gradlew.bat",
+        "**/gradle/wrapper/**",
+        "**/*.png",
+        "**/*.jpg",
+        "**/*.jpeg",
+        "**/*.gif",
+        "**/*.ico",
+        "**/*.svg",
+        "**/*.webp",
+        "**/*.ttf",
+        "**/*.otf",
+        "**/*.woff",
+        "**/*.woff2",
+        "**/*.eot",
+        "**/.markdownlint*",
+        "**/.yamllint*",
+        "**/.yamlignore",
+        "**/.licenserc*",
+        "**/.editorconfig",
+        "**/.prettierrc*",
+        "**/.prettierignore",
+        "**/.eslintignore",
+        "**/robots.txt"
+      ],
+      "depth": "package",
+      "name": "Observability",
+      "commands": [
+        {
+          "does": "setup",
+          "cmd": "echo GRAFANA_ADMIN_PASSWORD=<choose one> > .env",
+          "note": "Compose refuses to start Grafana without it."
+        },
+        {
+          "does": "run",
+          "cmd": "docker compose up -d",
+          "note": "Also applies changes to compose.yaml."
+        },
+        {
+          "does": "build",
+          "cmd": "python3 build_dashboard.py",
+          "note": "Regenerates the dashboard and asks Grafana to reload it."
+        }
+      ],
+      "needs": [
+        "docker compose",
+        "python3"
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "obs",
+      "kind": "repository",
+      "name": "Observability",
+      "summary": "A one-machine monitoring stack: ten containers collect metrics and logs, and one generated Grafana dashboard tells the story.",
+      "tech": [
+        "yaml",
+        "python",
+        "docker-compose",
+        "grafana",
+        "prometheus",
+        "loki"
+      ],
+      "source": [
+        {
+          "source": "obs",
+          "path": "compose.yaml"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "It answers one question top to bottom on a single page: what the machine is, whether it is OK, how busy it is, and what happened lately.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "README.md",
+              "lines": [
+                3,
+                5
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "Containers use host networking because the firewall drops traffic from Docker bridges to the host, so a bridge network could not scrape host services.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "compose.yaml",
+              "lines": [
+                4,
+                5
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Only Grafana listens beyond loopback. Every other service binds to loopback, and the firewall decides who may reach Grafana.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "README.md",
+              "lines": [
+                61,
+                61
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Compose refuses to start unless GRAFANA_ADMIN_PASSWORD is set in an untracked .env file.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "compose.yaml",
+              "lines": [
+                26,
+                26
+              ]
+            },
+            {
+              "source": "obs",
+              "path": ".gitignore"
+            }
+          ]
+        },
+        {
+          "aspect": "when",
+          "text": "Every container restarts unless stopped by hand, so the stack comes back with Docker on boot.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "compose.yaml",
+              "lines": [
+                11,
+                11
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "history",
+          "text": "It replaces an older Podman-based monitoring setup.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "README.md"
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "obs/blackbox-exporter: merged into obs/blackbox, because the container's only configuration is that folder.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "compose.yaml",
+              "lines": [
+                165,
+                165
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "obs/host-facts: merged into obs/scripts, because the container does nothing but run the script in that folder.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "compose.yaml",
+              "lines": [
+                174,
+                174
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "obs/scripts: moved to the collectors and given role:telemetry. Its script is a running metrics collector, not tooling, and its flow starts on its own timer.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "scripts/host-facts.sh",
+              "lines": [
+                2,
+                2
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "obs/tools: dropped, since the repository has no tests or CI and its one script is a running collector."
+        },
+        {
+          "aspect": "why",
+          "text": "obs/node-exporter: placed with the collectors, not outside, because this stack runs it.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "compose.yaml",
+              "lines": [
+                86,
+                86
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "obs/cadvisor: placed with the collectors, not outside, because this stack runs it.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "compose.yaml",
+              "lines": [
+                123,
+                123
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "obs/smartctl-exporter: placed with the collectors, not outside, because this stack runs it.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "compose.yaml",
+              "lines": [
+                147,
+                147
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "obs/process-exporter: placed with the other metric collectors and given role:telemetry, because Prometheus scrapes it like them.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                17,
+                17
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "obs/blackbox: placed with the other metric collectors and given role:telemetry, because it only runs checks for Prometheus.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                42,
+                42
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "obs/alloy: placed beside Loki and given role:telemetry, because it only ships logs there. Its flows start when a log line appears.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "alloy/config.alloy",
+              "lines": [
+                83,
+                83
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "obs/loki: drawn as a datastore, because it is the logs database and keeps 30 days on its own volume.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "README.md",
+              "lines": [
+                27,
+                27
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "obs/grafana: a flow starts here because a person opens the dashboard in a browser.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "README.md",
+              "lines": [
+                25,
+                25
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "obs/prometheus: flows start here because its scrape timer sets every metric collection off.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                1,
+                3
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "obs/build_dashboard: added, because the scaffold has no part for the root script. A flow starts here when a person runs it.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                4,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "obs/grafana-reads-obs/prometheus: compose only shows start order, but the provisioned data source shows Grafana queries it.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "grafana/provisioning/datasources/datasources.yml",
+              "lines": [
+                3,
+                6
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "obs/grafana-reads-obs/loki: compose only shows start order, but the provisioned data source shows Grafana queries it.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "grafana/provisioning/datasources/datasources.yml",
+              "lines": [
+                10,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "obs/alloy-writes-obs/loki: compose only shows start order, but Alloy's write block shows it pushes log lines there.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "alloy/config.alloy",
+              "lines": [
+                83,
+                83
+              ]
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 172
+      },
+      "layout": {
+        "archetype": "block"
+      }
+    },
+    {
+      "id": "obs/outside",
+      "kind": "cluster",
+      "name": "Outside services",
+      "parent": "obs",
+      "tags": [
+        "edge:outside"
+      ],
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:edge-regions"
+        }
+      },
+      "summary": "What is watched: the host and its daemons, the services on it, and the network around it.",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "None of these are started by this stack. They are the things it reads from or checks.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                42,
+                42
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/cloudflare-tunnel",
+      "summary": "Carries public web traffic to the sites on this machine.",
+      "name": "Cloudflare tunnel",
+      "kind": "external_service",
+      "origin": "external",
+      "parent": "obs/outside",
+      "tags": [
+        "role:none"
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "It is watched twice: its own metrics are scraped, and its readiness page is checked.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                33,
+                33
+              ]
+            },
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                56,
+                56
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "With no tunnel connections the public sites are offline. Four is normal.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                570,
+                570
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/coding-assistant",
+      "summary": "An AI assistant that can query and edit Grafana through an MCP server and its own service account.",
+      "name": "Coding assistant",
+      "kind": "external_service",
+      "origin": "external",
+      "parent": "obs/outside",
+      "tags": [
+        "role:none"
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "The MCP server is not part of the stack: it is registered in the assistant and run in Docker by it.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "README.md",
+              "lines": [
+                71,
+                71
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Its token lives in an untracked file. To rotate it, delete it in Grafana and update that file.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "README.md",
+              "lines": [
+                73,
+                74
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/docker-engine",
+      "summary": "Runs every container on the machine, this stack included.",
+      "name": "Docker engine",
+      "kind": "external_service",
+      "origin": "external",
+      "parent": "obs/outside",
+      "tags": [
+        "role:none"
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Alloy asks it which containers exist and reads their output through its socket.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "alloy/config.alloy",
+              "lines": [
+                32,
+                32
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/docmost",
+      "summary": "A documentation site on this machine, checked through its health page.",
+      "name": "Docmost",
+      "kind": "external_service",
+      "origin": "external",
+      "parent": "obs/outside",
+      "tags": [
+        "role:none"
+      ],
+      "notes": [
+        {
+          "aspect": "when",
+          "text": "Checked over HTTP every 15 seconds.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                48,
+                48
+              ]
+            },
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                1,
+                3
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/forgejo",
+      "summary": "A self-hosted Git server on the local network.",
+      "name": "Forgejo",
+      "kind": "external_service",
+      "origin": "external",
+      "parent": "obs/outside",
+      "tags": [
+        "role:none"
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Its web page and its SSH port are checked separately, so one can be down while the other is up.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                54,
+                54
+              ]
+            },
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                72,
+                72
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/host-machine",
+      "summary": "The Linux machine itself: kernel counters, sensors, drives, mounts and update notices.",
+      "name": "Host machine",
+      "kind": "external_service",
+      "origin": "external",
+      "parent": "obs/outside",
+      "tags": [
+        "role:none"
+      ],
+      "notes": [
+        {
+          "aspect": "rule",
+          "text": "Exporters that read host files mount them read-only.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "compose.yaml",
+              "lines": [
+                104,
+                104
+              ]
+            },
+            {
+              "source": "obs",
+              "path": "compose.yaml",
+              "lines": [
+                118,
+                118
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/internet",
+      "summary": "A public address that is pinged to show whether the internet is reachable.",
+      "name": "Internet",
+      "kind": "external_service",
+      "origin": "external",
+      "parent": "obs/outside",
+      "tags": [
+        "role:none"
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Its ping time is charted against the router's.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                537,
+                537
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/nas",
+      "summary": "Network storage that the machine mounts over a WireGuard link.",
+      "name": "NAS",
+      "kind": "external_service",
+      "origin": "external",
+      "parent": "obs/outside",
+      "tags": [
+        "role:none"
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Its NFS port is checked with a plain TCP connect, and the connect time is charted to show a slow link.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                70,
+                70
+              ]
+            },
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                523,
+                523
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/personal-site",
+      "summary": "A personal website on this machine, checked by loading its front page.",
+      "name": "Personal site",
+      "kind": "external_service",
+      "origin": "external",
+      "parent": "obs/outside",
+      "tags": [
+        "role:none"
+      ],
+      "notes": [
+        {
+          "aspect": "when",
+          "text": "Checked over HTTP every 15 seconds.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                52,
+                52
+              ]
+            },
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                1,
+                3
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/praxis-api",
+      "summary": "An API on this machine, checked through its health page.",
+      "name": "Praxis API",
+      "kind": "external_service",
+      "origin": "external",
+      "parent": "obs/outside",
+      "tags": [
+        "role:none"
+      ],
+      "notes": [
+        {
+          "aspect": "when",
+          "text": "Checked over HTTP every 15 seconds.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                50,
+                50
+              ]
+            },
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                1,
+                3
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/router",
+      "summary": "The local network's gateway.",
+      "name": "Router",
+      "kind": "external_service",
+      "origin": "external",
+      "parent": "obs/outside",
+      "tags": [
+        "role:none"
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Pinging it beside the internet tells a local fault from a provider fault.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                82,
+                82
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/systemd-and-its-journal",
+      "summary": "Runs the host's services and keeps the journal that Alloy follows.",
+      "name": "systemd and its journal",
+      "kind": "external_service",
+      "origin": "external",
+      "parent": "obs/outside",
+      "tags": [
+        "role:none"
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "It is read two ways: unit states over D-Bus by node-exporter, and journal files by Alloy.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "compose.yaml",
+              "lines": [
+                105,
+                105
+              ]
+            },
+            {
+              "source": "obs",
+              "path": "compose.yaml",
+              "lines": [
+                78,
+                78
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/people",
+      "summary": "The people who use the stack.",
+      "kind": "cluster",
+      "name": "People",
+      "parent": "obs",
+      "tags": [
+        "edge:people"
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "One person both reads the dashboard and changes it."
+        }
+      ]
+    },
+    {
+      "id": "obs/the-machine-s-owner",
+      "summary": "Whoever runs the machine: opens the dashboard, edits the generator and adds health checks.",
+      "kind": "actor",
+      "name": "The machine's owner",
+      "parent": "obs/people",
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Signs in to Grafana as the admin user with the password kept in .env.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "README.md",
+              "lines": [
+                17,
+                17
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/zone-1",
+      "kind": "cluster",
+      "name": "Zone 1 (around grafana)",
+      "parent": "obs",
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:regions",
+          "note": "grouped by links; the person names it"
+        }
+      },
+      "summary": "Stores the metrics and shows everything on one generated dashboard.",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Grafana is the one page a person opens, and what it draws is written by the generator and mostly answered by Prometheus.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "grafana/provisioning/datasources/datasources.yml",
+              "lines": [
+                8,
+                8
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/build_dashboard",
+      "summary": "Python script that writes the whole dashboard as JSON, then asks Grafana to reload it.",
+      "kind": "module",
+      "name": "Dashboard generator",
+      "parent": "obs/zone-1",
+      "source": [
+        {
+          "source": "obs",
+          "path": "build_dashboard.py"
+        }
+      ],
+      "tags": [
+        "entry-point",
+        "role:tooling",
+        "secret"
+      ],
+      "attrs": {
+        "trigger": "person"
+      },
+      "tech": [
+        "python"
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Writing panels in code keeps colours, thresholds and shared queries in one place, instead of in thousands of lines of JSON.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                22,
+                220
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "when",
+          "text": "A person runs it by hand after editing it.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                4,
+                5
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Change this file, not the generated JSON. Edits made in the Grafana UI are overwritten the next time it runs.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "README.md",
+              "lines": [
+                52,
+                54
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "The Overall tile adds nine checks into one number: failed units, dead services, drives, full disks, silent exporters, NAS mounts, memory and heat.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                220,
+                229
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "The Overall tile expects exactly two NFS shares. Adding or removing a mount changes the count and shows a problem.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                227,
+                227
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "Network panels name one wired interface by hand, so on other hardware they would be empty.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                214,
+                214
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "If the reload fails for any reason it only prints a message and still exits normally.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                749,
+                750
+              ]
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 677
+      }
+    },
+    {
+      "id": "obs/grafana",
+      "kind": "package",
+      "name": "Grafana",
+      "source": [
+        {
+          "source": "obs",
+          "path": "grafana"
+        }
+      ],
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:folder"
+        }
+      },
+      "parent": "obs/zone-1",
+      "tags": [
+        "entry-point",
+        "role:telemetry"
+      ],
+      "summary": "The web page people open. Draws the dashboard by querying Prometheus and Loki.",
+      "attrs": {
+        "trigger": "person"
+      },
+      "runtime": {
+        "service": "grafana"
+      },
+      "tech": [
+        "yaml",
+        "grafana"
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "It is the single front door: one dashboard over both metrics and logs, set as the home page.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "README.md",
+              "lines": [
+                3,
+                3
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Data sources and the dashboard folder are provisioned from mounted read-only files, so a fresh container needs no clicking.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "compose.yaml",
+              "lines": [
+                36,
+                36
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "when",
+          "text": "Opened in a browser by a person. The page then refreshes itself every 30 seconds.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                718,
+                718
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "It listens on all interfaces, so the firewall must allow a device before it can open the page.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "compose.yaml",
+              "lines": [
+                6,
+                6
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "It checks the dashboard folder for changes every 30 seconds and allows edits in the UI.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "grafana/provisioning/dashboards/dashboards.yml",
+              "lines": [
+                6,
+                7
+              ]
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 7130
+      }
+    },
+    {
+      "id": "obs/grafana/dashboards",
+      "summary": "The generated dashboard: health tiles, timelines, and collapsed rows for CPU, storage, logs and more.",
+      "kind": "artifact",
+      "name": "Generated dashboard",
+      "parent": "obs/grafana",
+      "origin": "generated",
+      "source": [
+        {
+          "source": "obs",
+          "path": "grafana/dashboards"
+        }
+      ],
+      "tech": [
+        "json",
+        "grafana"
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "It reads top-down like a story: what the machine is, whether it is OK, how busy it is, then collapsed detail.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                7,
+                14
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Never edit it by hand. It is output of the generator.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "README.md",
+              "lines": [
+                52,
+                52
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "It opens on the last 24 hours and refreshes every 30 seconds.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                718,
+                719
+              ]
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 7107
+      }
+    },
+    {
+      "id": "obs/prometheus",
+      "kind": "datastore",
+      "name": "Prometheus",
+      "source": [
+        {
+          "source": "obs",
+          "path": "prometheus"
+        }
+      ],
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:folder"
+        },
+        "kind": {
+          "tier": "assemble",
+          "source": "rule:canonical-kind",
+          "note": "prometheus is a datastore"
+        }
+      },
+      "parent": "obs/zone-1",
+      "attrs": {
+        "engine": "prometheus",
+        "family": "analytics",
+        "trigger": "timer"
+      },
+      "tags": [
+        "entry-point",
+        "role:telemetry"
+      ],
+      "layout": {
+        "importance": 1
+      },
+      "summary": "Metrics database. Scrapes every exporter on a timer, then evaluates recording and alert rules.",
+      "runtime": {
+        "service": "prometheus"
+      },
+      "tech": [
+        "yaml",
+        "prometheus"
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "It decides when anything is measured. Exporters only answer when it asks, so all metrics share one clock.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                1,
+                3
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "when",
+          "text": "It scrapes every 15 seconds, except drive health, which it asks for once a minute.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                1,
+                3
+              ]
+            },
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                30,
+                30
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Keeps at most 90 days or 15 GB of metrics, whichever limit comes first.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "compose.yaml",
+              "lines": [
+                48,
+                49
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Two recorded ratios, CPU busy and memory used, are computed once here and reused by the dashboard and an alert.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "prometheus/rules.yml",
+              "lines": [
+                4,
+                7
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "Eight alert rules are evaluated, but no Alertmanager is configured, so a firing alert notifies no one.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "prometheus/rules.yml"
+            },
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml"
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "Alert limits differ from the dashboard's: disks alert at 85% and the Overall tile counts them at 90%; memory is 90% against 95%.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "prometheus/rules.yml",
+              "lines": [
+                10,
+                15
+              ]
+            },
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                220,
+                229
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "The CPUHot alert finds the CPU sensor by a driver name, while the dashboard finds it by a bus address. They must match the same sensor.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "prometheus/rules.yml",
+              "lines": [
+                17,
+                18
+              ]
+            },
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                213,
+                213
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Config changes load without a restart, because the reload endpoint is switched on.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "compose.yaml",
+              "lines": [
+                51,
+                51
+              ]
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 104
+      }
+    },
+    {
+      "id": "obs/zone-2",
+      "kind": "cluster",
+      "name": "Zone 2 (around loki)",
+      "parent": "obs",
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:regions",
+          "note": "grouped by links; the person names it"
+        }
+      },
+      "summary": "Ships journal and container log lines into a searchable store.",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Logs take their own path: Alloy pushes them to Loki as they appear, while metrics are pulled on a timer.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "alloy/config.alloy",
+              "lines": [
+                23,
+                28
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/alloy",
+      "kind": "package",
+      "name": "Alloy",
+      "source": [
+        {
+          "source": "obs",
+          "path": "alloy"
+        }
+      ],
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:folder"
+        }
+      },
+      "parent": "obs/zone-2",
+      "tags": [
+        "entry-point",
+        "role:telemetry"
+      ],
+      "summary": "Log shipper. Follows the systemd journal and every Docker container, labels lines and pushes them to Loki.",
+      "attrs": {
+        "trigger": "event"
+      },
+      "runtime": {
+        "service": "alloy"
+      },
+      "tech": [
+        "alloy"
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "One agent covers both kinds of log, so system services and containers end up with the same labels in one place.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "alloy/config.alloy",
+              "lines": [
+                1,
+                1
+              ]
+            },
+            {
+              "source": "obs",
+              "path": "alloy/config.alloy",
+              "lines": [
+                31,
+                31
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "when",
+          "text": "Runs all the time and reacts to each new line. After a restart it goes back at most 24 hours in the journal.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "alloy/config.alloy",
+              "lines": [
+                24,
+                24
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Container lines carry no level, so a pattern picks one out of the text and marks the rest unknown.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "alloy/config.alloy",
+              "lines": [
+                58,
+                65
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "It holds the Docker socket, mounted read-only, to find containers and read their logs.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "compose.yaml",
+              "lines": [
+                81,
+                81
+              ]
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 79
+      }
+    },
+    {
+      "id": "obs/loki",
+      "kind": "datastore",
+      "name": "Loki",
+      "source": [
+        {
+          "source": "obs",
+          "path": "loki"
+        }
+      ],
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:folder"
+        }
+      },
+      "parent": "obs/zone-2",
+      "layout": {
+        "importance": 1
+      },
+      "tags": [
+        "role:none"
+      ],
+      "summary": "Logs database. Keeps journal and container lines for 30 days and answers log searches.",
+      "attrs": {
+        "engine": "loki",
+        "family": "analytics"
+      },
+      "runtime": {
+        "service": "loki"
+      },
+      "tech": [
+        "yaml",
+        "loki"
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "It makes every journal and container line searchable from the same page as the metrics.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                682,
+                683
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Lines older than 30 days are deleted by the compactor.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "loki/loki.yml",
+              "lines": [
+                33,
+                33
+              ]
+            },
+            {
+              "source": "obs",
+              "path": "loki/loki.yml",
+              "lines": [
+                40,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Runs as a single copy with everything on the local filesystem and no object store.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "loki/loki.yml",
+              "lines": [
+                17,
+                17
+              ]
+            },
+            {
+              "source": "obs",
+              "path": "loki/loki.yml",
+              "lines": [
+                26,
+                26
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "Sign-in is off, so binding to loopback is what keeps the logs private.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "loki/loki.yml",
+              "lines": [
+                1,
+                1
+              ]
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 40
+      }
+    },
+    {
+      "id": "obs/zone-3-around-node-exporter",
+      "summary": "Small exporters that each measure one side of the machine and wait for Prometheus to ask.",
+      "kind": "cluster",
+      "name": "Zone 3 (around node-exporter)",
+      "parent": "obs",
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Each exporter covers one subject: the host, its programs, its containers, its drives, its services, or facts from apt.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "README.md",
+              "lines": [
+                29,
+                34
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/blackbox",
+      "kind": "package",
+      "name": "blackbox-exporter",
+      "source": [
+        {
+          "source": "obs",
+          "path": "blackbox"
+        }
+      ],
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:folder"
+        }
+      },
+      "parent": "obs/zone-3-around-node-exporter",
+      "tags": [
+        "role:telemetry"
+      ],
+      "summary": "Runs health checks on request: an HTTP call, a TCP connect or a ping, and reports if it worked.",
+      "runtime": {
+        "service": "blackbox-exporter"
+      },
+      "tech": [
+        "yaml",
+        "prometheus"
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "It tests services from the outside, as a user would, so a running but broken service still shows as down.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "README.md",
+              "lines": [
+                33,
+                33
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Prometheus passes the target as a parameter, so this holds only three kinds of check and no list of services.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                57,
+                61
+              ]
+            },
+            {
+              "source": "obs",
+              "path": "blackbox/blackbox.yml"
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "A check that takes longer than 5 seconds counts as failed.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "blackbox/blackbox.yml",
+              "lines": [
+                3,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "It is given the raw network capability, which pings need.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "compose.yaml",
+              "lines": [
+                160,
+                160
+              ]
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 15
+      }
+    },
+    {
+      "id": "obs/cadvisor",
+      "kind": "external_service",
+      "name": "cadvisor",
+      "parent": "obs/zone-3-around-node-exporter",
+      "source": [
+        {
+          "source": "obs",
+          "path": "compose.yaml",
+          "lines": [
+            121,
+            121
+          ]
+        }
+      ],
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:compose-service",
+          "note": "runs from a stock image; no folder of its own"
+        }
+      },
+      "origin": "external",
+      "attrs": {
+        "provider": "cadvisor"
+      },
+      "summary": "Reports CPU, memory and network use per Docker container.",
+      "runtime": {
+        "service": "cadvisor"
+      },
+      "tech": [
+        "prometheus"
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "It splits the machine's load by container for the Containers section.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "README.md",
+              "lines": [
+                31,
+                31
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "Samples without a container name are dropped on arrival, so only real containers are stored.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                24,
+                27
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "The stack's own containers share the host network, so they have no network numbers.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                614,
+                614
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/filesystem",
+      "summary": "A host folder with one small metrics file, written by host-facts and read by node-exporter.",
+      "kind": "datastore",
+      "name": "Host facts file",
+      "parent": "obs/zone-3-around-node-exporter",
+      "attrs": {
+        "engine": "filesystem",
+        "family": "blob"
+      },
+      "source": [
+        {
+          "source": "obs",
+          "path": "compose.yaml",
+          "lines": [
+            178,
+            178
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "host-facts has no network at all, so a shared file is its only way to hand over metrics.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "compose.yaml",
+              "lines": [
+                173,
+                173
+              ]
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "role:storage"
+      ],
+      "x-prov": {
+        "tags.role": {
+          "tier": "propose",
+          "source": "kind:datastore"
+        }
+      }
+    },
+    {
+      "id": "obs/node-exporter",
+      "kind": "external_service",
+      "name": "node-exporter",
+      "parent": "obs/zone-3-around-node-exporter",
+      "source": [
+        {
+          "source": "obs",
+          "path": "compose.yaml",
+          "lines": [
+            84,
+            84
+          ]
+        }
+      ],
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:compose-service",
+          "note": "runs from a stock image; no folder of its own"
+        }
+      },
+      "origin": "external",
+      "attrs": {
+        "provider": "node-exporter"
+      },
+      "summary": "Reports CPU, memory, disks, network, temperatures, GPU, NFS and systemd unit states for the host.",
+      "runtime": {
+        "service": "node-exporter"
+      },
+      "tech": [
+        "prometheus"
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "It is the main source of host numbers: most dashboard tiles come from it.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "README.md",
+              "lines": [
+                29,
+                29
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "It runs without Docker's AppArmor profile, because that profile blocks the D-Bus calls that read systemd units.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "compose.yaml",
+              "lines": [
+                89,
+                90
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "It also republishes any metrics found in a text file folder, which is how the host facts get in.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "compose.yaml",
+              "lines": [
+                99,
+                99
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/process-exporter",
+      "kind": "package",
+      "name": "process-exporter",
+      "source": [
+        {
+          "source": "obs",
+          "path": "process-exporter"
+        }
+      ],
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:folder"
+        }
+      },
+      "parent": "obs/zone-3-around-node-exporter",
+      "tags": [
+        "role:telemetry"
+      ],
+      "summary": "Reports CPU, memory and disk use per program name.",
+      "runtime": {
+        "service": "process-exporter"
+      },
+      "tech": [
+        "yaml",
+        "prometheus"
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "It shows which program is using the machine, which host totals cannot.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "README.md",
+              "lines": [
+                30,
+                30
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "It groups processes by program name, so all Python processes count as one line.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "process-exporter/config.yml",
+              "lines": [
+                3,
+                3
+              ]
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 5
+      }
+    },
+    {
+      "id": "obs/scripts",
+      "kind": "package",
+      "name": "host-facts",
+      "source": [
+        {
+          "source": "obs",
+          "path": "scripts"
+        }
+      ],
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:folder"
+        },
+        "attrs.schedule": {
+          "tier": "propose",
+          "source": "rule:cron"
+        }
+      },
+      "tags": [
+        "entry-point",
+        "role:telemetry"
+      ],
+      "parent": "obs/zone-3-around-node-exporter",
+      "summary": "A shell loop that records two things no exporter knows: pending apt updates and whether a reboot is due.",
+      "attrs": {
+        "trigger": "timer",
+        "schedule": "every 5 minutes"
+      },
+      "runtime": {
+        "service": "host-facts"
+      },
+      "tech": [
+        "shell",
+        "busybox"
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "It runs as a container loop so that nothing has to be installed on the host.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "compose.yaml",
+              "lines": [
+                168,
+                168
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "when",
+          "text": "Once at start, then every 5 minutes.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "scripts/host-facts.sh",
+              "lines": [
+                17,
+                17
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "It writes to a temporary file and renames it, so node-exporter never reads a half-written one.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "scripts/host-facts.sh",
+              "lines": [
+                16,
+                16
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "It reads counts out of Ubuntu's message text. If the wording changes, the number silently becomes 0.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "scripts/host-facts.sh",
+              "lines": [
+                6,
+                6
+              ]
+            },
+            {
+              "source": "obs",
+              "path": "scripts/host-facts.sh",
+              "lines": [
+                14,
+                14
+              ]
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 18
+      }
+    },
+    {
+      "id": "obs/smartctl-exporter",
+      "kind": "external_service",
+      "name": "smartctl-exporter",
+      "parent": "obs/zone-3-around-node-exporter",
+      "source": [
+        {
+          "source": "obs",
+          "path": "compose.yaml",
+          "lines": [
+            145,
+            145
+          ]
+        }
+      ],
+      "x-prov": {
+        "entity": {
+          "tier": "scaffold",
+          "source": "rule:compose-service",
+          "note": "runs from a stock image; no folder of its own"
+        }
+      },
+      "origin": "external",
+      "attrs": {
+        "provider": "smartctl-exporter"
+      },
+      "summary": "Reports drive health from SMART: overall status, bad sectors, temperature and hours.",
+      "runtime": {
+        "service": "smartctl-exporter"
+      },
+      "tech": [
+        "prometheus"
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "It warns of a wearing drive before it fails.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                284,
+                285
+              ]
+            }
+          ]
+        },
+        {
+          "aspect": "when",
+          "text": "It asks the drives every 5 minutes, so most scrapes return the same reading.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "compose.yaml",
+              "lines": [
+                153,
+                153
+              ]
+            },
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                30,
+                30
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "obs/alloy-reads-docker-engine",
+      "kind": "reads",
+      "from": "obs/alloy",
+      "to": "obs/docker-engine",
+      "label": "socket",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "alloy/config.alloy",
+          "lines": [
+            50,
+            50
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "writes",
+      "from": "obs/alloy",
+      "to": "obs/loki",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "compose.yaml",
+          "lines": [
+            82,
+            82
+          ]
+        },
+        {
+          "source": "obs",
+          "path": "alloy/config.alloy",
+          "lines": [
+            83,
+            83
+          ]
+        }
+      ],
+      "x-prov": {
+        "relationship": {
+          "tier": "scaffold",
+          "source": "rule:compose-depends-on"
+        }
+      },
+      "id": "obs/alloy-writes-loki",
+      "label": "HTTP push"
+    },
+    {
+      "id": "obs/alloy-reads-systemd-and-its-journal",
+      "kind": "reads",
+      "from": "obs/alloy",
+      "to": "obs/systemd-and-its-journal",
+      "label": "journal",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "alloy/config.alloy",
+          "lines": [
+            23,
+            23
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/blackbox-calls-cloudflare-tunnel",
+      "kind": "calls",
+      "from": "obs/blackbox",
+      "to": "obs/cloudflare-tunnel",
+      "label": "HTTP",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "prometheus/prometheus.yml",
+          "lines": [
+            56,
+            56
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/blackbox-calls-docmost",
+      "kind": "calls",
+      "from": "obs/blackbox",
+      "to": "obs/docmost",
+      "label": "HTTP",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "prometheus/prometheus.yml",
+          "lines": [
+            48,
+            48
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/blackbox-calls-forgejo",
+      "kind": "calls",
+      "from": "obs/blackbox",
+      "to": "obs/forgejo",
+      "label": "HTTP and TCP",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "prometheus/prometheus.yml",
+          "lines": [
+            54,
+            54
+          ]
+        },
+        {
+          "source": "obs",
+          "path": "prometheus/prometheus.yml",
+          "lines": [
+            72,
+            72
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/blackbox-calls-internet",
+      "kind": "calls",
+      "from": "obs/blackbox",
+      "to": "obs/internet",
+      "label": "ping",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "prometheus/prometheus.yml",
+          "lines": [
+            80,
+            80
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/blackbox-calls-nas",
+      "kind": "calls",
+      "from": "obs/blackbox",
+      "to": "obs/nas",
+      "label": "TCP",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "prometheus/prometheus.yml",
+          "lines": [
+            70,
+            70
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/blackbox-calls-personal-site",
+      "kind": "calls",
+      "from": "obs/blackbox",
+      "to": "obs/personal-site",
+      "label": "HTTP",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "prometheus/prometheus.yml",
+          "lines": [
+            52,
+            52
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/blackbox-calls-praxis-api",
+      "kind": "calls",
+      "from": "obs/blackbox",
+      "to": "obs/praxis-api",
+      "label": "HTTP",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "prometheus/prometheus.yml",
+          "lines": [
+            50,
+            50
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/blackbox-calls-router",
+      "kind": "calls",
+      "from": "obs/blackbox",
+      "to": "obs/router",
+      "label": "ping",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "prometheus/prometheus.yml",
+          "lines": [
+            82,
+            82
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/build_dashboard-calls-grafana",
+      "kind": "calls",
+      "from": "obs/build_dashboard",
+      "to": "obs/grafana",
+      "label": "HTTP reload",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "build_dashboard.py",
+          "lines": [
+            740,
+            740
+          ]
+        },
+        {
+          "source": "obs",
+          "path": "build_dashboard.py",
+          "lines": [
+            747,
+            747
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "rule",
+          "text": "The reload call signs in as admin with the password from .env, so it is skipped when the two differ.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                749,
+                749
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/build_dashboard-generates-grafana/dashboards",
+      "kind": "generates",
+      "from": "obs/build_dashboard",
+      "to": "obs/grafana/dashboards",
+      "label": "JSON",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "build_dashboard.py",
+          "lines": [
+            737,
+            737
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/build_dashboard-depends_on-prometheus",
+      "kind": "depends_on",
+      "from": "obs/build_dashboard",
+      "to": "obs/prometheus",
+      "label": "recorded series",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "build_dashboard.py",
+          "lines": [
+            210,
+            211
+          ]
+        },
+        {
+          "source": "obs",
+          "path": "prometheus/rules.yml",
+          "lines": [
+            4,
+            4
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "risk",
+          "text": "The generator uses recorded series by name. Renaming one in the rules leaves its tiles empty.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                210,
+                211
+              ]
+            },
+            {
+              "source": "obs",
+              "path": "prometheus/rules.yml",
+              "lines": [
+                6,
+                6
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/cadvisor-reads-docker-engine",
+      "kind": "reads",
+      "from": "obs/cadvisor",
+      "to": "obs/docker-engine",
+      "label": "cgroups",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "compose.yaml",
+          "lines": [
+            142,
+            142
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/coding-assistant-calls-grafana",
+      "kind": "calls",
+      "from": "obs/coding-assistant",
+      "to": "obs/grafana",
+      "label": "HTTP",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "README.md",
+          "lines": [
+            72,
+            72
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/grafana-consumes-grafana/dashboards",
+      "kind": "consumes",
+      "from": "obs/grafana",
+      "to": "obs/grafana/dashboards",
+      "label": "file",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "compose.yaml",
+          "lines": [
+            37,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "reads",
+      "from": "obs/grafana",
+      "to": "obs/loki",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "compose.yaml",
+          "lines": [
+            38,
+            38
+          ]
+        },
+        {
+          "source": "obs",
+          "path": "grafana/provisioning/datasources/datasources.yml",
+          "lines": [
+            10,
+            12
+          ]
+        }
+      ],
+      "x-prov": {
+        "relationship": {
+          "tier": "scaffold",
+          "source": "rule:compose-depends-on"
+        }
+      },
+      "id": "obs/grafana-reads-loki",
+      "label": "LogQL"
+    },
+    {
+      "kind": "reads",
+      "from": "obs/grafana",
+      "to": "obs/prometheus",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "compose.yaml",
+          "lines": [
+            38,
+            38
+          ]
+        },
+        {
+          "source": "obs",
+          "path": "grafana/provisioning/datasources/datasources.yml",
+          "lines": [
+            3,
+            6
+          ]
+        }
+      ],
+      "x-prov": {
+        "relationship": {
+          "tier": "scaffold",
+          "source": "rule:compose-depends-on"
+        }
+      },
+      "id": "obs/grafana-reads-prometheus",
+      "label": "PromQL"
+    },
+    {
+      "id": "obs/node-exporter-reads-filesystem",
+      "kind": "reads",
+      "from": "obs/node-exporter",
+      "to": "obs/filesystem",
+      "label": "file",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "compose.yaml",
+          "lines": [
+            99,
+            99
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/node-exporter-reads-host-machine",
+      "kind": "reads",
+      "from": "obs/node-exporter",
+      "to": "obs/host-machine",
+      "label": "/proc and /sys",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "compose.yaml",
+          "lines": [
+            104,
+            104
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/node-exporter-reads-systemd-and-its-journal",
+      "kind": "reads",
+      "from": "obs/node-exporter",
+      "to": "obs/systemd-and-its-journal",
+      "label": "D-Bus",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "compose.yaml",
+          "lines": [
+            105,
+            105
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/process-exporter-reads-host-machine",
+      "kind": "reads",
+      "from": "obs/process-exporter",
+      "to": "obs/host-machine",
+      "label": "/proc",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "compose.yaml",
+          "lines": [
+            118,
+            118
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/prometheus-calls-alloy",
+      "kind": "calls",
+      "from": "obs/prometheus",
+      "to": "obs/alloy",
+      "label": "scrape",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "prometheus/prometheus.yml",
+          "lines": [
+            39,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/prometheus-calls-blackbox",
+      "kind": "calls",
+      "from": "obs/prometheus",
+      "to": "obs/blackbox",
+      "label": "probe",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "prometheus/prometheus.yml",
+          "lines": [
+            42,
+            45
+          ]
+        },
+        {
+          "source": "obs",
+          "path": "prometheus/prometheus.yml",
+          "lines": [
+            65,
+            65
+          ]
+        },
+        {
+          "source": "obs",
+          "path": "prometheus/prometheus.yml",
+          "lines": [
+            75,
+            75
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/prometheus-calls-cadvisor",
+      "kind": "calls",
+      "from": "obs/prometheus",
+      "to": "obs/cadvisor",
+      "label": "scrape",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "prometheus/prometheus.yml",
+          "lines": [
+            20,
+            20
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/prometheus-calls-cloudflare-tunnel",
+      "kind": "calls",
+      "from": "obs/prometheus",
+      "to": "obs/cloudflare-tunnel",
+      "label": "scrape",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "prometheus/prometheus.yml",
+          "lines": [
+            33,
+            33
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/prometheus-calls-loki",
+      "kind": "calls",
+      "from": "obs/prometheus",
+      "to": "obs/loki",
+      "label": "scrape",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "prometheus/prometheus.yml",
+          "lines": [
+            36,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/prometheus-calls-node-exporter",
+      "kind": "calls",
+      "from": "obs/prometheus",
+      "to": "obs/node-exporter",
+      "label": "scrape",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "prometheus/prometheus.yml",
+          "lines": [
+            14,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/prometheus-calls-process-exporter",
+      "kind": "calls",
+      "from": "obs/prometheus",
+      "to": "obs/process-exporter",
+      "label": "scrape",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "prometheus/prometheus.yml",
+          "lines": [
+            17,
+            17
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/prometheus-calls-smartctl-exporter",
+      "kind": "calls",
+      "from": "obs/prometheus",
+      "to": "obs/smartctl-exporter",
+      "label": "scrape",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "prometheus/prometheus.yml",
+          "lines": [
+            29,
+            29
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/scripts-writes-filesystem",
+      "kind": "writes",
+      "from": "obs/scripts",
+      "to": "obs/filesystem",
+      "label": "file",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "scripts/host-facts.sh",
+          "lines": [
+            3,
+            3
+          ]
+        },
+        {
+          "source": "obs",
+          "path": "scripts/host-facts.sh",
+          "lines": [
+            16,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/scripts-reads-host-machine",
+      "kind": "reads",
+      "from": "obs/scripts",
+      "to": "obs/host-machine",
+      "label": "files",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "compose.yaml",
+          "lines": [
+            177,
+            177
+          ]
+        },
+        {
+          "source": "obs",
+          "path": "compose.yaml",
+          "lines": [
+            179,
+            179
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/smartctl-exporter-reads-host-machine",
+      "kind": "reads",
+      "from": "obs/smartctl-exporter",
+      "to": "obs/host-machine",
+      "label": "SMART",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "compose.yaml",
+          "lines": [
+            153,
+            153
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/the-machine-s-owner-calls-build_dashboard",
+      "kind": "calls",
+      "from": "obs/the-machine-s-owner",
+      "to": "obs/build_dashboard",
+      "label": "command",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "README.md",
+          "lines": [
+            49,
+            49
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/the-machine-s-owner-calls-grafana",
+      "kind": "calls",
+      "from": "obs/the-machine-s-owner",
+      "to": "obs/grafana",
+      "label": "browser",
+      "evidence": [
+        {
+          "source": "obs",
+          "path": "README.md",
+          "lines": [
+            12,
+            12
+          ]
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "domain/obs-checks",
+      "kind": "domain",
+      "name": "Service checks",
+      "summary": "Health checks of services, storage and network every 15 seconds.",
+      "members": [
+        "obs/blackbox",
+        "obs/cloudflare-tunnel",
+        "obs/docmost",
+        "obs/forgejo",
+        "obs/internet",
+        "obs/nas",
+        "obs/personal-site",
+        "obs/praxis-api",
+        "obs/prometheus",
+        "obs/router"
+      ]
+    },
+    {
+      "id": "domain/obs-logs",
+      "kind": "domain",
+      "name": "Logs",
+      "summary": "Lines pushed as they appear and kept for 30 days.",
+      "members": [
+        "obs/alloy",
+        "obs/docker-engine",
+        "obs/loki",
+        "obs/systemd-and-its-journal"
+      ]
+    },
+    {
+      "id": "domain/obs-metrics",
+      "kind": "domain",
+      "name": "Metrics",
+      "summary": "Numbers pulled on a timer and kept for up to 90 days.",
+      "members": [
+        "obs/cadvisor",
+        "obs/filesystem",
+        "obs/node-exporter",
+        "obs/process-exporter",
+        "obs/prometheus",
+        "obs/scripts",
+        "obs/smartctl-exporter"
+      ]
+    },
+    {
+      "id": "host/obs-machine",
+      "kind": "host",
+      "name": "The monitored machine",
+      "summary": "The stack runs on the same machine it watches.",
+      "members": [
+        "obs/alloy",
+        "obs/blackbox",
+        "obs/build_dashboard",
+        "obs/cadvisor",
+        "obs/cloudflare-tunnel",
+        "obs/docker-engine",
+        "obs/docmost",
+        "obs/filesystem",
+        "obs/grafana",
+        "obs/host-machine",
+        "obs/loki",
+        "obs/node-exporter",
+        "obs/personal-site",
+        "obs/praxis-api",
+        "obs/process-exporter",
+        "obs/prometheus",
+        "obs/scripts",
+        "obs/smartctl-exporter",
+        "obs/systemd-and-its-journal"
+      ],
+      "notes": [
+        {
+          "aspect": "risk",
+          "text": "If the machine goes down, its monitoring goes down with it, and nothing outside notices."
+        }
+      ]
+    },
+    {
+      "id": "network/obs-host-network",
+      "kind": "network",
+      "name": "Host network",
+      "summary": "Containers that share the host's network instead of a Docker bridge.",
+      "members": [
+        "obs/alloy",
+        "obs/blackbox",
+        "obs/cadvisor",
+        "obs/grafana",
+        "obs/loki",
+        "obs/node-exporter",
+        "obs/process-exporter",
+        "obs/prometheus",
+        "obs/smartctl-exporter"
+      ],
+      "notes": [
+        {
+          "aspect": "rule",
+          "text": "Every member except Grafana must bind to loopback, because host networking has no port mapping to hide behind.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "compose.yaml",
+              "lines": [
+                3,
+                5
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "process/obs-dashboard-generator",
+      "kind": "process",
+      "name": "Dashboard generator run",
+      "summary": "A short Python process, run by hand and gone once the file is written.",
+      "members": [
+        "obs/build_dashboard"
+      ]
+    },
+    {
+      "id": "stack/obs-observability",
+      "kind": "stack",
+      "name": "observability",
+      "summary": "Ten containers started together with docker compose up.",
+      "members": [
+        "obs/alloy",
+        "obs/blackbox",
+        "obs/cadvisor",
+        "obs/grafana",
+        "obs/loki",
+        "obs/node-exporter",
+        "obs/process-exporter",
+        "obs/prometheus",
+        "obs/scripts",
+        "obs/smartctl-exporter"
+      ],
+      "order": 0
+    }
+  ],
+  "flows": [
+    {
+      "id": "obs/check-service",
+      "name": "A service is checked",
+      "trigger": "Prometheus's check timer fires.",
+      "summary": "One health check from timer to stored result.",
+      "steps": [
+        {
+          "at": "obs/prometheus",
+          "caption": "The timer fires for each listed service.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                42,
+                42
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/blackbox",
+          "caption": "Receives the target and the kind of check to run.",
+          "carries": "target and check type",
+          "via": "obs/prometheus-calls-blackbox",
+          "why": "Prometheus cannot ping or judge a web page itself.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                57,
+                61
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/docmost",
+          "caption": "The service's health page is loaded, as it is for each web service in the list.",
+          "via": "obs/blackbox-calls-docmost",
+          "why": "Only a real request shows that the service answers.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                48,
+                48
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/blackbox",
+          "caption": "The answer is turned into success or failure and a duration.",
+          "via": "obs/blackbox-calls-docmost",
+          "why": "The raw response has to become a metric.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "blackbox/blackbox.yml",
+              "lines": [
+                3,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/prometheus",
+          "caption": "The result is stored under the service's name.",
+          "carries": "probe_success and duration",
+          "via": "obs/prometheus-calls-blackbox",
+          "why": "The check was run as a scrape, so its answer returns here.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                48,
+                48
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/grafana",
+          "caption": "The Services tile and the timeline stay green.",
+          "via": "obs/grafana-reads-prometheus",
+          "why": "The dashboard is where results are seen.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                327,
+                327
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/open-dashboard",
+      "name": "The dashboard is opened",
+      "trigger": "The owner opens Grafana in a browser.",
+      "summary": "One page load, answered by two databases.",
+      "steps": [
+        {
+          "at": "obs/grafana",
+          "caption": "Grafana serves the dashboard as its home page.",
+          "via": "obs/the-machine-s-owner-calls-grafana"
+        },
+        {
+          "at": "obs/grafana/dashboards",
+          "caption": "The generated layout says which panels exist and what each one asks.",
+          "carries": "panels and queries",
+          "via": "obs/grafana-consumes-grafana/dashboards",
+          "why": "Grafana holds no panels of its own; they come from this file.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "compose.yaml",
+              "lines": [
+                37,
+                37
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/prometheus",
+          "caption": "Tiles and charts are answered from stored metrics, starting with the Overall problem count.",
+          "carries": "PromQL results",
+          "via": "obs/grafana-reads-prometheus",
+          "why": "Nearly every tile and chart is a metrics query.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                264,
+                264
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/loki",
+          "caption": "Log panels are answered, filtered by whatever was typed in the search box.",
+          "carries": "matching log lines",
+          "via": "obs/grafana-reads-loki",
+          "why": "Log panels need lines, which Prometheus does not hold.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                682,
+                682
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/grafana",
+          "caption": "The page is drawn, then asks again every 30 seconds.",
+          "via": "obs/grafana-reads-loki",
+          "why": "Both answers come back to be drawn as one page.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                718,
+                718
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/rebuild-dashboard",
+      "name": "The dashboard is rebuilt",
+      "trigger": "The owner edits the generator and runs it.",
+      "summary": "From Python to a fresh page without restarting Grafana.",
+      "steps": [
+        {
+          "at": "obs/build_dashboard",
+          "caption": "The script assembles tiles, charts and collapsed rows in memory.",
+          "via": "obs/the-machine-s-owner-calls-build_dashboard",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                710,
+                733
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/grafana/dashboards",
+          "caption": "The whole dashboard is written over the old JSON file.",
+          "carries": "dashboard JSON",
+          "via": "obs/build_dashboard-generates-grafana/dashboards",
+          "why": "Grafana only reads files, so the result must land in its folder.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                737,
+                737
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/grafana",
+          "caption": "Grafana is asked to reload its dashboards now.",
+          "via": "obs/build_dashboard-calls-grafana",
+          "why": "Asking avoids waiting for Grafana's own file check.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                740,
+                748
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/grafana/dashboards",
+          "caption": "Grafana reads the new file, and the next page load shows it.",
+          "via": "obs/grafana-consumes-grafana/dashboards",
+          "why": "The reload only signals; the new layout is in the file.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "compose.yaml",
+              "lines": [
+                37,
+                37
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/refresh-host-facts",
+      "name": "Host facts are refreshed",
+      "trigger": "The host-facts loop wakes up, every 5 minutes.",
+      "summary": "How apt's notices become two dashboard tiles.",
+      "steps": [
+        {
+          "at": "obs/scripts",
+          "caption": "The loop wakes and starts a new round.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "scripts/host-facts.sh",
+              "lines": [
+                4,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/host-machine",
+          "caption": "It looks for the reboot marker and reads Ubuntu's update notice.",
+          "via": "obs/scripts-reads-host-machine",
+          "why": "Ubuntu leaves these facts in files, not in any metric.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "scripts/host-facts.sh",
+              "lines": [
+                5,
+                6
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/filesystem",
+          "caption": "The counts are written as metrics, in one swap of the file.",
+          "carries": "reboot flag and update counts",
+          "via": "obs/scripts-writes-filesystem",
+          "why": "The container has no network, so it hands over by file.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "scripts/host-facts.sh",
+              "lines": [
+                9,
+                16
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/node-exporter",
+          "caption": "The file is picked up and republished with the host metrics.",
+          "via": "obs/node-exporter-reads-filesystem",
+          "why": "Prometheus already scrapes this exporter.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "compose.yaml",
+              "lines": [
+                99,
+                99
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/prometheus",
+          "caption": "The facts are stored with the next scrape.",
+          "via": "obs/prometheus-calls-node-exporter",
+          "why": "Tiles can only show what Prometheus holds.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                14,
+                14
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/grafana",
+          "caption": "The Updates and Reboot tiles change.",
+          "via": "obs/grafana-reads-prometheus",
+          "why": "These two facts each have a tile at the top of the page.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                252,
+                252
+              ]
+            },
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                292,
+                292
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/reload-refused",
+      "name": "The reload is refused",
+      "trigger": "Grafana is down, or its password no longer matches .env.",
+      "summary": "The new file is safe; only the immediate reload is lost.",
+      "steps": [
+        {
+          "at": "obs/build_dashboard",
+          "caption": "The script prints that the reload was skipped and ends normally.",
+          "via": "obs/build_dashboard-calls-grafana",
+          "why": "A failed reload is caught so the written file still counts.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                749,
+                750
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/grafana",
+          "caption": "Grafana picks the file up on its own check, every 30 seconds while it runs.",
+          "via": "obs/grafana-consumes-grafana/dashboards",
+          "why": "The provider polls the folder even when nobody asks.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "grafana/provisioning/dashboards/dashboards.yml",
+              "lines": [
+                7,
+                7
+              ]
+            }
+          ]
+        }
+      ],
+      "forks": {
+        "flow": "obs/rebuild-dashboard",
+        "after": 2,
+        "when": "Grafana does not accept the reload call."
+      }
+    },
+    {
+      "id": "obs/scrape-metrics",
+      "name": "Metrics are collected",
+      "trigger": "Prometheus's scrape timer fires.",
+      "summary": "One round of scrapes across the exporters that measure the machine.",
+      "steps": [
+        {
+          "at": "obs/prometheus",
+          "caption": "The scrape timer fires, every 15 seconds for most jobs.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                1,
+                3
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/node-exporter",
+          "caption": "Returns host numbers: CPU, memory, disks, network, temperatures and unit states.",
+          "carries": "host metrics",
+          "via": "obs/prometheus-calls-node-exporter",
+          "why": "Host totals fill most of the dashboard.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                14,
+                14
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/host-machine",
+          "caption": "Counters and sensors are read from the machine's own files.",
+          "via": "obs/node-exporter-reads-host-machine",
+          "why": "The exporter stores nothing; it reads the machine when asked.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "compose.yaml",
+              "lines": [
+                104,
+                104
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/process-exporter",
+          "caption": "Returns CPU, memory and disk use per program name.",
+          "carries": "per-program metrics",
+          "via": "obs/prometheus-calls-process-exporter",
+          "why": "Totals alone do not say which program is busy.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                17,
+                17
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/cadvisor",
+          "caption": "Returns the same per container. Samples with no container name are dropped.",
+          "carries": "per-container metrics",
+          "via": "obs/prometheus-calls-cadvisor",
+          "why": "Containers need their own split of the load.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                20,
+                27
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/smartctl-exporter",
+          "caption": "Returns drive health, asked for once a minute.",
+          "carries": "SMART attributes",
+          "via": "obs/prometheus-calls-smartctl-exporter",
+          "why": "Drive wear changes slowly and is the costliest failure.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "prometheus/prometheus.yml",
+              "lines": [
+                29,
+                30
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/prometheus",
+          "caption": "Samples are stored, and CPU and memory ratios are recorded from them.",
+          "via": "obs/prometheus-calls-node-exporter",
+          "why": "The answers return to the database that asked.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "prometheus/rules.yml",
+              "lines": [
+                4,
+                7
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/service-down",
+      "name": "A service stops answering",
+      "trigger": "A checked service fails or takes over 5 seconds.",
+      "summary": "How an outage becomes visible, and where it stops.",
+      "steps": [
+        {
+          "at": "obs/blackbox",
+          "caption": "The check is reported as failed.",
+          "via": "obs/blackbox-calls-docmost",
+          "why": "Silence or an error is a result too.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "blackbox/blackbox.yml",
+              "lines": [
+                3,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/prometheus",
+          "caption": "The failure is stored, and after 2 minutes of it the ServiceDown alert fires.",
+          "carries": "probe_success = 0",
+          "via": "obs/prometheus-calls-blackbox",
+          "why": "The alert rule watches the stored check results.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "prometheus/rules.yml",
+              "lines": [
+                24,
+                27
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/grafana",
+          "caption": "Services and Overall turn red on the next refresh. No message is sent to anyone.",
+          "via": "obs/grafana-reads-prometheus",
+          "why": "The page is the only place the outage shows.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                271,
+                271
+              ]
+            },
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                264,
+                264
+              ]
+            }
+          ]
+        }
+      ],
+      "forks": {
+        "flow": "obs/check-service",
+        "after": 3,
+        "when": "The service gives no good answer within 5 seconds."
+      }
+    },
+    {
+      "id": "obs/ship-container-log",
+      "name": "A container's log line is kept",
+      "trigger": "A container prints a line.",
+      "summary": "From a container's output to a searchable line with a level.",
+      "steps": [
+        {
+          "at": "obs/alloy",
+          "caption": "Alloy follows the output of every container it has discovered.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "alloy/config.alloy",
+              "lines": [
+                32,
+                32
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/docker-engine",
+          "caption": "The new line is read through the Docker socket.",
+          "carries": "a raw log line",
+          "via": "obs/alloy-reads-docker-engine",
+          "why": "Docker holds each container's output.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "alloy/config.alloy",
+              "lines": [
+                50,
+                50
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/alloy",
+          "caption": "The line gets its container's name and a level picked out of its text.",
+          "via": "obs/alloy-reads-docker-engine",
+          "why": "Without labels the dashboard could not filter it.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "alloy/config.alloy",
+              "lines": [
+                42,
+                42
+              ]
+            },
+            {
+              "source": "obs",
+              "path": "alloy/config.alloy",
+              "lines": [
+                58,
+                78
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/loki",
+          "caption": "The labelled line is stored and can be searched for 30 days.",
+          "carries": "a labelled log line",
+          "via": "obs/alloy-writes-loki",
+          "why": "Loki is where the dashboard looks for logs.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "alloy/config.alloy",
+              "lines": [
+                83,
+                83
+              ]
+            },
+            {
+              "source": "obs",
+              "path": "loki/loki.yml",
+              "lines": [
+                33,
+                33
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/ship-journal",
+      "name": "A journal entry is kept",
+      "trigger": "A system service or the kernel logs an entry.",
+      "summary": "The system half of the logs, including firewall blocks and sign-ins.",
+      "steps": [
+        {
+          "at": "obs/alloy",
+          "caption": "Alloy follows the systemd journal on disk.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "alloy/config.alloy",
+              "lines": [
+                23,
+                25
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/systemd-and-its-journal",
+          "caption": "The new entry is read from the journal.",
+          "carries": "a journal entry",
+          "via": "obs/alloy-reads-systemd-and-its-journal",
+          "why": "System services and the kernel log here, not to Docker.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "compose.yaml",
+              "lines": [
+                78,
+                78
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/alloy",
+          "caption": "Unit, transport, level and program become labels.",
+          "via": "obs/alloy-reads-systemd-and-its-journal",
+          "why": "The journal's fields are richer than text and worth keeping.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "alloy/config.alloy",
+              "lines": [
+                2,
+                19
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/loki",
+          "caption": "The entry is stored beside the container logs.",
+          "carries": "a labelled journal entry",
+          "via": "obs/alloy-writes-loki",
+          "why": "One store lets one search cover the whole machine.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "alloy/config.alloy",
+              "lines": [
+                83,
+                83
+              ]
+            }
+          ]
+        },
+        {
+          "at": "obs/grafana",
+          "caption": "It can appear in panels such as Logins & sudo, or be counted as a firewall block.",
+          "via": "obs/grafana-reads-loki",
+          "why": "These panels are queries on the labels just added.",
+          "evidence": [
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                678,
+                678
+              ]
+            },
+            {
+              "source": "obs",
+              "path": "build_dashboard.py",
+              "lines": [
+                552,
+                552
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "id": "obs/owner-checks-machine",
+      "name": "The owner checks on the machine",
+      "actor": "the machine's owner",
+      "summary": "Collection runs all day so that one look at the page is enough.",
+      "beats": [
+        {
+          "kind": "together",
+          "tracks": [
+            {
+              "label": "metrics",
+              "beats": [
+                {
+                  "kind": "repeat",
+                  "label": "every 15 seconds",
+                  "beats": [
+                    {
+                      "kind": "flow",
+                      "flow": "obs/scrape-metrics"
+                    },
+                    {
+                      "kind": "flow",
+                      "flow": "obs/check-service"
+                    }
+                  ],
+                  "notes": [
+                    {
+                      "aspect": "when",
+                      "text": "The global scrape interval is 15 seconds.",
+                      "evidence": [
+                        {
+                          "source": "obs",
+                          "path": "prometheus/prometheus.yml",
+                          "lines": [
+                            1,
+                            3
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "label": "host facts",
+              "beats": [
+                {
+                  "kind": "repeat",
+                  "label": "every 5 minutes",
+                  "beats": [
+                    {
+                      "kind": "flow",
+                      "flow": "obs/refresh-host-facts"
+                    }
+                  ],
+                  "notes": [
+                    {
+                      "aspect": "when",
+                      "text": "The script sleeps 300 seconds between rounds.",
+                      "evidence": [
+                        {
+                          "source": "obs",
+                          "path": "scripts/host-facts.sh",
+                          "lines": [
+                            17,
+                            17
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "label": "logs",
+              "beats": [
+                {
+                  "kind": "flow",
+                  "flow": "obs/ship-container-log"
+                },
+                {
+                  "kind": "flow",
+                  "flow": "obs/ship-journal"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "moment",
+          "caption": "The owner wonders how the machine is doing.",
+          "at": "obs/the-machine-s-owner"
+        },
+        {
+          "kind": "flow",
+          "flow": "obs/open-dashboard",
+          "caption": "One page answers it."
+        },
+        {
+          "kind": "choice",
+          "branches": [
+            {
+              "when": "the Overall tile says All good",
+              "beats": []
+            },
+            {
+              "when": "it shows a problem",
+              "beats": [
+                {
+                  "kind": "moment",
+                  "caption": "The owner finds the red tile and opens the collapsed row below it.",
+                  "at": "obs/grafana/dashboards"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obs/service-fails",
+      "name": "The owner finds a dead service",
+      "actor": "the machine's owner",
+      "summary": "An outage is seen within seconds by the stack, and by a person only when they look.",
+      "beats": [
+        {
+          "kind": "flow",
+          "flow": "obs/check-service",
+          "caption": "The last good check."
+        },
+        {
+          "kind": "moment",
+          "caption": "The service stops responding.",
+          "at": "obs/docmost"
+        },
+        {
+          "kind": "flow",
+          "flow": "obs/service-down"
+        },
+        {
+          "kind": "moment",
+          "caption": "Nobody is told. The red tile waits until someone opens the page.",
+          "at": "obs/grafana"
+        },
+        {
+          "kind": "flow",
+          "flow": "obs/open-dashboard",
+          "caption": "The owner sees the outage on the timeline."
+        },
+        {
+          "kind": "moment",
+          "caption": "The owner reads the logs around the moment it went red, then fixes the service.",
+          "at": "obs/loki"
+        },
+        {
+          "kind": "flow",
+          "flow": "obs/check-service",
+          "caption": "The next check passes and the tile turns green."
+        }
+      ]
+    },
+    {
+      "id": "obs/owner-changes-dashboard",
+      "name": "The owner changes the dashboard",
+      "actor": "the machine's owner",
+      "summary": "Edit code, run it, look at the page, repeat.",
+      "beats": [
+        {
+          "kind": "repeat",
+          "label": "until the page looks right",
+          "beats": [
+            {
+              "kind": "moment",
+              "caption": "The owner edits a panel in the Python file.",
+              "at": "obs/build_dashboard"
+            },
+            {
+              "kind": "choice",
+              "branches": [
+                {
+                  "when": "Grafana accepts the reload",
+                  "beats": [
+                    {
+                      "kind": "flow",
+                      "flow": "obs/rebuild-dashboard"
+                    }
+                  ]
+                },
+                {
+                  "when": "Grafana is down or the password changed",
+                  "beats": [
+                    {
+                      "kind": "flow",
+                      "flow": "obs/reload-refused",
+                      "caption": "The file is written, and Grafana finds it later."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "flow",
+              "flow": "obs/open-dashboard",
+              "caption": "The owner looks at the result."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metric_defs": {
+    "loc": {
+      "label": "Lines of code",
+      "unit": "lines"
+    }
+  },
+  "styles": [
+    {
+      "match": {
+        "kind": [
+          "repository",
+          "package",
+          "module"
+        ]
+      },
+      "visual": {
+        "params": {
+          "height": {
+            "bind": "metrics.loc",
+            "scale": "log",
+            "range": [
+              0.4,
+              8
+            ]
+          }
+        }
+      }
+    },
+    {
+      "match": {
+        "kind": [
+          "repository",
+          "package",
+          "module"
+        ]
+      },
+      "visual": {
+        "params": {
+          "color": {
+            "bind": "tech.0",
+            "scale": "categorical"
+          }
+        }
+      }
+    },
+    {
+      "match": {
+        "kind": [
+          "package",
+          "module",
+          "symbol"
+        ],
+        "tags": "hub"
+      },
+      "visual": {
+        "shape": "hub"
+      }
+    },
+    {
+      "match": {
+        "kind": [
+          "package",
+          "module",
+          "symbol"
+        ],
+        "tags": "entry-point"
+      },
+      "visual": {
+        "shape": "beacon",
+        "params": {
+          "emphasis": 0.6,
+          "label": "always"
+        }
+      }
+    },
+    {
+      "match": {
+        "kind": [
+          "package",
+          "module",
+          "symbol"
+        ],
+        "tags": "minor-entry"
+      },
+      "visual": {
+        "shape": "beacon",
+        "params": {
+          "emphasis": 0.2,
+          "opacity": 0.7
+        }
+      }
+    },
+    {
+      "match": {
+        "kind": "interface"
+      },
+      "visual": {
+        "params": {
+          "emphasis": 0.6,
+          "label": "always"
+        }
+      }
+    },
+    {
+      "match": {
+        "tags": "standalone"
+      },
+      "visual": {
+        "params": {
+          "opacity": 0.6
+        }
+      }
+    },
+    {
+      "match": {
+        "origin": "generated"
+      },
+      "visual": {
+        "params": {
+          "surface": "hologram"
+        }
+      }
+    },
+    {
+      "match": {
+        "origin": "vendored"
+      },
+      "visual": {
+        "params": {
+          "opacity": 0.5
+        }
+      }
+    },
+    {
+      "match": {
+        "tags": "tests"
+      },
+      "visual": {
+        "params": {
+          "opacity": 0.45
+        }
+      }
+    },
+    {
+      "match": {
+        "tags": [
+          "tooling",
+          "ci"
+        ]
+      },
+      "visual": {
+        "params": {
+          "surface": "striped"
+        }
+      }
+    },
+    {
+      "match": {
+        "kind": "external_service"
+      },
+      "visual": {
+        "params": {
+          "color": "muted"
+        }
+      }
+    },
+    {
+      "applies_to": "relationships",
+      "match": {
+        "kind": "calls"
+      },
+      "visual": {
+        "params": {
+          "flow": "forward"
+        }
+      }
+    },
+    {
+      "applies_to": "relationships",
+      "match": {
+        "kind": "notifies"
+      },
+      "visual": {
+        "params": {
+          "color": "accent-4",
+          "flow": "forward"
+        }
+      }
+    },
+    {
+      "applies_to": "relationships",
+      "match": {
+        "kind": [
+          "reads",
+          "writes"
+        ]
+      },
+      "visual": {
+        "params": {
+          "color": "accent-3",
+          "flow": "forward"
+        }
+      }
+    },
+    {
+      "applies_to": "relationships",
+      "match": {
+        "kind": [
+          "publishes",
+          "consumes",
+          "generates"
+        ]
+      },
+      "visual": {
+        "params": {
+          "color": "accent-2",
+          "lift": 2
+        }
+      }
+    },
+    {
+      "applies_to": "groups",
+      "match": {
+        "kind": "layer"
+      },
+      "visual": {
+        "params": {
+          "color": "muted"
+        }
+      }
+    }
+  ],
+  "layout": {
+    "strategy": "circuit",
+    "seed": 7
+  },
+  "terms": [
+    {
+      "term": "Overall",
+      "means": "The tile that adds up every problem the dashboard can detect. Zero means all good.",
+      "maps": [
+        "obs/build_dashboard"
+      ],
+      "status": "proposed"
+    },
+    {
+      "term": "Host facts",
+      "means": "Whether a reboot is due and how many apt updates are pending, written to a file every 5 minutes.",
+      "maps": [
+        "obs/scripts",
+        "obs/filesystem"
+      ],
+      "status": "proposed"
+    },
+    {
+      "term": "Service check",
+      "means": "An HTTP call, TCP connect or ping that Prometheus asks blackbox-exporter to make.",
+      "aliases": [
+        "probe",
+        "health check"
+      ],
+      "maps": [
+        "obs/blackbox"
+      ],
+      "status": "proposed"
+    }
+  ],
+  "guides": [
+    {
+      "id": "add-health-check",
+      "kind": "recipe",
+      "name": "Add a health check",
+      "for": [
+        "newcomer",
+        "ops"
+      ],
+      "beats": [
+        {
+          "caption": "Add the target and a service label under the HTTP or TCP check job.",
+          "notes": [],
+          "kind": "edit",
+          "at": "obs/prometheus",
+          "show": {
+            "source": "obs",
+            "path": "prometheus/prometheus.yml",
+            "lines": [
+              43,
+              43
+            ]
+          }
+        },
+        {
+          "caption": "Post to Prometheus's reload endpoint. No restart is needed.",
+          "notes": [],
+          "kind": "stop",
+          "at": "obs/prometheus"
+        },
+        {
+          "caption": "The service appears on the timeline by itself, because panels group by the service label.",
+          "notes": [],
+          "kind": "stop",
+          "at": "obs/grafana"
+        }
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "start-here",
+      "kind": "tour",
+      "name": "Start here",
+      "for": [
+        "newcomer"
+      ],
+      "beats": [
+        {
+          "caption": "The one page people open. Everything else exists to fill it.",
+          "notes": [],
+          "kind": "stop",
+          "at": "obs/grafana"
+        },
+        {
+          "caption": "The page is written here in Python, never by hand in Grafana.",
+          "notes": [],
+          "kind": "stop",
+          "at": "obs/build_dashboard"
+        },
+        {
+          "caption": "Keeps the metrics and decides when they are collected.",
+          "notes": [],
+          "kind": "stop",
+          "at": "obs/prometheus"
+        },
+        {
+          "caption": "The largest of the exporters: most host numbers start here.",
+          "notes": [],
+          "kind": "stop",
+          "at": "obs/node-exporter"
+        },
+        {
+          "caption": "Checks services from the outside.",
+          "notes": [],
+          "kind": "stop",
+          "at": "obs/blackbox"
+        },
+        {
+          "caption": "The log path: reads the journal and containers, and pushes to Loki.",
+          "notes": [],
+          "kind": "stop",
+          "at": "obs/alloy"
+        },
+        {
+          "caption": "Keeps the logs for 30 days.",
+          "notes": [],
+          "kind": "stop",
+          "at": "obs/loki"
+        }
+      ],
+      "status": "proposed"
+    }
+  ]
+}
