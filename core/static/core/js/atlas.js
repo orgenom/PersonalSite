@@ -21,8 +21,8 @@
  * Once open, the stage is a player: a bar on top (the command, the graphics warning, the layout switch, full
  * screen and the size switch), the map with the depth plates and the playing chapter's caption over it, and a
  * dock along the foot: a story's timeline (a segment per chapter, as long as its stops) or the stories to pick.
- * "watch the story" and "explore the map" open it in the theater, grown to the window over the dimmed page;
- * "shrink" or Esc puts it back in the page. A link in the write-up opens it in the page.
+ * It opens at the size the still was; "expand" grows it in place to the window (the page scrolls to it), and
+ * "shrink" or Esc puts it back.
  *
  * An atlas with stories leads with its first one ("watch the story"). The viewer is opened with `stories=page`:
  * it plays a story on the map exactly as the full viewer does, leaves its own story dock out, and talks to this
@@ -997,54 +997,52 @@
     // #endregion
 
     // #region Theater
-    /** How long the player takes to grow to the window or go back into the page. */
-    const GROW_MS = 320;
-
     /**
-     * Grow the player to the window over the dimmed page, and put it back. The player keeps its place in the page
-     * while it is out (a spacer as tall as it), the page under it does not scroll, and the move animates from one
-     * box to the other unless the reader asked for less motion. The frame never leaves its parent, which would
-     * reload the map.
+     * Grow the player in place, and put it back: it stays in the page (nothing over it, the page still scrolls), widens
+     * to the window less a margin and grows as tall as the window less the status bar, and the page scrolls so it
+     * fills the screen. The sizes are measured here and set as custom properties, which base.css animates to. The
+     * frame never leaves its parent, which would reload the map.
      * @param {HTMLElement} panel The section.
      * @param {HTMLElement} stage The player.
+     * @param {HTMLElement} screen The map's box inside it, whose height changes.
      * @param {(on: boolean) => void} onChange Told after each change.
      * @returns {{ enter: () => void, leave: () => void, on: () => boolean }}
      */
-    function theater(panel, stage, onChange) {
-        const spot = make("div", "atlas__spot");
-        spot.setAttribute("aria-hidden", "true");
-        const backdrop = make("div", "atlas__backdrop");
+    function grower(panel, stage, screen, onChange) {
         let on = false;
 
-        /**
-         * Play the move from the box the player was in to the one it is in now.
-         * @param {DOMRect} first
-         */
-        function grow(first) {
-            const last = stage.getBoundingClientRect();
-            if (still() || !last.width || !last.height || typeof stage.animate !== "function") {
-                return;
-            }
-            const from = `translate(${first.left - last.left}px, ${first.top - last.top}px) scale(${first.width / last.width}, ${first.height / last.height})`;
-            stage.animate([{ transformOrigin: "0 0", transform: from }, { transformOrigin: "0 0", transform: "none" }], { duration: GROW_MS, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" });
+        /** The margin around the grown player: none on a phone. */
+        const gutter = () => (document.documentElement.clientWidth < 700 ? 0 : 24);
+
+        /** Work out the grown box for the window as it is now. */
+        function measure() {
+            const width = document.documentElement.clientWidth;
+            const grown = Math.min(width - gutter() * 2, 1680);
+            stage.style.setProperty("--grow-w", `${grown}px`);
+            stage.style.setProperty("--grow-x", `${(width - grown) / 2 - panel.getBoundingClientRect().left}px`);
+            const status = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--status-height")) || 0;
+            // The bar, the dock and the borders keep their height; the map takes the rest of the window.
+            const chrome = stage.offsetHeight - screen.offsetHeight;
+            const room = window.innerHeight - status - gutter() * (4 / 3) - chrome;
+            stage.style.setProperty("--grow-h", `${Math.round(Math.max(320, Math.min(room, 1000)))}px`);
         }
 
-        backdrop.addEventListener("click", () => leave());
+        window.addEventListener("resize", () => {
+            if (on) {
+                measure();
+            }
+        });
 
         function enter() {
             if (on) {
                 return;
             }
             on = true;
-            const first = stage.getBoundingClientRect();
-            spot.style.height = `${stage.offsetHeight}px`;
-            stage.after(spot);
-            stage.before(backdrop);
-            panel.classList.add("is-theater");
-            document.documentElement.classList.add("atlas-theater-on");
-            stage.setAttribute("role", "dialog");
-            stage.setAttribute("aria-label", "Code Atlas");
-            grow(first);
+            measure();
+            panel.classList.add("is-big");
+            document.documentElement.classList.add("atlas-grown");
+            const top = window.scrollY + stage.getBoundingClientRect().top - gutter() * (2 / 3);
+            window.scrollTo({ top: Math.max(0, top), behavior: still() ? "auto" : "smooth" });
             onChange(true);
         }
 
@@ -1053,14 +1051,8 @@
                 return;
             }
             on = false;
-            const first = stage.getBoundingClientRect();
-            panel.classList.remove("is-theater");
-            document.documentElement.classList.remove("atlas-theater-on");
-            stage.removeAttribute("role");
-            stage.removeAttribute("aria-label");
-            spot.remove();
-            backdrop.remove();
-            grow(first);
+            panel.classList.remove("is-big");
+            document.documentElement.classList.remove("atlas-grown");
             onChange(false);
         }
 
@@ -1141,7 +1133,7 @@
         /**
          * @type {{ depth: ReturnType<typeof depthControl>, layouts: ReturnType<typeof layoutSwitch>,
          *   story: ReturnType<typeof storyParts>, gpu: HTMLButtonElement, help: HTMLElement, over: HTMLElement,
-         *   size: HTMLButtonElement, theater: ReturnType<typeof theater>, barCommand: HTMLElement } | null}
+         *   size: HTMLButtonElement, grow: ReturnType<typeof grower>, barCommand: HTMLElement } | null}
          */
         let player = null;
 
@@ -1210,15 +1202,15 @@
             }
             stage.classList.add("is-player");
 
-            const room = theater(panel, stage, (on) => {
+            const room = grower(panel, stage, screen, (on) => {
                 setText(size, on ? "⤡" : "⤢", on ? " shrink · esc" : " expand");
-                size.setAttribute("aria-label", on ? "Put the map back in the page (Esc)" : "Grow the map to the window");
+                size.setAttribute("aria-label", on ? "Shrink the map back (Esc)" : "Grow the map to the window");
                 size.title = size.getAttribute("aria-label") || "";
                 if (!on) {
                     story.closeMenus();
                 }
             });
-            player = { depth, layouts, story, gpu, help, over, size, theater: room, barCommand };
+            player = { depth, layouts, story, gpu, help, over, size, grow: room, barCommand };
 
             // Clicks outside an open list close it.
             stage.addEventListener("pointerdown", (event) => {
@@ -1229,7 +1221,7 @@
             });
         }
 
-        // Esc puts away an open list, then the steps, then the theater; [ and ] fold and open the map a level. In the
+        // Esc puts away an open list, then the steps, then shrinks the grown map; [ and ] fold and open the map a level. In the
         // capture phase, before the site's own keys (orbit.js), which leave a press alone once it is taken.
         window.addEventListener(
             "keydown",
@@ -1237,15 +1229,15 @@
                 if (!player || event.metaKey || event.ctrlKey || event.altKey || typing(event.target)) {
                     return;
                 }
-                const inside = player.theater.on() || Boolean(stage?.contains(document.activeElement));
+                const inside = player.grow.on() || Boolean(stage?.contains(document.activeElement));
                 if (event.key === "Escape") {
                     if (inside && player.story.closeMenus()) {
                         event.preventDefault();
                     } else if (!player.help.hidden && inside) {
                         toggleHelp(false);
                         event.preventDefault();
-                    } else if (player.theater.on()) {
-                        player.theater.leave();
+                    } else if (player.grow.on()) {
+                        player.grow.leave();
                         event.preventDefault();
                     }
                 } else if ((event.key === "[" || event.key === "]") && inside && !player.depth.element.hidden) {
@@ -1301,7 +1293,7 @@
         let base = address.href;
 
         /**
-         * Esc in the map puts the theater away too, when the viewer had nothing of its own to close with it (it takes
+         * Esc in the map shrinks the grown map too, when the viewer had nothing of its own to close with it (it takes
          * the press then, CodeAtlas ui/escape.ts). Only a viewer on this site's origin can be listened to.
          * @param {HTMLIFrameElement} element
          */
@@ -1309,8 +1301,8 @@
             element.addEventListener("load", () => {
                 try {
                     element.contentWindow?.addEventListener("keydown", (event) => {
-                        if (event.key === "Escape" && !event.defaultPrevented && player?.theater.on()) {
-                            player.theater.leave();
+                        if (event.key === "Escape" && !event.defaultPrevented && player?.grow.on()) {
+                            player.grow.leave();
                         }
                     });
                 } catch {
@@ -1334,7 +1326,7 @@
             const src = view ? `${base}#${view}` : base;
             if (iframe) {
                 if (how.big) {
-                    player?.theater.enter();
+                    player?.grow.enter();
                 }
                 if (pending) {
                     if (view) {
@@ -1363,7 +1355,7 @@
                 hint.textContent = hintFor(talks);
             }
             if (how.big) {
-                player?.theater.enter();
+                player?.grow.enter();
             }
 
             // A browser drawing in software is told before the map loads, once a session; the files load meanwhile.
@@ -1446,7 +1438,7 @@
                 return;
             }
             event.preventDefault();
-            show("", { reveal: true, big: true });
+            show("", { reveal: true });
             iframe?.focus();
         });
         watch?.addEventListener("click", (event) => {
@@ -1454,7 +1446,7 @@
                 return;
             }
             event.preventDefault();
-            play(panel.dataset.atlasFeatured || "", true);
+            play(panel.dataset.atlasFeatured || "");
         });
         return { show: (view) => show(view), play: (story) => play(story), runs };
     }
