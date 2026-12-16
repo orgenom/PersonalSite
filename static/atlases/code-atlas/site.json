@@ -1,15 +1,15 @@
 {
   "site_version": 1,
   "title": "CodeAtlas",
-  "atlas": "atlas/codeatlas-21f7541a14.atlas.json",
-  "vocab": "vocab-21f7541a14.json",
-  "overlay": "atlas/codeatlas-21f7541a14.overlay.json",
-  "published_at": "2026-12-15T23:18:54Z",
-  "generated_at": "2026-12-12T15:08:41Z",
+  "atlas": "atlas/codeatlas-74bab45cfc.atlas.json",
+  "vocab": "vocab-74bab45cfc.json",
+  "overlay": "atlas/codeatlas-74bab45cfc.overlay.json",
+  "published_at": "2026-12-16T19:58:19Z",
+  "generated_at": "2026-12-16T19:37:29Z",
   "sources": [
     {
       "id": "codeatlas",
-      "atlas": "ade459d31ee26d50981cd8d7df471ff9dcf52c10"
+      "atlas": "7f5ab48"
     }
   ]
 }

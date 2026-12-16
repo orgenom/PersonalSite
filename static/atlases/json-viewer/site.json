@@ -1,10 +1,10 @@
 {
   "site_version": 1,
   "title": "JSON Viewer",
-  "atlas": "atlas/jsonviewer-aae5726d19.atlas.json",
-  "vocab": "vocab-aae5726d19.json",
-  "published_at": "2026-12-15T23:20:19Z",
-  "generated_at": "2026-12-14T19:21:27Z",
+  "atlas": "atlas/jsonviewer-af424f3cb5.atlas.json",
+  "vocab": "vocab-af424f3cb5.json",
+  "published_at": "2026-12-16T19:58:45Z",
+  "generated_at": "2026-12-16T19:43:34Z",
   "sources": [
     {
       "id": "jsonviewer",
