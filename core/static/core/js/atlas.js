@@ -1084,6 +1084,30 @@
     }
     // #endregion
 
+    // #region Backdrop hold
+    /**
+     * Hold the animated background still while the player is on screen on a phone (720 px or narrower), or grown to
+     * the window anywhere: the stars, the aurora and the turning Earth would otherwise keep redrawing behind a map that
+     * covers them, on the same graphics chip the map needs. backdrop.js and base.css read `html.bd-hold`.
+     * @param {HTMLElement} stage The player.
+     * @returns {() => void} Works the hold out again (call it when the player grows or shrinks).
+     */
+    function holdBackdrop(stage) {
+        const narrow = matchMedia("(max-width: 720px)");
+        let seen = false;
+        const apply = () => {
+            const grown = document.documentElement.classList.contains("atlas-grown");
+            document.documentElement.classList.toggle("bd-hold", seen && (narrow.matches || grown));
+        };
+        new IntersectionObserver(([entry]) => {
+            seen = entry.isIntersecting;
+            apply();
+        }, { threshold: 0.25 }).observe(stage);
+        narrow.addEventListener("change", apply);
+        return apply;
+    }
+    // #endregion
+
     // #region Panel
     /**
      * Wire up one atlas panel.
@@ -1119,6 +1143,16 @@
             address.searchParams.set("corner", "page");
         }
         address.searchParams.set("graphics-notice", "off");
+        // For checking a phone with no developer tools at hand: `?atlas-stats=1` on the page shows the viewer's frame
+        // rate readout, and `?atlas-look=full` or `lite` picks the look its phone check would (CodeAtlas scene/graphics.ts).
+        const asked = new URLSearchParams(location.search);
+        if (asked.get("atlas-stats") === "1") {
+            address.searchParams.set("stats", "1");
+        }
+        const look = asked.get("atlas-look");
+        if (look === "full" || look === "lite") {
+            address.searchParams.set("look", look);
+        }
         const origin = address.origin;
         const fullUrl = open.href;
         const opened = command?.textContent || "";
@@ -1231,7 +1265,9 @@
             }
             stage.classList.add("is-player");
 
+            const hold = holdBackdrop(stage);
             const room = grower(panel, stage, screen, (on) => {
+                hold();
                 setText(size, on ? "⤡" : "⤢", "");
                 size.setAttribute("aria-label", on ? "Shrink the map back (Esc)" : "Grow the map to the window");
                 size.title = size.getAttribute("aria-label") || "";
