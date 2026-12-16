@@ -2482,15 +2482,15 @@ a.log-row:focus-visible .log-row__subject {
 
 /* The player, once the map is open (atlas.js): a bar on top (the command, the graphics-card warning, the layout
    pill, full screen and the size switch), the map with the depth plates and the chapter's caption over it, and a
-   dock along the foot (a story's timeline, or the stories to pick from). "watch the story" and "explore the map"
-   open it in the theater: grown to the window, over a dimmed page; "shrink" or Esc puts it back in the page. */
+   dock along the foot (a story's timeline, or the stories to pick from). It opens at the still's size;
+   "expand" grows it in place to the window, and "shrink" or Esc puts it back. */
 .atlas__stage {
     position: relative;
     display: flex;
     flex-direction: column;
 }
 
-.atlas__stage > .atlas__frame,
+/* Only inside the player does the frame stretch; before it opens it keeps the still's own height. */
 .atlas__screen > .atlas__frame {
     flex: 1;
     min-height: 0;
@@ -2519,8 +2519,9 @@ a.log-row:focus-visible .log-row__subject {
     height: 480px;
 }
 
+/* The banner's player opens at the still's size, so the map takes the place the picture had. */
 .atlas--banner .atlas__stage.is-player > .atlas__screen {
-    height: clamp(360px, 40vw, 520px);
+    height: clamp(300px, 34vw, 420px);
 }
 
 .atlas__bar,
@@ -2564,12 +2565,13 @@ a.log-row:focus-visible .log-row__subject {
     color: var(--accent);
 }
 
-/* In the page the heading above already says the command and links full screen; the theater has no heading. */
-.atlas:not(.is-theater) .atlas__bar-command {
+/* At its first size the heading above already says the command and links full screen; grown, the page has
+   scrolled the heading away. */
+.atlas:not(.is-big) .atlas__bar-command {
     visibility: hidden;
 }
 
-.atlas:not(.is-theater) .atlas__bar-full {
+.atlas:not(.is-big) .atlas__bar-full {
     display: none;
 }
 
@@ -3121,51 +3123,40 @@ a.log-row:focus-visible .log-row__subject {
     color: var(--muted);
 }
 
-/* The theater: the player grown to the window, over the page dimmed behind it. The section keeps the
-   player's place in the page, so nothing under it moves while it is out. */
-.atlas__backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 69;
-    background: rgba(4, 5, 9, 0.84);
-    animation: atlas-fade 0.25s ease both;
+/* Grown in place ("expand"): as wide as the window less a margin and as tall as it less the status bar, still in
+   the page. atlas.js measures the sizes (--grow-w, --grow-x, --grow-h); these rules animate to them and back. */
+.atlas__stage.is-player {
+    box-sizing: border-box;
+    width: 100%;
+    margin-left: 0;
+    transition:
+        width 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+        margin-left 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.atlas.is-theater .atlas__stage {
-    position: fixed;
-    inset: 16px;
-    z-index: 70;
-    margin: auto;
-    max-width: 1680px;
-    max-height: 1050px;
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+.atlas__stage.is-player > .atlas__screen {
+    transition: height 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.atlas.is-theater .atlas__stage > .atlas__screen {
-    flex: 1;
-    height: auto;
-    min-height: 0;
+.atlas.is-big .atlas__stage {
+    width: var(--grow-w, 100%);
+    margin-left: var(--grow-x, 0px);
 }
 
-html.atlas-theater-on,
-html.atlas-theater-on body {
-    overflow: hidden;
+.atlas.is-big .atlas__stage.is-player > .atlas__screen {
+    height: var(--grow-h, 480px);
 }
 
-/* The page's own layer goes over the status bar and the comment pill while the theater is out. */
-html.atlas-theater-on .site {
-    z-index: 10;
-}
-
-@keyframes atlas-fade {
-    from {
-        opacity: 0;
-    }
+/* The comment pill (comments/dock.html) would sit on the grown player's dock, so it steps aside until it shrinks. */
+html.atlas-grown .dock:not([open]) {
+    opacity: 0;
+    pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .atlas__backdrop {
-        animation: none;
+    .atlas__stage.is-player,
+    .atlas__stage.is-player > .atlas__screen {
+        transition: none;
     }
 
     :is(.atlas__plates path, .atlas__seg-fill, .atlas__depth-note) {
@@ -3693,7 +3684,8 @@ kbd {
 /* #endregion */
 
 /* #region Code Atlas player on phones and tablets
-   The theater fills the whole screen; in the page the map is as tall as the screen less the bar and dock.
+   The player opens at the still's size and grows to the whole screen; at its first size a phone shows the
+   chapter's name without its sentence.
    The dock puts the timeline on its own row above the buttons; before it opens, the poster carries the
    story's name along its foot. */
 .prompt a {
@@ -3701,18 +3693,18 @@ kbd {
 }
 
 @media (max-width: 980px) {
-    .atlas__stage.is-player > .atlas__screen,
+    .atlas__stage.is-player > .atlas__screen {
+        height: min(430px, 70vh);
+    }
+
     .atlas--banner .atlas__stage.is-player > .atlas__screen {
-        height: clamp(320px, calc(100svh - 260px), 720px);
+        height: clamp(300px, 34vw, 420px);
     }
 }
 
 @media (max-width: 699px), (max-height: 500px) and (orientation: landscape) {
-    .atlas.is-theater .atlas__stage {
-        inset: 0;
-        max-width: none;
-        max-height: none;
-        border: 0;
+    .atlas:not(.is-big) .atlas__caption-text {
+        display: none;
     }
 
     .atlas__bar {
