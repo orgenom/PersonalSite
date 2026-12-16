@@ -1218,7 +1218,7 @@
     {
       "id": "personalsite/zone-1",
       "kind": "cluster",
-      "name": "Zone 1 (around content)",
+      "name": "Site content",
       "parent": "personalsite",
       "x-prov": {
         "entity": {
@@ -1718,7 +1718,7 @@
     {
       "id": "personalsite/zone-2",
       "kind": "cluster",
-      "name": "Zone 2 (around comments)",
+      "name": "Django app",
       "parent": "personalsite",
       "x-prov": {
         "entity": {

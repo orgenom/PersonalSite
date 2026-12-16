@@ -1,0 +1,992 @@
+{
+  "overlay_version": "0.1.0",
+  "kind": "history",
+  "atlas": "npc-voice-harness",
+  "generated_at": "2026-12-16T20:42:38+00:00",
+  "metric_defs": {
+    "churn": {
+      "label": "Commits",
+      "unit": "commits",
+      "description": "How often this changed, over the history read.",
+      "better": "low",
+      "kind": "count",
+      "source": "git"
+    },
+    "churn_90d": {
+      "label": "Commits, last 90 days",
+      "unit": "commits",
+      "description": "How busy this is now: changes in the 90 days before the date shown.",
+      "better": "low",
+      "kind": "count",
+      "source": "git"
+    },
+    "churn_1y": {
+      "label": "Commits, last year",
+      "unit": "commits",
+      "description": "Changes in the year before the date shown.",
+      "better": "low",
+      "kind": "count",
+      "source": "git"
+    },
+    "authors": {
+      "label": "Authors",
+      "unit": "people",
+      "description": "How many people changed this.",
+      "kind": "count",
+      "source": "git"
+    },
+    "owner_share": {
+      "label": "Main author's share",
+      "description": "Share of the commits made by the person who made most of them. 1 means one person; low means many hands.",
+      "kind": "ratio",
+      "source": "git"
+    },
+    "age_days": {
+      "label": "Last changed",
+      "unit": "days ago",
+      "description": "Days since the last change.",
+      "kind": "duration",
+      "source": "git"
+    },
+    "first_days": {
+      "label": "Age",
+      "unit": "days",
+      "description": "Days since the first change git has for it, within the history read.",
+      "kind": "duration",
+      "source": "git"
+    },
+    "growth": {
+      "label": "Lines added, net",
+      "unit": "lines",
+      "description": "Lines added minus lines removed, over the history read.",
+      "kind": "count",
+      "source": "git"
+    },
+    "hotspot": {
+      "label": "Hotspot",
+      "description": "Change frequency weighted by size. High means busy and big.",
+      "better": "low",
+      "kind": "count",
+      "source": "git"
+    }
+  },
+  "entities": {
+    "npcvoice": {
+      "metrics": {
+        "churn": 32,
+        "churn_90d": 32,
+        "churn_1y": 32,
+        "authors": 2,
+        "age_days": 1,
+        "owner_share": 0.81,
+        "first_days": 2,
+        "growth": 11678,
+        "hotspot": 54.64
+      },
+      "series": {
+        "churn": [
+          32
+        ],
+        "churn_90d": [
+          32
+        ],
+        "churn_1y": [
+          32
+        ],
+        "authors": [
+          2
+        ],
+        "age_days": [
+          1
+        ],
+        "hotspot": [
+          54.64
+        ],
+        "loc": [
+          41
+        ]
+      },
+      "born": "2026-12-14T16:24:09+00:00"
+    },
+    "npcvoice/configs": {
+      "metrics": {
+        "churn": 19,
+        "churn_90d": 19,
+        "churn_1y": 19,
+        "authors": 2,
+        "age_days": 1,
+        "owner_share": 0.89,
+        "first_days": 2,
+        "growth": 557,
+        "hotspot": 52.32
+      },
+      "series": {
+        "churn": [
+          19
+        ],
+        "churn_90d": [
+          19
+        ],
+        "churn_1y": [
+          19
+        ],
+        "authors": [
+          2
+        ],
+        "age_days": [
+          1
+        ],
+        "hotspot": [
+          52.32
+        ],
+        "loc": [
+          557
+        ]
+      },
+      "born": "2026-12-14T16:24:09+00:00"
+    },
+    "npcvoice/evalsets": {
+      "metrics": {
+        "churn": 1,
+        "churn_90d": 1,
+        "churn_1y": 1,
+        "authors": 1,
+        "age_days": 2,
+        "owner_share": 1.0,
+        "first_days": 2,
+        "growth": 195,
+        "hotspot": 2.31
+      },
+      "series": {
+        "churn": [
+          1
+        ],
+        "churn_90d": [
+          1
+        ],
+        "churn_1y": [
+          1
+        ],
+        "authors": [
+          1
+        ],
+        "age_days": [
+          2
+        ],
+        "hotspot": [
+          2.31
+        ],
+        "loc": [
+          195
+        ]
+      },
+      "born": "2026-12-14T16:33:37+00:00"
+    },
+    "npcvoice/party": {
+      "metrics": {
+        "churn": 2,
+        "churn_90d": 2,
+        "churn_1y": 2,
+        "authors": 1,
+        "age_days": 2,
+        "owner_share": 1.0,
+        "first_days": 2,
+        "growth": 74,
+        "hotspot": 3.78
+      },
+      "series": {
+        "churn": [
+          2
+        ],
+        "churn_90d": [
+          2
+        ],
+        "churn_1y": [
+          2
+        ],
+        "authors": [
+          1
+        ],
+        "age_days": [
+          2
+        ],
+        "hotspot": [
+          3.78
+        ],
+        "loc": [
+          68
+        ]
+      },
+      "born": "2026-12-14T16:24:09+00:00"
+    },
+    "npcvoice/scenes": {
+      "metrics": {
+        "churn": 2,
+        "churn_90d": 2,
+        "churn_1y": 2,
+        "authors": 2,
+        "age_days": 2,
+        "owner_share": 0.5,
+        "first_days": 2,
+        "growth": 1271,
+        "hotspot": 6.17
+      },
+      "series": {
+        "churn": [
+          2
+        ],
+        "churn_90d": [
+          2
+        ],
+        "churn_1y": [
+          2
+        ],
+        "authors": [
+          2
+        ],
+        "age_days": [
+          2
+        ],
+        "hotspot": [
+          6.17
+        ],
+        "loc": [
+          1208
+        ]
+      },
+      "born": "2026-12-14T16:24:09+00:00"
+    },
+    "npcvoice/speech": {
+      "metrics": {
+        "churn": 3,
+        "churn_90d": 3,
+        "churn_1y": 3,
+        "authors": 1,
+        "age_days": 1,
+        "owner_share": 1.0,
+        "first_days": 2,
+        "growth": 579,
+        "hotspot": 3.0
+      },
+      "series": {
+        "churn": [
+          3
+        ],
+        "churn_90d": [
+          3
+        ],
+        "churn_1y": [
+          3
+        ],
+        "authors": [
+          1
+        ],
+        "age_days": [
+          1
+        ],
+        "hotspot": [
+          3.0
+        ]
+      },
+      "born": "2026-12-14T16:24:09+00:00"
+    },
+    "npcvoice/src": {
+      "metrics": {
+        "churn": 6,
+        "churn_90d": 6,
+        "churn_1y": 6,
+        "authors": 1,
+        "age_days": 1,
+        "owner_share": 1.0,
+        "first_days": 2,
+        "growth": 1463,
+        "hotspot": 22.89
+      },
+      "series": {
+        "churn": [
+          6
+        ],
+        "churn_90d": [
+          6
+        ],
+        "churn_1y": [
+          6
+        ],
+        "authors": [
+          1
+        ],
+        "age_days": [
+          1
+        ],
+        "hotspot": [
+          22.89
+        ],
+        "loc": [
+          6514
+        ]
+      },
+      "born": "2026-12-14T16:24:09+00:00"
+    },
+    "npcvoice/src/npcvoice/audio": {
+      "metrics": {
+        "churn": 1,
+        "churn_90d": 1,
+        "churn_1y": 1,
+        "authors": 1,
+        "age_days": 2,
+        "owner_share": 1.0,
+        "first_days": 2,
+        "growth": 321,
+        "hotspot": 2.41
+      },
+      "series": {
+        "churn": [
+          1
+        ],
+        "churn_90d": [
+          1
+        ],
+        "churn_1y": [
+          1
+        ],
+        "authors": [
+          1
+        ],
+        "age_days": [
+          2
+        ],
+        "hotspot": [
+          2.41
+        ],
+        "loc": [
+          250
+        ]
+      },
+      "born": "2026-12-14T18:34:12+00:00"
+    },
+    "npcvoice/src/npcvoice/backends": {
+      "metrics": {
+        "churn": 6,
+        "churn_90d": 6,
+        "churn_1y": 6,
+        "authors": 2,
+        "age_days": 1,
+        "owner_share": 0.67,
+        "first_days": 2,
+        "growth": 208,
+        "hotspot": 13.7
+      },
+      "series": {
+        "churn": [
+          6
+        ],
+        "churn_90d": [
+          6
+        ],
+        "churn_1y": [
+          6
+        ],
+        "authors": [
+          2
+        ],
+        "age_days": [
+          1
+        ],
+        "hotspot": [
+          13.7
+        ],
+        "loc": [
+          182
+        ]
+      },
+      "born": "2026-12-14T16:24:09+00:00"
+    },
+    "npcvoice/src/npcvoice/deciders": {
+      "metrics": {
+        "churn": 8,
+        "churn_90d": 8,
+        "churn_1y": 8,
+        "authors": 2,
+        "age_days": 1,
+        "owner_share": 0.88,
+        "first_days": 2,
+        "growth": 847,
+        "hotspot": 22.84
+      },
+      "series": {
+        "churn": [
+          8
+        ],
+        "churn_90d": [
+          8
+        ],
+        "churn_1y": [
+          8
+        ],
+        "authors": [
+          2
+        ],
+        "age_days": [
+          1
+        ],
+        "hotspot": [
+          22.84
+        ],
+        "loc": [
+          706
+        ]
+      },
+      "born": "2026-12-14T16:24:09+00:00"
+    },
+    "npcvoice/src/npcvoice/eval": {
+      "metrics": {
+        "churn": 8,
+        "churn_90d": 8,
+        "churn_1y": 8,
+        "authors": 2,
+        "age_days": 1,
+        "owner_share": 0.75,
+        "first_days": 2,
+        "growth": 1510,
+        "hotspot": 24.78
+      },
+      "series": {
+        "churn": [
+          8
+        ],
+        "churn_90d": [
+          8
+        ],
+        "churn_1y": [
+          8
+        ],
+        "authors": [
+          2
+        ],
+        "age_days": [
+          1
+        ],
+        "hotspot": [
+          24.78
+        ],
+        "loc": [
+          1242
+        ]
+      },
+      "born": "2026-12-14T16:33:37+00:00"
+    },
+    "npcvoice/src/npcvoice/extract": {
+      "metrics": {
+        "churn": 3,
+        "churn_90d": 3,
+        "churn_1y": 3,
+        "authors": 2,
+        "age_days": 1,
+        "owner_share": 0.67,
+        "first_days": 2,
+        "growth": 541,
+        "hotspot": 8.01
+      },
+      "series": {
+        "churn": [
+          3
+        ],
+        "churn_90d": [
+          3
+        ],
+        "churn_1y": [
+          3
+        ],
+        "authors": [
+          2
+        ],
+        "age_days": [
+          1
+        ],
+        "hotspot": [
+          8.01
+        ],
+        "loc": [
+          457
+        ]
+      },
+      "born": "2026-12-14T16:33:37+00:00"
+    },
+    "npcvoice/src/npcvoice/io": {
+      "metrics": {
+        "churn": 3,
+        "churn_90d": 3,
+        "churn_1y": 3,
+        "authors": 1,
+        "age_days": 1,
+        "owner_share": 1.0,
+        "first_days": 2,
+        "growth": 258,
+        "hotspot": 6.97
+      },
+      "series": {
+        "churn": [
+          3
+        ],
+        "churn_90d": [
+          3
+        ],
+        "churn_1y": [
+          3
+        ],
+        "authors": [
+          1
+        ],
+        "age_days": [
+          1
+        ],
+        "hotspot": [
+          6.97
+        ],
+        "loc": [
+          200
+        ]
+      },
+      "born": "2026-12-14T16:24:09+00:00"
+    },
+    "npcvoice/src/npcvoice/npc": {
+      "metrics": {
+        "churn": 1,
+        "churn_90d": 1,
+        "churn_1y": 1,
+        "authors": 1,
+        "age_days": 2,
+        "owner_share": 1.0,
+        "first_days": 2,
+        "growth": 216,
+        "hotspot": 2.27
+      },
+      "series": {
+        "churn": [
+          1
+        ],
+        "churn_90d": [
+          1
+        ],
+        "churn_1y": [
+          1
+        ],
+        "authors": [
+          1
+        ],
+        "age_days": [
+          2
+        ],
+        "hotspot": [
+          2.27
+        ],
+        "loc": [
+          176
+        ]
+      },
+      "born": "2026-12-14T16:24:09+00:00"
+    },
+    "npcvoice/src/npcvoice/rules": {
+      "metrics": {
+        "churn": 1,
+        "churn_90d": 1,
+        "churn_1y": 1,
+        "authors": 1,
+        "age_days": 2,
+        "owner_share": 1.0,
+        "first_days": 2,
+        "growth": 145,
+        "hotspot": 2.14
+      },
+      "series": {
+        "churn": [
+          1
+        ],
+        "churn_90d": [
+          1
+        ],
+        "churn_1y": [
+          1
+        ],
+        "authors": [
+          1
+        ],
+        "age_days": [
+          2
+        ],
+        "hotspot": [
+          2.14
+        ],
+        "loc": [
+          127
+        ]
+      },
+      "born": "2026-12-14T16:24:09+00:00"
+    },
+    "npcvoice/src/npcvoice/scene": {
+      "metrics": {
+        "churn": 7,
+        "churn_90d": 7,
+        "churn_1y": 7,
+        "authors": 2,
+        "age_days": 1,
+        "owner_share": 0.57,
+        "first_days": 2,
+        "growth": 906,
+        "hotspot": 20.12
+      },
+      "series": {
+        "churn": [
+          7
+        ],
+        "churn_90d": [
+          7
+        ],
+        "churn_1y": [
+          7
+        ],
+        "authors": [
+          2
+        ],
+        "age_days": [
+          1
+        ],
+        "hotspot": [
+          20.12
+        ],
+        "loc": [
+          739
+        ]
+      },
+      "born": "2026-12-14T16:24:09+00:00"
+    },
+    "npcvoice/src/npcvoice/train": {
+      "metrics": {
+        "churn": 12,
+        "churn_90d": 12,
+        "churn_1y": 12,
+        "authors": 1,
+        "age_days": 1,
+        "owner_share": 1.0,
+        "first_days": 1,
+        "growth": 1494,
+        "hotspot": 37.18
+      },
+      "series": {
+        "churn": [
+          12
+        ],
+        "churn_90d": [
+          12
+        ],
+        "churn_1y": [
+          12
+        ],
+        "authors": [
+          1
+        ],
+        "age_days": [
+          1
+        ],
+        "hotspot": [
+          37.18
+        ],
+        "loc": [
+          1244
+        ]
+      },
+      "born": "2026-12-14T21:45:43+00:00"
+    },
+    "npcvoice/tests": {
+      "metrics": {
+        "churn": 23,
+        "churn_90d": 23,
+        "churn_1y": 23,
+        "authors": 2,
+        "age_days": 1,
+        "owner_share": 0.83,
+        "first_days": 2,
+        "growth": 1625,
+        "hotspot": 71.86
+      },
+      "series": {
+        "churn": [
+          23
+        ],
+        "churn_90d": [
+          23
+        ],
+        "churn_1y": [
+          23
+        ],
+        "authors": [
+          2
+        ],
+        "age_days": [
+          1
+        ],
+        "hotspot": [
+          71.86
+        ],
+        "loc": [
+          1321
+        ]
+      },
+      "born": "2026-12-14T16:24:09+00:00"
+    },
+    "npcvoice/tools": {
+      "metrics": {
+        "churn": 23,
+        "churn_90d": 23,
+        "churn_1y": 23,
+        "authors": 2,
+        "age_days": 1,
+        "owner_share": 0.83,
+        "first_days": 2,
+        "growth": 1625,
+        "hotspot": 23.0
+      },
+      "series": {
+        "churn": [
+          23
+        ],
+        "churn_90d": [
+          23
+        ],
+        "churn_1y": [
+          23
+        ],
+        "authors": [
+          2
+        ],
+        "age_days": [
+          1
+        ],
+        "hotspot": [
+          23.0
+        ]
+      },
+      "born": "2026-12-14T16:24:09+00:00"
+    },
+    "npcvoice/turn-loop": {
+      "metrics": {
+        "churn": 12,
+        "churn_90d": 12,
+        "churn_1y": 12,
+        "authors": 2,
+        "age_days": 1,
+        "owner_share": 0.83,
+        "first_days": 2,
+        "growth": 2879,
+        "hotspot": 12.0
+      },
+      "series": {
+        "churn": [
+          12
+        ],
+        "churn_90d": [
+          12
+        ],
+        "churn_1y": [
+          12
+        ],
+        "authors": [
+          2
+        ],
+        "age_days": [
+          1
+        ],
+        "hotspot": [
+          12.0
+        ]
+      },
+      "born": "2026-12-14T16:24:09+00:00"
+    },
+    "npcvoice/zone-1": {
+      "metrics": {
+        "churn": 28,
+        "churn_90d": 28,
+        "churn_1y": 28,
+        "authors": 2,
+        "age_days": 1,
+        "owner_share": 0.89,
+        "first_days": 2,
+        "growth": 4297,
+        "hotspot": 28.0
+      },
+      "series": {
+        "churn": [
+          28
+        ],
+        "churn_90d": [
+          28
+        ],
+        "churn_1y": [
+          28
+        ],
+        "authors": [
+          2
+        ],
+        "age_days": [
+          1
+        ],
+        "hotspot": [
+          28.0
+        ]
+      },
+      "born": "2026-12-14T16:24:09+00:00"
+    },
+    "npcvoice/zone-2": {
+      "metrics": {
+        "churn": 8,
+        "churn_90d": 8,
+        "churn_1y": 8,
+        "authors": 2,
+        "age_days": 1,
+        "owner_share": 0.5,
+        "first_days": 2,
+        "growth": 2251,
+        "hotspot": 8.0
+      },
+      "series": {
+        "churn": [
+          8
+        ],
+        "churn_90d": [
+          8
+        ],
+        "churn_1y": [
+          8
+        ],
+        "authors": [
+          2
+        ],
+        "age_days": [
+          1
+        ],
+        "hotspot": [
+          8.0
+        ]
+      },
+      "born": "2026-12-14T16:24:09+00:00"
+    }
+  },
+  "commits": {
+    "npcvoice": 38
+  },
+  "couplings": [
+    {
+      "a": "npcvoice/src/npcvoice/scene",
+      "b": "npcvoice/tests",
+      "shared": 6,
+      "degree": 0.86,
+      "linked": true,
+      "since": "2026-12-14T13:02:52-05:00"
+    },
+    {
+      "a": "npcvoice/configs",
+      "b": "npcvoice/src/npcvoice/deciders",
+      "shared": 6,
+      "degree": 0.75,
+      "linked": false,
+      "since": "2026-12-14T18:25:34+00:00"
+    },
+    {
+      "a": "npcvoice/src/npcvoice/deciders",
+      "b": "npcvoice/tests",
+      "shared": 6,
+      "degree": 0.75,
+      "linked": true,
+      "since": "2026-12-14T18:25:34+00:00"
+    },
+    {
+      "a": "npcvoice/src/npcvoice/eval",
+      "b": "npcvoice/tests",
+      "shared": 6,
+      "degree": 0.75,
+      "linked": true,
+      "since": "2026-12-14T18:34:12+00:00"
+    },
+    {
+      "a": "npcvoice/src/npcvoice/train",
+      "b": "npcvoice/tests",
+      "shared": 8,
+      "degree": 0.67,
+      "linked": true,
+      "since": "2026-12-15T01:30:13+00:00"
+    },
+    {
+      "a": "npcvoice/src",
+      "b": "npcvoice/tests",
+      "shared": 4,
+      "degree": 0.67,
+      "linked": true,
+      "since": "2026-12-14T18:34:12+00:00"
+    },
+    {
+      "a": "npcvoice/src/npcvoice/backends",
+      "b": "npcvoice/tests",
+      "shared": 4,
+      "degree": 0.67,
+      "linked": true,
+      "since": "2026-12-14T13:02:52-05:00"
+    },
+    {
+      "a": "npcvoice/configs",
+      "b": "npcvoice/tests",
+      "shared": 11,
+      "degree": 0.58,
+      "linked": false,
+      "expected": "tests",
+      "since": "2026-12-14T13:02:52-05:00"
+    },
+    {
+      "a": "npcvoice/src/npcvoice/eval",
+      "b": "npcvoice/src/npcvoice/scene",
+      "shared": 4,
+      "degree": 0.57,
+      "linked": true,
+      "since": "2026-12-14T18:34:12+00:00"
+    },
+    {
+      "a": "npcvoice/configs",
+      "b": "npcvoice/src/npcvoice/eval",
+      "shared": 4,
+      "degree": 0.5,
+      "linked": true,
+      "since": "2026-12-14T18:34:12+00:00"
+    },
+    {
+      "a": "npcvoice/configs",
+      "b": "npcvoice/src",
+      "shared": 3,
+      "degree": 0.5,
+      "linked": true,
+      "since": "2026-12-14T18:34:12+00:00"
+    },
+    {
+      "a": "npcvoice/configs",
+      "b": "npcvoice/src/npcvoice/scene",
+      "shared": 3,
+      "degree": 0.43,
+      "linked": false,
+      "since": "2026-12-14T18:34:12+00:00"
+    },
+    {
+      "a": "npcvoice/configs",
+      "b": "npcvoice/src/npcvoice/train",
+      "shared": 5,
+      "degree": 0.42,
+      "linked": true,
+      "since": "2026-12-15T01:30:13+00:00"
+    }
+  ],
+  "timeline": {
+    "dates": [
+      "2026-12-16T20:42:38+00:00"
+    ],
+    "commits": [
+      38
+    ]
+  }
+}
