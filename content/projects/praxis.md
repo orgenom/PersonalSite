@@ -1,5 +1,6 @@
 +++
 title = "Praxis"
+tagline = "Practice Makes Perfect."
 summary = "App ecosystem that records your games, calculates statistics, and provides a rich network through Discord and a desktop app."
 year = 2026
 updated = 2026-12-11
@@ -24,18 +25,23 @@ parts = [
 
 Popular match recorders like Medal and Outplayed serve ads too aggressively and didn't give a good enough experience, so I made my own to share with my friends.
 
-## contribution
-
-Everything: desktop app, API, bot, website and release pipeline.
-
-## build
-
-Four parts behind one contract. The API owns all durable state; the app and bot are clients generated from the same pinned contract. A release only ships when the live API answers with that contract's SHA-256, so app and server never drift.
-
-## features
+## desktop
 
 - Records any game, screen or window, up to 1440p at 240 fps, as plain .mp4
-- Recording library that captures any game's stats
-- Social network for sharing clips, stats and messages
-- In-house matches and ratings in Discord
+- Lightweight: capture, scaling and clip cuts run on the GPU, so it records smoothly even on low-end PCs
+- Finds your games across Steam, Epic, Battle.net, EA, Ubisoft and GOG and records them automatically
+- Recording library that captures each match's stats
+- Social network for sharing clips, stats and messages with friends and squads
 - Self-updating Windows installer
+
+## web
+
+- thepraxisapp.com, with the download and the Discord invite
+- Download link that always points at the newest installer
+
+## discord bot
+
+- In-house matches: lobby cards with join, draft and result buttons, Elo ratings, leaderboard and history
+- Stats cards for League of Legends players
+- League server status alerts
+- NASA Astronomy Picture of the Day posts
