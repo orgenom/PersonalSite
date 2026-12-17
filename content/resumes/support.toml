@@ -63,7 +63,7 @@ bullets = [
 title = "Also"
 bullets = [
     "**Code Atlas:** an agent maps a repository into a JSON atlas validated by Pydantic-generated schemas; a Three.js viewer draws it in 3D with live OpenTelemetry, Prometheus and Loki data.",
-    "**This site** (Django, Markdown content, AI-checked comments) and a **home-server observability stack** (Prometheus, Grafana, Loki, dashboard generated from Python).",
+    "**Portfolio Site** (Django, Markdown content, AI-checked comments) and a **home-server observability stack** (Prometheus, Grafana, Loki, dashboard generated from Python).",
 ]
 #endregion
 

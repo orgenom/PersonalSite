@@ -43,7 +43,7 @@ bullets = [
 [[sections.entries]]
 title = "Also"
 bullets = [
-    "**This site:** Django and Markdown; visitor comments are screened by Gemini's decision model behind a pluggable check, then my approval.",
+    "**Portfolio Site:** Django and Markdown; visitor comments are screened by Gemini's decision model behind a pluggable check, then my approval.",
 ]
 #endregion
 
