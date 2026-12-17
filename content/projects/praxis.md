@@ -29,6 +29,7 @@ Popular match recorders like Medal and Outplayed serve ads too aggressively and 
 
 - Records any game, screen or window, up to 1440p at 240 fps, as plain .mp4
 - Lightweight: capture, scaling and clip cuts run on the GPU, so it records smoothly even on low-end PCs
+- Low memory use at all times: about 250 MB while recording, where Outplayed uses around 600 MB just sitting idle
 - Finds your games across Steam, Epic, Battle.net, EA, Ubisoft and GOG and records them automatically
 - Recording library that captures each match's stats
 - Social network for sharing clips, stats and messages with friends and squads
