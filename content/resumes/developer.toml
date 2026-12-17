@@ -12,10 +12,10 @@ title = "Praxis"
 url = "https://thepraxisapp.com"
 link_label = "thepraxisapp.com"
 bullets = [
-    "Python backend on FastAPI, PostgreSQL, async SQLAlchemy and Alembic",
+    "Python backend on FastAPI, PostgreSQL, async SQLAlchemy and Alembic.",
     "PostgreSQL-backed job queues with priorities, persisted retries and restart recovery pull match data from the rate-limited Riot Games API.",
     "Passwordless email sign-in and OAuth 2.0 with PKCE (Discord, Google), short-lived JWTs and rotating hashed refresh tokens.",
-    "Windows app in C#/.NET 10: a tray daemon (Windows Graphics Capture, GPU H.264 encoding) and a WPF app over named pipes",
+    "Windows app in C#/.NET 10: a tray daemon (Windows Graphics Capture, GPU H.264 encoding) and a WPF app over named pipes.",
     "Discord.py bot that extends the network from the desktop app to a local community server.",
 ]
 
@@ -24,7 +24,7 @@ title = "Portfolio Site"
 url = "https://christianmonegro.com"
 link_label = "christianmonegro.com"
 bullets = [
-    "Django serving Markdown content; automatic CI updates project atlas viewer code on push to the CodeAtlas repo",
+    "Django serving Markdown content; automatic CI updates project atlas viewer code whenever CodeAtlas publishes a release.",
     "AI Decision Model filters comments for profanity, insults, etc.",
 ]
 
