@@ -25,7 +25,7 @@ title = "Senior Associate"
 org = "Infosys"
 where = "Hartford, CT"
 dates = "Mar 2024 – Present"
-note = "Production support for a financial-services client's health-benefit and investment-account platform."
+note = "Production support for client Inspira Financial's health-benefit and investment-account platform."
 bullets = [
     "Work the production ticket queue daily, writing T-SQL against SQL Server to look up and correct account data, and the recurring reports of health-plan claim transfers the accounting team uses.",
     "Built a multi-step SQL check that scans the database for broken accounts and proposes the fix for each; a person reviews and runs it, as the client required.",
