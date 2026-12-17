@@ -30,7 +30,6 @@ bullets = [
     "Work the production ticket queue daily, writing T-SQL against SQL Server to look up and correct account data, and the recurring reports of health-plan claim transfers the accounting team uses.",
     "Built a multi-step SQL check that scans the database for broken accounts and proposes the fix for each; a person reviews and runs it, as the client required.",
     "Debug stored procedures and the C#/.NET API with Datadog and FullStory session replay, and wrote code fixes for both.",
-    "Write the team's how-to guides and run knowledge-transfer sessions for new members, on a team across six time zones.",
 ]
 
 [[sections.entries]]
