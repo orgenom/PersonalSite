@@ -50,7 +50,7 @@ class ProjectPageTests(TestCase):
         with TemporaryContent() as content:
             content.write("projects", "demo.md", f'title = "Demo"\nlinks = [{links}]\nlive_url = "https://ignored"')
             response = self.client.get(reverse("core:project-detail", args=["demo"]))
-        self.assertContains(response, 'class="button cut"', count=1 + 1)  # the resume button, then the first link
+        self.assertContains(response, 'class="button cut"', count=1 + 1 + 1)  # the resume button, the resume dialog's download, the first link
         self.assertContains(response, "button--outline", count=2)
         self.assertContains(response, 'class="chip"', count=2)
         self.assertNotContains(response, "https://ignored")

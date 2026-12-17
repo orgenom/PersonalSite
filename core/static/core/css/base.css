@@ -2170,6 +2170,51 @@ a.log-row:focus-visible .log-row__subject {
     object-fit: cover;
 }
 
+/* The resume dialog (components/resume_dialog.html): the lightbox frame around a scrolling sheet of paper. */
+.resume-dialog {
+    width: min(920px, 100vw - 32px);
+    height: calc(100dvh - 48px);
+}
+
+.resume-dialog .lightbox__bar {
+    align-items: center;
+}
+
+.resume-dialog__actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.resume-dialog__actions .button {
+    min-height: 0;
+    padding: 6px 14px;
+    font-size: 12px;
+}
+
+.resume-dialog__paper {
+    flex: 1;
+    min-height: 0;
+    padding: 20px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--rule-strong);
+    background: #0a0b10;
+    outline: none;
+}
+
+.resume-dialog__paper .resume {
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+}
+
+.resume-dialog__status {
+    margin: 40px 0;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+}
+
 .shots-page__title {
     display: flex;
     flex-wrap: wrap;
@@ -3714,6 +3759,21 @@ kbd {
     .lightbox__caption,
     .lightbox__strip {
         padding: 0;
+    }
+
+    .resume-dialog {
+        width: 100vw;
+        height: 100dvh;
+        padding: 10px 0 0;
+    }
+
+    .resume-dialog .lightbox__bar {
+        padding: 0 12px;
+    }
+
+    .resume-dialog__paper {
+        padding: 0;
+        border-width: 1px 0 0;
     }
 
     .project-banner {

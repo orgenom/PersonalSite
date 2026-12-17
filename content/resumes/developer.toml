@@ -1,0 +1,97 @@
+# The developer version (Python backend and .NET roles). Format: core/resume.py. After editing: python scripts/make_resume_pdf.py
+
+label = "Developer"
+shown = true
+
+#region Projects
+[[sections]]
+title = "Projects"
+
+[[sections.entries]]
+title = "Praxis"
+url = "https://thepraxisapp.com"
+link_label = "thepraxisapp.com"
+bullets = [
+    "Python backend on FastAPI, PostgreSQL, async SQLAlchemy and Alembic.",
+    "611 pytest integration tests against a real PostgreSQL and 2,574 xUnit tests on the Windows app; CI runs ruff, pyright, a migration drift check and an OpenAPI snapshot check on every pull request.",
+    "PostgreSQL-backed job queues with priorities, persisted retries and restart recovery pull match data from the rate-limited Riot Games API.",
+    "Passwordless email sign-in and OAuth 2.0 with PKCE (Discord, Google), short-lived JWTs and rotating hashed refresh tokens.",
+    "Windows app in C#/.NET 10: a tray daemon (Windows Graphics Capture, GPU H.264 encoding) and a WPF app over named pipes.",
+    "Discord.py bot that extends the network from the desktop app to a local community server.",
+]
+
+[[sections.entries]]
+title = "Opinonion"
+url = "https://christianmonegro.com/projects/opinonion/"
+link_label = "christianmonegro.com/projects/opinonion"
+note = "Chrome extension that marks each sentence of an article as fact or opinion, entirely on your machine."
+bullets = [
+    "Distilled two LLM decision models (Gemini Decisions and Jev) into a DeBERTa-v3 student trained on my own GPU from about 260,000 sentences they labelled; it scores 0.78 on a five-way eval set, within 0.03 of Gemini.",
+    "Quantised to 4-bit weights with int8 embeddings (212 MB) after plain int8 broke it; runs in the browser with Transformers.js, with no server or API key.",
+]
+
+[[sections.entries]]
+title = "Portfolio Site"
+url = "https://christianmonegro.com"
+link_label = "christianmonegro.com"
+bullets = [
+    "Django serving Markdown content; automatic CI updates project atlas viewer code whenever CodeAtlas publishes a release.",
+    "AI Decision Model filters comments for profanity, insults, etc.",
+]
+
+[[sections.entries]]
+title = "Code Atlas"
+url = "https://github.com/orgenom/codeatlas"
+link_label = "github.com/orgenom/codeatlas"
+bullets = [
+    "Open-source AI Agent Skill for mapping repos, user flows, roles, and creating an interactive 3D map. Deterministic mapping with AI-assisted enrichment of the schema.",
+    "Atlases are versioned JSON checked against schemas generated from Pydantic models; a Three.js viewer draws them in 3D with live OpenTelemetry, Prometheus and Loki data.",
+]
+#endregion
+
+#region Experience
+[[sections]]
+title = "Experience"
+
+[[sections.entries]]
+title = "Senior Associate"
+org = "Infosys"
+where = "Hartford, CT"
+dates = "Mar 2024 – Present"
+note = "Production support for client Inspira Financial's health-benefit and investment-account platform."
+bullets = [
+    "Write T-SQL against production SQL Server to look up and correct account data, and the recurring reports of health-plan claim transfers the accounting team uses.",
+    "Built a large, multi-step SQL check that scans the database for broken accounts and proposes the fix for each; a person reviews and runs it, as the client required.",
+    "Debug stored procedures and the C#/.NET API with Datadog and FullStory session replay, and wrote code fixes for both.",
+]
+
+[[sections.entries]]
+title = ".NET Full-Stack Training"
+org = "Revature"
+dates = "Feb – Mar 2024"
+bullets = [
+    "C#, ASP.NET Core, SQL Server and Angular; wrote most of the C# service and API layer of a four-person recipe-finder project.",
+]
+#endregion
+
+#region Education
+[[sections]]
+title = "Education"
+
+[[sections.entries]]
+title = "B.S. Computer Science"
+org = "Manhattan College"
+where = "Bronx, NY"
+dates = "May 2023"
+#endregion
+
+#region Skills
+[[sections]]
+title = "Skills"
+rows = [
+    { label = "Languages", text = "Python, C#, SQL (T-SQL, PostgreSQL), TypeScript" },
+    { label = "Backend", text = "FastAPI, SQLAlchemy, Alembic, Pydantic, pytest, Django, ASP.NET Core, .NET 10, WPF, xUnit" },
+    { label = "Tools", text = "PostgreSQL, SQL Server, Docker, GitHub Actions, Datadog; Claude Code, Copilot" },
+    { label = "League of Legends", text = "Top 0.2%" },
+]
+#endregion

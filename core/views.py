@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Any, Final
 
 from django.conf import settings
-from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
+from django.http import FileResponse, Http404, HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.template import TemplateDoesNotExist
 from django.template.loader import get_template
@@ -16,6 +16,7 @@ from .atlas import find_atlas
 from .changelog import recent_log
 from .content import Entry, Project, get_store
 from .gallery import find_gallery, find_photos, load_reel_settings
+from .resume import DOWNLOAD_NAME, load_resume, pdf_path, shown_slug
 from .seo import absolute_url, sitemap_entries
 
 TITLE_TEMPLATE = "core/components/titles/{slug}.svg"
@@ -236,62 +237,42 @@ def apple_touch_icon(request: HttpRequest) -> HttpResponse:
 #endregion
 
 
-def _build_resume_pdf() -> bytes:
-    """Generate a minimal single-page PDF for download."""
+#region Resume
+class ResumeView(TemplateView):
+    """The resume as a page. The site-wide resume dialog loads this page and shows its sheet."""
 
-    content_stream = (
-        b"BT\n"
-        b"/F1 18 Tf\n"
-        b"72 712 Td\n"
-        b"(PersonalSite Resume Placeholder) Tj\n"
-        b"ET\n"
+    template_name = "core/resume.html"
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        """Add ``resume`` (core.resume.Resume): the version in content/resumes/ marked ``shown``.
+
+        Raises:
+            Http404: If there is no resume file.
+        """
+        context = super().get_context_data(**kwargs)
+        resume = load_resume()
+        if resume is None:
+            raise Http404("No resume")
+        context["resume"] = resume
+        return context
+
+
+def resume_pdf(request: HttpRequest) -> FileResponse:
+    """Serve the shown resume's PDF from content/resumes/ (made by scripts/make_resume_pdf.py).
+
+    It opens in the browser by default; with ``?download`` in the URL it is sent as an attachment.
+
+    Raises:
+        Http404: If the PDF has not been generated.
+    """
+    slug = shown_slug()
+    path = pdf_path(slug) if slug else None
+    if path is None or not path.is_file():
+        raise Http404("No resume PDF")
+    return FileResponse(
+        path.open("rb"),
+        as_attachment="download" in request.GET,
+        filename=DOWNLOAD_NAME,
+        content_type="application/pdf",
     )
-    pdf_objects = [
-        b"1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
-        b"2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
-        (
-            b"3 0 obj\n"
-            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] " 
-            b"/Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\n"
-            b"endobj\n"
-        ),
-        (
-            b"4 0 obj\n"
-            + f"<< /Length {len(content_stream)} >>\n".encode("ascii")
-            + b"stream\n"
-            + content_stream
-            + b"endstream\n"
-            + b"endobj\n"
-        ),
-        b"5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n",
-    ]
-    buffer = bytearray(b"%PDF-1.4\n")
-    offsets = [0]
-    for obj in pdf_objects:
-        offsets.append(len(buffer))
-        buffer.extend(obj)
-    xref_offset = len(buffer)
-    buffer.extend(b"xref\n")
-    buffer.extend(f"0 {len(offsets)}\n".encode("ascii"))
-    buffer.extend(b"0000000000 65535 f \n")
-    for offset in offsets[1:]:
-        buffer.extend(f"{offset:010d} 00000 n \n".encode("ascii"))
-    buffer.extend(b"trailer\n")
-    buffer.extend(b"<< /Root 1 0 R /Size ")
-    buffer.extend(str(len(offsets)).encode("ascii"))
-    buffer.extend(b" >>\n")
-    buffer.extend(b"startxref\n")
-    buffer.extend(str(xref_offset).encode("ascii"))
-    buffer.extend(b"\n%%EOF\n")
-    return bytes(buffer)
-
-
-RESUME_PDF_BYTES: Final[bytes] = _build_resume_pdf()
-
-
-def resume_pdf(request: HttpRequest) -> HttpResponse:
-    """Serve the placeholder resume PDF."""
-
-    response = HttpResponse(RESUME_PDF_BYTES, content_type="application/pdf")
-    response["Content-Disposition"] = 'inline; filename=\"personal-site-resume.pdf\"'
-    return response
+#endregion

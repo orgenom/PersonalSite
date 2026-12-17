@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load static seo %}
+
+{% block meta %}{% page_meta title="Resume" description="Resume of "|add:resume.name|add:": production support engineer and builder of Praxis, Opinonion and Code Atlas." %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'core/css/resume.css' %}">{% endblock %}
+
+{% block content %}
+<!-- #region Resume -->
+<section class="block resume-page" aria-label="Resume" data-resume-page>
+    <div class="resume-page__bar">
+        <p class="prompt"><span><span class="prompt__sigil">$</span> cat resume.md</span></p>
+        <a class="button cut" href="{% url 'core:resume-pdf' %}?download" download>download pdf ↓</a>
+    </div>
+    <div class="resume-page__paper">
+        {% include "core/components/resume_sheet.html" %}
+    </div>
+</section>
+<!-- #endregion -->
+{% endblock %}
+
+{% block status_label %}resume{% endblock %}
+{% block status_path %}~/resume{% endblock %}

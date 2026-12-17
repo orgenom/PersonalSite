@@ -1,0 +1,14 @@
+{# The site-wide resume viewer. Empty until the resume button is used: resume.js fetches /resume/, moves its sheet in here and opens it. Without JavaScript the button is a plain link to /resume/. #}
+{% load static %}
+<dialog class="lightbox resume-dialog" aria-label="Resume" data-resume-dialog data-resume-page-url="{% url 'core:resume' %}" data-resume-css="{% static 'core/css/resume.css' %}">
+    <div class="lightbox__bar">
+        <span class="lightbox__file"><span class="prompt__sigil">$</span> open resume.pdf</span>
+        <span class="resume-dialog__actions">
+            <a class="button cut" href="{% url 'core:resume-pdf' %}?download" download data-resume-download>download<span class="hide-narrow"> pdf</span> ↓</a>
+            <button class="lightbox__close" type="button" data-resume-close>esc close</button>
+        </span>
+    </div>
+    <div class="resume-dialog__paper" data-resume-body tabindex="-1">
+        <p class="resume-dialog__status" data-resume-status>loading resume…</p>
+    </div>
+</dialog>

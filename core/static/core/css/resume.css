@@ -1,0 +1,336 @@
+/*
+ * The resume sheet (components/resume_sheet.html): white paper with dark ink, the same on the /resume/ page,
+ * in the resume dialog and in the printed PDF (resume_print.html). The dialog's own frame lives in base.css,
+ * next to the screenshot lightbox it borrows from, so pages that never open it don't need this file.
+ * After changing this file, run scripts/make_resume_pdf.py so the PDF matches.
+ */
+
+/* #region Fonts */
+/* The same files base.css uses; declared again so the PDF print, which loads only this file, has them. */
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 400 500;
+    font-display: swap;
+    src: url("../fonts/inter-latin.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Tomorrow";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("../fonts/tomorrow-600-latin.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "JetBrains Mono";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url("../fonts/jetbrains-mono-latin.woff2") format("woff2");
+}
+/* #endregion */
+
+/* #region Sheet */
+.resume {
+    --paper: #fdfcfa;
+    --ink: #17181d;
+    --ink-soft: #4a4b55;
+    --ink-faint: #75767f;
+    --red: #c4372d;
+    --hair: #dcd8d3;
+
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 8.5in;
+    margin: 0 auto;
+    padding: 48px 56px 52px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 13.5px;
+    line-height: 1.45;
+    text-align: left;
+    color-scheme: light;
+}
+
+.resume *,
+.resume *::before,
+.resume *::after {
+    box-sizing: border-box;
+}
+
+.resume a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.resume strong {
+    font-weight: 500;
+}
+
+.resume a:hover {
+    color: var(--red);
+    text-decoration: underline;
+}
+
+.resume p,
+.resume ul,
+.resume dl,
+.resume dd,
+.resume h1,
+.resume h2,
+.resume h3 {
+    margin: 0;
+}
+/* #endregion */
+
+/* #region Header */
+.resume__name {
+    font-family: "Tomorrow", system-ui, sans-serif;
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+}
+
+.resume__contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 0;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--ink-soft);
+}
+
+/* The dot goes after each item rather than before, so a wrapped line never starts with one. */
+.resume__contact > :not(:last-child)::after {
+    content: "·";
+    margin: 0 6px;
+    color: var(--red);
+}
+
+.resume__summary {
+    margin-top: 12px;
+    color: var(--ink);
+}
+/* #endregion */
+
+/* #region Sections */
+.resume__section {
+    margin-top: 16px;
+}
+
+.resume__heading {
+    margin-bottom: 7px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid var(--hair);
+    font-family: "Tomorrow", system-ui, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--red);
+}
+
+.resume__intro {
+    margin-bottom: 6px;
+    font-style: italic;
+    color: var(--ink-soft);
+}
+
+.resume__entry + .resume__entry {
+    margin-top: 8px;
+}
+
+.resume__line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0 16px;
+}
+
+.resume__title {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.resume__org::before {
+    content: "·";
+    margin: 0 7px;
+    color: var(--red);
+}
+
+.resume__link {
+    margin-left: 6px;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--ink-faint);
+}
+
+.resume__when {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    white-space: nowrap;
+}
+
+.resume__note {
+    color: var(--ink-soft);
+}
+
+.resume__bullets {
+    margin-top: 2px;
+    padding-left: 16px;
+    list-style: none;
+}
+
+.resume__bullets li {
+    position: relative;
+}
+
+.resume__bullets li + li {
+    margin-top: 1px;
+}
+
+.resume__bullets li::before {
+    content: "";
+    position: absolute;
+    top: 0.62em;
+    left: -12px;
+    width: 4px;
+    height: 4px;
+    background: var(--red);
+}
+
+.resume__rows {
+    display: grid;
+    gap: 2px;
+}
+
+.resume__row {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 12px;
+}
+
+.resume__row dt {
+    font-weight: 500;
+}
+/* #endregion */
+
+/* #region Small screens */
+@media (max-width: 640px) {
+    .resume {
+        padding: 26px 20px 30px;
+        font-size: 14px;
+    }
+
+    .resume__name {
+        font-size: 26px;
+    }
+
+    .resume__contact {
+        flex-direction: column;
+    }
+
+    .resume__contact > :not(:last-child)::after {
+        content: none;
+    }
+
+    .resume__when {
+        white-space: normal;
+    }
+
+    .resume__row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+}
+/* #endregion */
+
+/* #region Resume page */
+.resume-page__bar {
+    max-width: 8.5in;
+    margin-inline: auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.resume-page__paper {
+    max-width: 8.5in;
+    margin-inline: auto;
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
+}
+/* #endregion */
+
+/* #region Print (the PDF, and printing the resume page) */
+@page {
+    size: letter;
+    margin: 0.4in 0.55in;
+}
+
+.resume-print {
+    margin: 0;
+    background: #fff;
+}
+
+@media print {
+    .resume {
+        max-width: none;
+        padding: 0;
+        background: #fff;
+        font-size: 9.4pt;
+        line-height: 1.36;
+    }
+
+    .resume__name {
+        font-size: 21pt;
+    }
+
+    .resume__contact {
+        font-size: 7.9pt;
+    }
+
+    .resume__when {
+        font-size: 8pt;
+    }
+
+    .resume__summary {
+        margin-top: 8px;
+    }
+
+    .resume__section {
+        margin-top: 11px;
+    }
+
+    .resume__heading {
+        margin-bottom: 5px;
+        font-size: 9.6pt;
+    }
+
+    .resume__entry + .resume__entry {
+        margin-top: 6px;
+    }
+
+
+    .resume__title {
+        font-size: 10pt;
+    }
+
+    .resume__link {
+        font-size: 7.8pt;
+    }
+
+    .resume__entry {
+        break-inside: avoid;
+    }
+}
+/* #endregion */

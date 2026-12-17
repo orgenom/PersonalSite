@@ -33,6 +33,7 @@ urlpatterns = [
     path("", views.HomePageView.as_view(), name="home"),
     # The About page was removed; old links to it land on home, which has the same contact links.
     path("about/", RedirectView.as_view(pattern_name="core:home", permanent=False)),
+    path("resume/", views.ResumeView.as_view(), name="resume"),
     path("resume.pdf", views.resume_pdf, name="resume-pdf"),
     # Standalone privacy policy for the Opinonion browser extension (its Chrome Web Store listing links here).
     # Not linked from the site; the page comes from Opinonion's docs/store/PRIVACY.md via `npm run privacy`.
