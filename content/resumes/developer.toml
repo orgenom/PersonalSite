@@ -2,29 +2,21 @@
 
 label = "Developer"
 shown = true
-summary = """
-Software engineer moving from production support into development. For over two and a half years I have written \
-T-SQL against production SQL Server and fixed stored procedures and C# API code for a financial-services platform. \
-Outside work I design and direct AI coding agents to build complete systems in Python and C#, with the tests and CI \
-that keep them correct.
-"""
 
 #region Projects
 [[sections]]
 title = "Projects"
-intro = "Designed and directed with AI coding agents (Claude Code, Copilot): I set the architecture and rules, review the changes and test them."
 
 [[sections.entries]]
 title = "Praxis"
 url = "https://thepraxisapp.com"
 link_label = "thepraxisapp.com"
-note = "Records your games and runs in-house matches on Discord."
 bullets = [
-    "Python backend on FastAPI, PostgreSQL, async SQLAlchemy and Alembic: 153 API operations across 45 routers, 78 tables and 33 migrations.",
-    "611 pytest integration tests against a real PostgreSQL in Testcontainers; CI runs ruff, pyright, a migration drift check and an OpenAPI snapshot check on every pull request.",
+    "Python backend on FastAPI, PostgreSQL, async SQLAlchemy and Alembic",
     "PostgreSQL-backed job queues with priorities, persisted retries and restart recovery pull match data from the rate-limited Riot Games API.",
     "Passwordless email sign-in and OAuth 2.0 with PKCE (Discord, Google), short-lived JWTs and rotating hashed refresh tokens.",
-    "Windows app in C#/.NET 10: a tray daemon (Windows Graphics Capture, GPU H.264 encoding) and a WPF app over named pipes; 2,574 xUnit tests and 11 releases through an auto-updating installer.",
+    "Windows app in C#/.NET 10: a tray daemon (Windows Graphics Capture, GPU H.264 encoding) and a WPF app over named pipes",
+    "Discord.py bot that extends the network from the desktop app to a local community server.",
 ]
 
 [[sections.entries]]
@@ -32,13 +24,14 @@ title = "Portfolio Site"
 url = "https://christianmonegro.com"
 link_label = "christianmonegro.com"
 bullets = [
-    "Django serving Markdown content; visitor comments pass a pluggable AI check, then admin approval; hashed static files and a one-command deploy over SSH.",
+    "Django serving Markdown content; automatic CI updates project atlas viewer code on push to the CodeAtlas repo",
+    "AI Decision Model filters comments for profanity, insults, etc.",
 ]
 
 [[sections.entries]]
 title = "Also"
 bullets = [
-    "**Code Atlas:** an agent maps a repository into a JSON atlas validated by Pydantic-generated schemas; a Three.js viewer draws it in 3D with live OpenTelemetry, Prometheus and Loki data.",
+    "**Code Atlas:** Open-source AI Agent Skill for mapping repos, user flows, roles, and creating an interactive 3D map. Deterministic mapping with AI-assisted enrichment of the schema.",
 ]
 #endregion
 
@@ -54,7 +47,7 @@ dates = "Mar 2024 – Present"
 note = "Production support for client Inspira Financial's health-benefit and investment-account platform."
 bullets = [
     "Write T-SQL against production SQL Server to look up and correct account data, and the recurring reports of health-plan claim transfers the accounting team uses.",
-    "Built a multi-step SQL check that scans the database for broken accounts and proposes the fix for each; a person reviews and runs it, as the client required.",
+    "Built a large, multi-step SQL check that scans the database for broken accounts and proposes the fix for each; a person reviews and runs it, as the client required.",
     "Debug stored procedures and the C#/.NET API with Datadog and FullStory session replay, and wrote code fixes for both.",
 ]
 
@@ -85,5 +78,6 @@ rows = [
     { label = "Languages", text = "Python, C#, SQL (T-SQL, PostgreSQL), TypeScript" },
     { label = "Backend", text = "FastAPI, SQLAlchemy, Alembic, Pydantic, pytest, Django, ASP.NET Core, .NET 10, WPF, xUnit" },
     { label = "Tools", text = "PostgreSQL, SQL Server, Docker, GitHub Actions, Datadog; Claude Code, Copilot" },
+    { label = "League of Legends", text = "Top 0.2%" },
 ]
 #endregion
