@@ -1,7 +1,6 @@
 +++
 title = "Praxis"
-summary = "Records your games and runs in-house matches on Discord."
-tagline = "Every match is a keeper."
+summary = "App ecosystem that records your games, calculates statistics, and provides a rich network through Discord and a desktop app."
 year = 2026
 updated = 2026-12-11
 stack = ["C#", "Python", "FastAPI", "Astro"]

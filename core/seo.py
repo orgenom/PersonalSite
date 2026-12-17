@@ -180,8 +180,8 @@ class SitemapEntry:
 
 
 def _static_pages() -> Iterator[SitemapEntry]:
-    """The fixed pages: home, the lists, about, the resume and the Recent Log."""
-    for name in ("core:home", "core:project-list", "core:post-list", "core:about", "core:resume", "core:log"):
+    """The fixed pages: home, the lists, the resume and the Recent Log."""
+    for name in ("core:home", "core:project-list", "core:post-list", "core:resume", "core:log"):
         yield SitemapEntry(reverse(name))
 
 

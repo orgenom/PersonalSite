@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "core",
     "comments",
+    "visits",
 ]
 
 MIDDLEWARE = [
@@ -49,6 +50,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    # Counts page views; needs request.user, so it stays after AuthenticationMiddleware.
+    "visits.middleware.VisitCounterMiddleware",
 ]
 
 ROOT_URLCONF = "personal_site.urls"
@@ -135,7 +138,7 @@ SITE_DESCRIPTION = "Projects, posts and notes by Christian Monegro, a software d
 # The public address, without a trailing slash: canonical links, link previews and the sitemap use it, so they
 # name the real site whatever host a request came in on.
 SITE_URL = os.environ.get("DJANGO_SITE_URL", "https://christianmonegro.com").rstrip("/")
-# Who the site is about, for search engines' structured data (schema.org Person on the home and about pages).
+# Who the site is about, for search engines' structured data (schema.org Person on the home page).
 SITE_AUTHOR = {
     "name": "Christian Monegro",
     "job_title": "Software developer",
@@ -156,11 +159,26 @@ CONTENT_INCLUDE_DRAFTS = os.environ.get("DJANGO_CONTENT_DRAFTS", "1" if DEBUG el
 CONTENT_CACHE = not DEBUG
 #endregion
 
+#region Home photos
+# The photo reel beside the name on the home page shows every image in this static folder, in file-name order;
+# the name after a number prefix is its caption ("01-graduation-with-dad.jpg" → "Graduation with dad"). An
+# empty folder shows no reel. Run scripts/images.py after adding one, so phones get a small copy.
+HOME_PHOTOS_DIR = "core/images/photos"
+# How the reel looks and moves: the photo gallery tuner's "Copy settings" output, pasted as it is (core/gallery.py
+# checks it; a missing file means the defaults).
+HOME_PHOTOS_SETTINGS = CONTENT_DIR / "photo_reel.json"
+# The frame's shape, as a CSS aspect-ratio, where the reel sits under the name (tablets and phones); beside the
+# name it is as tall as the name block. Each photo fills its place, cropped around its upper middle (faces).
+HOME_PHOTOS_ASPECT = "16 / 10"
+#endregion
+
 #region Code Atlas
 # Atlases are published by scripts/atlas.py into static/atlases/<slug>/, opened by one shared viewer in
 # static/atlases/_viewer/ (see core/atlas.py); projects name one with `atlas = "<slug>"`.
 ATLAS_STATIC_DIR = "atlases"
 ATLAS_VIEWER_DIR = "_viewer"
+# The site's look for the viewer's panels, cards and buttons (passed as `?ui=`); "" leaves the viewer's own look.
+ATLAS_UI_CSS = "core/css/atlas-ui.css"
 #endregion
 
 #region Recent Log
@@ -199,6 +217,32 @@ COMMENT_MODERATION = {
 COMMENT_RATE_LIMIT = (5, 60 * 60)
 #endregion
 
+#region Visits
+# Cookie-free page view counts: one row per day, page and source, with no IP, user agent or cookie kept
+# (see visits/). Read them with `python manage.py visits` or `python scripts/remote.py visits`.
+VISITS = {
+    "ENABLED": os.environ.get("VISITS_ENABLED", "1") == "1",
+    # Paths that are never counted. Non-HTML responses (feeds, images, robots.txt) are skipped anyway.
+    "EXCLUDE_PREFIXES": ["/admin/", "/comments/", "/static/"],
+    # Query parameters that name a source outright, e.g. christianmonegro.com/?ref=x
+    "REF_PARAMS": ["ref", "utm_source"],
+    # Referring domains (and their subdomains) grouped under one name; other referrers keep their host.
+    "SOURCES": {
+        "t.co": "x",
+        "x.com": "x",
+        "twitter.com": "x",
+        "github.com": "github",
+        "linkedin.com": "linkedin",
+        "lnkd.in": "linkedin",
+        "google.com": "google",
+        "bing.com": "bing",
+        "duckduckgo.com": "duckduckgo",
+        "news.ycombinator.com": "hackernews",
+        "reddit.com": "reddit",
+    },
+}
+#endregion
+
 #region Logging
 # Moderation decisions (one line per comment, with each backend's verdict and reasons) go to the console,
 # which is the container log in production (python scripts/remote.py logs).
@@ -207,7 +251,10 @@ LOGGING = {
     "disable_existing_loggers": False,
     "formatters": {"plain": {"format": "{asctime} {levelname} {name}: {message}", "style": "{"}},
     "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "plain"}},
-    "loggers": {"comments": {"handlers": ["console"], "level": "INFO", "propagate": False}},
+    "loggers": {
+        "comments": {"handlers": ["console"], "level": "INFO", "propagate": False},
+        "visits": {"handlers": ["console"], "level": "WARNING", "propagate": False},
+    },
 }
 #endregion
 

@@ -1,0 +1,2052 @@
+{
+  "$schema": "https://codeatlas.dev/schema/atlas/v0.2/atlas.schema.json",
+  "atlas_version": "0.2.0",
+  "meta": {
+    "title": "PyDDNS",
+    "generated_at": "2026-12-16T19:24:30Z",
+    "generator": {
+      "name": "codeatlas-skill",
+      "version": "0.5.0",
+      "model": "claude-opus-5-5",
+      "profile": "claude",
+      "x-ids": "canonical"
+    }
+  },
+  "extensions": [
+    {
+      "pack": "core",
+      "version": "0.1"
+    }
+  ],
+  "sources": [
+    {
+      "id": "pyddns",
+      "kind": "git",
+      "url": "https://github.com/orgenom/PyDDNS",
+      "revision": "b55f728",
+      "url_template": "{url}/blob/{revision}/{path}#L{start}-L{end}",
+      "ignore": [
+        "**/*.md",
+        "**/*.markdown",
+        "**/*.rst",
+        "**/LICENSE",
+        "**/LICENSE.*",
+        "**/NOTICE",
+        "**/CODEOWNERS",
+        "**/.gitignore",
+        "**/.gitattributes",
+        "**/.dockerignore",
+        ".chloggen/**",
+        ".github/ISSUE_TEMPLATE/**",
+        ".github/PULL_REQUEST_TEMPLATE*",
+        "**/*.lock",
+        "**/*.lockfile",
+        "**/package-lock.json",
+        "**/packages.lock.json",
+        "**/pnpm-lock.yaml",
+        "**/go.sum",
+        "**/Gemfile.lock",
+        "**/composer.lock",
+        "**/gradlew",
+        "**/gradlew.bat",
+        "**/gradle/wrapper/**",
+        "**/*.png",
+        "**/*.jpg",
+        "**/*.jpeg",
+        "**/*.gif",
+        "**/*.ico",
+        "**/*.svg",
+        "**/*.webp",
+        "**/*.ttf",
+        "**/*.otf",
+        "**/*.woff",
+        "**/*.woff2",
+        "**/*.eot",
+        "**/.markdownlint*",
+        "**/.yamllint*",
+        "**/.yamlignore",
+        "**/.licenserc*",
+        "**/.editorconfig",
+        "**/.prettierrc*",
+        "**/.prettierignore",
+        "**/.eslintignore",
+        "**/robots.txt"
+      ],
+      "name": "PyDDNS",
+      "depth": "symbol",
+      "commands": [
+        {
+          "does": "setup",
+          "cmd": "pip install -r requirements.txt",
+          "note": "Then copy config.json.example to config.json and fill it in."
+        },
+        {
+          "does": "run",
+          "cmd": "python ddns_service.py config.json"
+        }
+      ],
+      "needs": [
+        "python>=3.9",
+        "requests>=2.31.0"
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "pyddns",
+      "kind": "repository",
+      "name": "PyDDNS",
+      "tech": [
+        "python",
+        "requests"
+      ],
+      "summary": "One-shot Python script that keeps Cloudflare DNS records pointing at the machine's current public IP address.",
+      "source": [
+        {
+          "source": "pyddns",
+          "path": "requirements.txt"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Keeps Cloudflare DNS records up to date automatically for a machine whose public IP can change.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                4,
+                4
+              ],
+              "x-quote": "A scalable DDNS service for updating Cloudflare DNS records automatically."
+            }
+          ]
+        },
+        {
+          "aspect": "why",
+          "text": "pyddns/ddns_service: the program is one file, so the scaffold found no parts. It is mapped by function, and has no regions."
+        },
+        {
+          "aspect": "rule",
+          "text": "The real config.json holds credentials and is kept out of git. Only config.json.example, with placeholders, is committed.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": ".gitignore",
+              "lines": [
+                1,
+                2
+              ],
+              "x-quote": "# Add this to your .gitignore to protect your credentials"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 1
+      }
+    },
+    {
+      "id": "pyddns/cloudflare",
+      "kind": "external_service",
+      "name": "Cloudflare API",
+      "parent": "pyddns",
+      "origin": "external",
+      "summary": "Cloudflare's v4 REST API, which holds the DNS records of the configured zone.",
+      "tech": [
+        "http"
+      ],
+      "attrs": {
+        "provider": "cloudflare",
+        "protocol": "http"
+      },
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Each request carries the API token from the settings as a bearer token and gives up after 10 seconds.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                131,
+                131
+              ],
+              "x-quote": "\"Authorization\": f\"Bearer"
+            },
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                159,
+                159
+              ],
+              "x-quote": "response = requests.get(url, headers="
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pyddns/config.json",
+      "kind": "datastore",
+      "name": "config.json",
+      "parent": "pyddns",
+      "summary": "Settings file: Cloudflare credentials, the domains to keep in sync, logging and IP lookup services.",
+      "tech": [
+        "json"
+      ],
+      "tags": [
+        "role:config",
+        "secret"
+      ],
+      "source": [
+        {
+          "source": "pyddns",
+          "path": "config.json.example"
+        },
+        {
+          "source": "pyddns",
+          "path": "ddns_service.py",
+          "lines": [
+            35,
+            35
+          ],
+          "x-quote": "with open(self.config_path, 'r') as f:"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Made by copying config.json.example and filling in the API token, the zone and the domains.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                39,
+                39
+              ],
+              "x-quote": "Please copy config.json.example to config.json"
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "There is one zone id for the whole file, so every listed domain is looked up in the same Cloudflare zone.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "config.json.example",
+              "lines": [
+                4,
+                4
+              ],
+              "x-quote": "\"zone_id\":"
+            },
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                147,
+                147
+              ],
+              "x-quote": "zone_id = self.config['cloudflare']['zone_id']"
+            }
+          ]
+        }
+      ],
+      "attrs": {},
+      "metrics": {
+        "loc": 46
+      }
+    },
+    {
+      "id": "pyddns/ddns_service",
+      "kind": "module",
+      "name": "ddns_service.py",
+      "parent": "pyddns",
+      "summary": "The whole program: a main function and one PyDDNS class that checks the public IP and syncs each configured record.",
+      "tech": [
+        "python",
+        "requests"
+      ],
+      "tags": [
+        "role:core"
+      ],
+      "source": [
+        {
+          "source": "pyddns",
+          "path": "ddns_service.py"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "One PyDDNS class holds the settings, the logger and the current IP, so every method shares them during a run.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                27,
+                30
+              ],
+              "x-quote": "self.config_path = config_path"
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "It calls Cloudflare's REST API directly with requests, its only third-party package, and uses no Cloudflare SDK.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "requirements.txt",
+              "lines": [
+                1,
+                1
+              ],
+              "x-quote": "requests>=2.31.0"
+            },
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                7,
+                15
+              ],
+              "x-quote": "import requests"
+            }
+          ]
+        },
+        {
+          "aspect": "rule",
+          "text": "Needs Python 3.9 or later: a method signature subscripts the built-in tuple type.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                135,
+                135
+              ],
+              "x-quote": "def get_dns_record_id(self"
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "loc": 286
+      }
+    },
+    {
+      "id": "pyddns/ddns_service/_load_config",
+      "kind": "symbol",
+      "name": "_load_config",
+      "parent": "pyddns/ddns_service",
+      "summary": "Reads the JSON settings file, and stops the program if it is missing or not valid JSON.",
+      "tech": [
+        "python"
+      ],
+      "tags": [
+        "role:config"
+      ],
+      "source": [
+        {
+          "source": "pyddns",
+          "path": "ddns_service.py",
+          "lines": [
+            32,
+            42
+          ],
+          "x-quote": "def _load_config(self)"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Errors here are printed, not logged, because the logger is built from the settings this method loads.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                28,
+                29
+              ],
+              "x-quote": "self.config = self._load_config()"
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "Only the JSON syntax is checked. A missing cloudflare section surfaces later, as a fatal error during the run.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                36,
+                36
+              ],
+              "x-quote": "return json.load(f)"
+            },
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                147,
+                147
+              ],
+              "x-quote": "zone_id = self.config['cloudflare']['zone_id']"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pyddns/ddns_service/_setup_logging",
+      "kind": "symbol",
+      "name": "_setup_logging",
+      "parent": "pyddns/ddns_service",
+      "summary": "Builds the logger: a rotating file and the console, at the level the settings ask for.",
+      "tech": [
+        "python"
+      ],
+      "tags": [
+        "role:telemetry"
+      ],
+      "source": [
+        {
+          "source": "pyddns",
+          "path": "ddns_service.py",
+          "lines": [
+            45,
+            93
+          ],
+          "x-quote": "def _setup_logging(self)"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "If the log folder cannot be created, it falls back to pyddns.log in the current folder.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                61,
+                64
+              ],
+              "x-quote": "except PermissionError:"
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "If the log file itself is not writable, the run carries on with console output only.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                86,
+                91
+              ],
+              "x-quote": "Warning: Cannot write to log file"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pyddns/ddns_service/create_dns_record",
+      "kind": "symbol",
+      "name": "create_dns_record",
+      "parent": "pyddns/ddns_service",
+      "summary": "Creates a missing DNS record in Cloudflare with the current IP, TTL and proxy setting.",
+      "tech": [
+        "python",
+        "requests"
+      ],
+      "tags": [
+        "role:client"
+      ],
+      "source": [
+        {
+          "source": "pyddns",
+          "path": "ddns_service.py",
+          "lines": [
+            171,
+            212
+          ],
+          "x-quote": "def create_dns_record(self"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "A TTL of 1 means automatic in Cloudflare, and it is the default here, with proxying off.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                172,
+                172
+              ],
+              "x-quote": "ip: str, ttl: int = 1, proxied: bool = False"
+            },
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                181,
+                181
+              ],
+              "x-quote": "ttl: Time to live (1 = automatic for Cloudflare)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pyddns/ddns_service/get_dns_record_id",
+      "kind": "symbol",
+      "name": "get_dns_record_id",
+      "parent": "pyddns/ddns_service",
+      "summary": "Looks up a record in the Cloudflare zone by type and name, and returns its id and the IP it holds.",
+      "tech": [
+        "python",
+        "requests"
+      ],
+      "tags": [
+        "role:client"
+      ],
+      "source": [
+        {
+          "source": "pyddns",
+          "path": "ddns_service.py",
+          "lines": [
+            135,
+            168
+          ],
+          "x-quote": "def get_dns_record_id(self"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "risk",
+          "text": "A failed lookup returns the same empty result as a missing record, so the caller goes on to try to create one.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                168,
+                169
+              ],
+              "x-quote": "Error getting DNS record ID for"
+            },
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                299,
+                299
+              ],
+              "x-quote": "if record_id is None:"
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "If several records match, only the first one is used.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                164,
+                164
+              ],
+              "x-quote": "return data['result'][0]['id']"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pyddns/ddns_service/get_public_ip",
+      "kind": "symbol",
+      "name": "get_public_ip",
+      "parent": "pyddns/ddns_service",
+      "summary": "Asks each configured IP lookup service in turn and returns the first answer it gets.",
+      "tech": [
+        "python",
+        "requests"
+      ],
+      "tags": [
+        "role:client"
+      ],
+      "source": [
+        {
+          "source": "pyddns",
+          "path": "ddns_service.py",
+          "lines": [
+            95,
+            125
+          ],
+          "x-quote": "def get_public_ip(self)"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Services whose address contains 'ipify' are read as JSON. Any other service must reply with the bare IP as text.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                113,
+                116
+              ],
+              "x-quote": "if 'ipify' in service:"
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "The reply is used as it comes. Nothing checks that it is an IP address, or that its version fits an A or AAAA record.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                113,
+                119
+              ],
+              "x-quote": "if 'ipify' in service:"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pyddns/ddns_service/main",
+      "kind": "symbol",
+      "name": "main",
+      "parent": "pyddns/ddns_service",
+      "summary": "Takes an optional config path from the command line, runs the service once and exits with its code.",
+      "tech": [
+        "python"
+      ],
+      "tags": [
+        "entry-point"
+      ],
+      "attrs": {
+        "trigger": "person"
+      },
+      "source": [
+        {
+          "source": "pyddns",
+          "path": "ddns_service.py",
+          "lines": [
+            353,
+            369
+          ],
+          "x-quote": "def main():"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "when",
+          "text": "Runs once per launch and then exits. The code has no loop or timer, so repeating it needs an outside scheduler.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                359,
+                360
+              ],
+              "x-quote": "service = PyDDNS(config_path)"
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "The exit code tells a caller what happened: the run's own 0 or 1, 130 when interrupted, 1 for any uncaught error.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                360,
+                365
+              ],
+              "x-quote": "sys.exit(service.run())"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pyddns/ddns_service/process_domain",
+      "kind": "symbol",
+      "name": "process_domain",
+      "parent": "pyddns/ddns_service",
+      "summary": "Decides for one domain entry whether to skip it, create its record, update it or leave it alone.",
+      "tech": [
+        "python"
+      ],
+      "tags": [
+        "role:none"
+      ],
+      "source": [
+        {
+          "source": "pyddns",
+          "path": "ddns_service.py",
+          "lines": [
+            265,
+            308
+          ],
+          "x-quote": "def process_domain(self"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "rule",
+          "text": "A disabled entry is skipped and counts as a success. An entry without a domain counts as a failure.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                283,
+                289
+              ],
+              "x-quote": "if not enabled:"
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "Only the IP is compared. Changing just the TTL or proxy setting in the config does not update an existing record.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                304,
+                308
+              ],
+              "x-quote": "if self.current_ip != current_ip:"
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "Every record gets the one IP found at the start of the run, whether it is an A or an AAAA record.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                301,
+                301
+              ],
+              "x-quote": "return self.create_dns_record("
+            },
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                306,
+                306
+              ],
+              "x-quote": "return self.update_dns_record("
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pyddns/ddns_service/run",
+      "kind": "symbol",
+      "name": "run",
+      "parent": "pyddns/ddns_service",
+      "summary": "One pass: finds the public IP, processes every configured domain, counts the results and returns an exit code.",
+      "tech": [
+        "python"
+      ],
+      "tags": [
+        "role:none"
+      ],
+      "source": [
+        {
+          "source": "pyddns",
+          "path": "ddns_service.py",
+          "lines": [
+            311,
+            350
+          ],
+          "x-quote": "def run(self) -> int:"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "One failed domain does not stop the others, but it makes the whole run return 1.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                339,
+                350
+              ],
+              "x-quote": "for domain_config in domains:"
+            }
+          ]
+        },
+        {
+          "aspect": "risk",
+          "text": "An empty domain list only logs a warning and still returns 0, so a caller sees success.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                333,
+                334
+              ],
+              "x-quote": "No domains configured"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pyddns/ddns_service/update_dns_record",
+      "kind": "symbol",
+      "name": "update_dns_record",
+      "parent": "pyddns/ddns_service",
+      "summary": "Replaces an existing Cloudflare record so that it holds the new IP.",
+      "tech": [
+        "python",
+        "requests"
+      ],
+      "tags": [
+        "role:client"
+      ],
+      "source": [
+        {
+          "source": "pyddns",
+          "path": "ddns_service.py",
+          "lines": [
+            215,
+            262
+          ],
+          "x-quote": "def update_dns_record(self"
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Sends the whole record with PUT, so the TTL and proxy setting from the config are written along with the IP.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                240,
+                246
+              ],
+              "x-quote": "\"content\": new_ip,"
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "On an HTTP error it logs the status code and Cloudflare's reply. Lookup and create log only the exception.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                259,
+                259
+              ],
+              "x-quote": "HTTP error updating {record_name}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pyddns/operator",
+      "kind": "actor",
+      "name": "Operator",
+      "parent": "pyddns",
+      "summary": "Whoever runs the script on the machine whose public IP should be published, by hand or from a scheduler they set up.",
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Passes one optional argument, the path of the settings file. Without it the script looks for config.json in the current folder.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                356,
+                356
+              ],
+              "x-quote": "config_path = sys.argv[1] if len(sys.argv) > 1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pyddns/public-ip-lookup-services",
+      "kind": "external_service",
+      "name": "Public IP lookup services",
+      "parent": "pyddns",
+      "origin": "external",
+      "summary": "Public web services, ipify and icanhazip in the example settings, that reply with the caller's public IP.",
+      "tech": [
+        "http"
+      ],
+      "attrs": {
+        "protocol": "http"
+      },
+      "notes": [
+        {
+          "aspect": "why",
+          "text": "Several services are listed so that one being down does not stop the run: the next is tried.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "config.json.example",
+              "lines": [
+                39,
+                42
+              ],
+              "x-quote": "\"services\": ["
+            },
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                122,
+                123
+              ],
+              "x-quote": "Failed to get IP from {service}: {e}"
+            }
+          ]
+        },
+        {
+          "aspect": "how",
+          "text": "With no services in the settings, ipify alone is used. Each request waits 10 seconds by default.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                103,
+                104
+              ],
+              "x-quote": "services = ip_config.get("
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pyddns/pyddns.log",
+      "kind": "datastore",
+      "name": "pyddns.log",
+      "parent": "pyddns",
+      "summary": "Rotating log file that records each run and every record created, updated or failed.",
+      "tech": [
+        "text"
+      ],
+      "source": [
+        {
+          "source": "pyddns",
+          "path": "ddns_service.py",
+          "lines": [
+            78,
+            81
+          ],
+          "x-quote": "file_handler = RotatingFileHandler("
+        }
+      ],
+      "notes": [
+        {
+          "aspect": "how",
+          "text": "Rotates at 10 MB and keeps five old files, unless the settings say otherwise.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                53,
+                54
+              ],
+              "x-quote": "max_bytes = log_config.get("
+            }
+          ]
+        }
+      ],
+      "attrs": {},
+      "tags": [
+        "role:storage"
+      ],
+      "x-prov": {
+        "tags.role": {
+          "tier": "propose",
+          "source": "kind:datastore"
+        }
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "id": "pyddns/ddns_service/_load_config-reads-config.json",
+      "kind": "reads",
+      "from": "pyddns/ddns_service/_load_config",
+      "to": "pyddns/config.json",
+      "label": "JSON file",
+      "evidence": [
+        {
+          "source": "pyddns",
+          "path": "ddns_service.py",
+          "lines": [
+            35,
+            36
+          ],
+          "x-quote": "with open(self.config_path, 'r') as f:"
+        }
+      ]
+    },
+    {
+      "id": "pyddns/ddns_service/_setup_logging-writes-pyddns.log",
+      "kind": "writes",
+      "from": "pyddns/ddns_service/_setup_logging",
+      "to": "pyddns/pyddns.log",
+      "label": "log lines",
+      "evidence": [
+        {
+          "source": "pyddns",
+          "path": "ddns_service.py",
+          "lines": [
+            78,
+            84
+          ],
+          "x-quote": "file_handler = RotatingFileHandler("
+        }
+      ]
+    },
+    {
+      "id": "pyddns/ddns_service/create_dns_record-calls-cloudflare",
+      "kind": "calls",
+      "from": "pyddns/ddns_service/create_dns_record",
+      "to": "pyddns/cloudflare",
+      "label": "HTTP POST",
+      "evidence": [
+        {
+          "source": "pyddns",
+          "path": "ddns_service.py",
+          "lines": [
+            200,
+            200
+          ],
+          "x-quote": "response = requests.post(url, headers="
+        }
+      ]
+    },
+    {
+      "id": "pyddns/ddns_service/get_dns_record_id-calls-cloudflare",
+      "kind": "calls",
+      "from": "pyddns/ddns_service/get_dns_record_id",
+      "to": "pyddns/cloudflare",
+      "label": "HTTP GET",
+      "evidence": [
+        {
+          "source": "pyddns",
+          "path": "ddns_service.py",
+          "lines": [
+            159,
+            159
+          ],
+          "x-quote": "response = requests.get(url, headers="
+        }
+      ]
+    },
+    {
+      "id": "pyddns/ddns_service/get_public_ip-calls-public-ip-lookup-services",
+      "kind": "calls",
+      "from": "pyddns/ddns_service/get_public_ip",
+      "to": "pyddns/public-ip-lookup-services",
+      "label": "HTTP GET",
+      "evidence": [
+        {
+          "source": "pyddns",
+          "path": "ddns_service.py",
+          "lines": [
+            109,
+            109
+          ],
+          "x-quote": "response = requests.get(service, timeout=timeout)"
+        }
+      ]
+    },
+    {
+      "id": "pyddns/ddns_service/main-depends_on-ddns_service/_load_config",
+      "kind": "depends_on",
+      "from": "pyddns/ddns_service/main",
+      "to": "pyddns/ddns_service/_load_config",
+      "evidence": [
+        {
+          "source": "pyddns",
+          "path": "ddns_service.py",
+          "lines": [
+            359,
+            359
+          ],
+          "x-quote": "service = PyDDNS(config_path)"
+        },
+        {
+          "source": "pyddns",
+          "path": "ddns_service.py",
+          "lines": [
+            28,
+            28
+          ],
+          "x-quote": "self.config = self._load_config()"
+        }
+      ]
+    },
+    {
+      "id": "pyddns/ddns_service/main-depends_on-ddns_service/_setup_logging",
+      "kind": "depends_on",
+      "from": "pyddns/ddns_service/main",
+      "to": "pyddns/ddns_service/_setup_logging",
+      "evidence": [
+        {
+          "source": "pyddns",
+          "path": "ddns_service.py",
+          "lines": [
+            359,
+            359
+          ],
+          "x-quote": "service = PyDDNS(config_path)"
+        },
+        {
+          "source": "pyddns",
+          "path": "ddns_service.py",
+          "lines": [
+            29,
+            29
+          ],
+          "x-quote": "self.logger = self._setup_logging()"
+        }
+      ]
+    },
+    {
+      "id": "pyddns/ddns_service/main-depends_on-ddns_service/run",
+      "kind": "depends_on",
+      "from": "pyddns/ddns_service/main",
+      "to": "pyddns/ddns_service/run",
+      "evidence": [
+        {
+          "source": "pyddns",
+          "path": "ddns_service.py",
+          "lines": [
+            360,
+            360
+          ],
+          "x-quote": "sys.exit(service.run())"
+        }
+      ]
+    },
+    {
+      "id": "pyddns/ddns_service/process_domain-depends_on-ddns_service/create_dns_record",
+      "kind": "depends_on",
+      "from": "pyddns/ddns_service/process_domain",
+      "to": "pyddns/ddns_service/create_dns_record",
+      "evidence": [
+        {
+          "source": "pyddns",
+          "path": "ddns_service.py",
+          "lines": [
+            301,
+            301
+          ],
+          "x-quote": "return self.create_dns_record("
+        }
+      ]
+    },
+    {
+      "id": "pyddns/ddns_service/process_domain-depends_on-ddns_service/get_dns_record_id",
+      "kind": "depends_on",
+      "from": "pyddns/ddns_service/process_domain",
+      "to": "pyddns/ddns_service/get_dns_record_id",
+      "evidence": [
+        {
+          "source": "pyddns",
+          "path": "ddns_service.py",
+          "lines": [
+            293,
+            293
+          ],
+          "x-quote": "record_id, current_ip = self.get_dns_record_id("
+        }
+      ]
+    },
+    {
+      "id": "pyddns/ddns_service/process_domain-depends_on-ddns_service/update_dns_record",
+      "kind": "depends_on",
+      "from": "pyddns/ddns_service/process_domain",
+      "to": "pyddns/ddns_service/update_dns_record",
+      "evidence": [
+        {
+          "source": "pyddns",
+          "path": "ddns_service.py",
+          "lines": [
+            306,
+            306
+          ],
+          "x-quote": "return self.update_dns_record("
+        }
+      ]
+    },
+    {
+      "id": "pyddns/ddns_service/run-depends_on-ddns_service/get_public_ip",
+      "kind": "depends_on",
+      "from": "pyddns/ddns_service/run",
+      "to": "pyddns/ddns_service/get_public_ip",
+      "evidence": [
+        {
+          "source": "pyddns",
+          "path": "ddns_service.py",
+          "lines": [
+            323,
+            323
+          ],
+          "x-quote": "self.current_ip = self.get_public_ip()"
+        }
+      ]
+    },
+    {
+      "id": "pyddns/ddns_service/run-depends_on-ddns_service/process_domain",
+      "kind": "depends_on",
+      "from": "pyddns/ddns_service/run",
+      "to": "pyddns/ddns_service/process_domain",
+      "evidence": [
+        {
+          "source": "pyddns",
+          "path": "ddns_service.py",
+          "lines": [
+            339,
+            340
+          ],
+          "x-quote": "for domain_config in domains:"
+        }
+      ]
+    },
+    {
+      "id": "pyddns/ddns_service/update_dns_record-calls-cloudflare",
+      "kind": "calls",
+      "from": "pyddns/ddns_service/update_dns_record",
+      "to": "pyddns/cloudflare",
+      "label": "HTTP PUT",
+      "evidence": [
+        {
+          "source": "pyddns",
+          "path": "ddns_service.py",
+          "lines": [
+            246,
+            246
+          ],
+          "x-quote": "response = requests.put(url, headers="
+        }
+      ]
+    },
+    {
+      "id": "pyddns/operator-calls-ddns_service/main",
+      "kind": "calls",
+      "from": "pyddns/operator",
+      "to": "pyddns/ddns_service/main",
+      "label": "command line",
+      "evidence": [
+        {
+          "source": "pyddns",
+          "path": "ddns_service.py",
+          "lines": [
+            356,
+            356
+          ],
+          "x-quote": "config_path = sys.argv[1] if len(sys.argv) > 1"
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "process/pyddns-run",
+      "kind": "process",
+      "name": "PyDDNS run",
+      "members": [
+        "pyddns/ddns_service"
+      ],
+      "summary": "One short-lived Python process that does a single pass and exits."
+    }
+  ],
+  "flows": [
+    {
+      "id": "pyddns/create-record",
+      "name": "A missing record is created",
+      "trigger": "Cloudflare returns no record for a configured name.",
+      "summary": "The branch for a name that is in the settings but not yet in the zone.",
+      "forks": {
+        "flow": "pyddns/update-record",
+        "after": 9,
+        "when": "The lookup returns no record id."
+      },
+      "steps": [
+        {
+          "at": "pyddns/ddns_service/create_dns_record",
+          "via": "pyddns/ddns_service/process_domain-depends_on-ddns_service/create_dns_record",
+          "caption": "A new record is built from the domain entry and the current IP.",
+          "why": "There is no record to update, so one has to be made.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                299,
+                301
+              ],
+              "x-quote": "if record_id is None:"
+            }
+          ]
+        },
+        {
+          "at": "pyddns/cloudflare",
+          "via": "pyddns/ddns_service/create_dns_record-calls-cloudflare",
+          "caption": "Cloudflare adds the record to the zone.",
+          "why": "The zone is where the name has to exist.",
+          "carries": "the new record",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                200,
+                205
+              ],
+              "x-quote": "response = requests.post(url, headers="
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pyddns/ip-unchanged",
+      "name": "The record is already right",
+      "trigger": "The record holds the machine's current IP.",
+      "summary": "The branch where nothing has to change.",
+      "forks": {
+        "flow": "pyddns/update-record",
+        "after": 9,
+        "when": "The record's IP equals the current public IP."
+      },
+      "steps": [
+        {
+          "at": "pyddns/ddns_service/process_domain",
+          "via": "pyddns/ddns_service/process_domain-depends_on-ddns_service/get_dns_record_id",
+          "caption": "The domain is logged as unchanged and counted as a success.",
+          "why": "The two addresses match, so Cloudflare needs no write.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                308,
+                309
+              ],
+              "x-quote": "IP unchanged for {full_domain}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pyddns/no-public-ip",
+      "name": "No lookup service answers",
+      "trigger": "Every configured IP lookup service fails or times out.",
+      "summary": "The run ends before any DNS record is looked at.",
+      "forks": {
+        "flow": "pyddns/update-record",
+        "after": 6,
+        "when": "Every lookup service fails."
+      },
+      "steps": [
+        {
+          "at": "pyddns/ddns_service/get_public_ip",
+          "via": "pyddns/ddns_service/get_public_ip-calls-public-ip-lookup-services",
+          "caption": "Each failure is logged as a warning, and no address is returned.",
+          "why": "The list of services is used up.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                122,
+                126
+              ],
+              "x-quote": "Failed to get IP from {service}: {e}"
+            }
+          ]
+        },
+        {
+          "at": "pyddns/ddns_service/run",
+          "via": "pyddns/ddns_service/run-depends_on-ddns_service/get_public_ip",
+          "caption": "The run stops with exit code 1 and no record is touched.",
+          "why": "Without an address there is nothing to publish.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                324,
+                326
+              ],
+              "x-quote": "if not self.current_ip:"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pyddns/update-record",
+      "name": "A changed IP reaches Cloudflare",
+      "trigger": "The operator runs the script after the machine's public IP has changed.",
+      "summary": "One run, from reading the settings to replacing the outdated record.",
+      "steps": [
+        {
+          "at": "pyddns/ddns_service/main",
+          "via": "pyddns/operator-calls-ddns_service/main",
+          "caption": "The script starts and builds the service with the config path.",
+          "carries": "the config path",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                356,
+                359
+              ],
+              "x-quote": "config_path = sys.argv[1] if len(sys.argv) > 1"
+            }
+          ]
+        },
+        {
+          "at": "pyddns/ddns_service/_load_config",
+          "via": "pyddns/ddns_service/main-depends_on-ddns_service/_load_config",
+          "caption": "The JSON settings file is read into memory.",
+          "why": "Everything after this needs the credentials, domains and lookup services.",
+          "carries": "the settings",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                35,
+                36
+              ],
+              "x-quote": "with open(self.config_path, 'r') as f:"
+            }
+          ]
+        },
+        {
+          "at": "pyddns/ddns_service/_setup_logging",
+          "via": "pyddns/ddns_service/main-depends_on-ddns_service/_setup_logging",
+          "caption": "The logger is set up to write to the log file and the console.",
+          "why": "The settings now say where to log and at what level.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                29,
+                29
+              ],
+              "x-quote": "self.logger = self._setup_logging()"
+            }
+          ]
+        },
+        {
+          "at": "pyddns/ddns_service/run",
+          "via": "pyddns/ddns_service/main-depends_on-ddns_service/run",
+          "caption": "The single pass begins.",
+          "why": "The service is ready, so the sync can start.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                360,
+                360
+              ],
+              "x-quote": "sys.exit(service.run())"
+            }
+          ]
+        },
+        {
+          "at": "pyddns/ddns_service/get_public_ip",
+          "via": "pyddns/ddns_service/run-depends_on-ddns_service/get_public_ip",
+          "caption": "The configured lookup services are tried in order.",
+          "why": "The current address must be known before any record can be compared.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                323,
+                323
+              ],
+              "x-quote": "self.current_ip = self.get_public_ip()"
+            }
+          ]
+        },
+        {
+          "at": "pyddns/public-ip-lookup-services",
+          "via": "pyddns/ddns_service/get_public_ip-calls-public-ip-lookup-services",
+          "caption": "The service replies with the address the request came from.",
+          "why": "Only a server outside the network can see the public address.",
+          "carries": "the current public IP",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                109,
+                119
+              ],
+              "x-quote": "response = requests.get(service, timeout=timeout)"
+            }
+          ]
+        },
+        {
+          "at": "pyddns/ddns_service/process_domain",
+          "via": "pyddns/ddns_service/run-depends_on-ddns_service/process_domain",
+          "caption": "The next domain entry is taken from the settings and checked.",
+          "why": "The same IP is now applied to each configured domain in turn.",
+          "condition": "Only if the entry is enabled.",
+          "carries": "one domain entry",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                339,
+                340
+              ],
+              "x-quote": "for domain_config in domains:"
+            }
+          ]
+        },
+        {
+          "at": "pyddns/ddns_service/get_dns_record_id",
+          "via": "pyddns/ddns_service/process_domain-depends_on-ddns_service/get_dns_record_id",
+          "caption": "The record name is built and a lookup by type and name is prepared.",
+          "why": "To learn what the record holds now, and its id for a later update.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                293,
+                293
+              ],
+              "x-quote": "record_id, current_ip = self.get_dns_record_id("
+            }
+          ]
+        },
+        {
+          "at": "pyddns/cloudflare",
+          "via": "pyddns/ddns_service/get_dns_record_id-calls-cloudflare",
+          "caption": "Cloudflare returns the matching record from the zone.",
+          "why": "Cloudflare holds the live record.",
+          "carries": "the record id and its IP",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                159,
+                164
+              ],
+              "x-quote": "response = requests.get(url, headers="
+            }
+          ]
+        },
+        {
+          "at": "pyddns/ddns_service/update_dns_record",
+          "via": "pyddns/ddns_service/process_domain-depends_on-ddns_service/update_dns_record",
+          "caption": "A replacement record is built with the new IP.",
+          "why": "The IP in the record differs from the current one.",
+          "condition": "Only if the two IPs differ.",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                304,
+                306
+              ],
+              "x-quote": "if self.current_ip != current_ip:"
+            }
+          ]
+        },
+        {
+          "at": "pyddns/cloudflare",
+          "via": "pyddns/ddns_service/update_dns_record-calls-cloudflare",
+          "caption": "Cloudflare stores the new address for the name.",
+          "why": "To make the name resolve to the machine again.",
+          "carries": "the new record content",
+          "evidence": [
+            {
+              "source": "pyddns",
+              "path": "ddns_service.py",
+              "lines": [
+                246,
+                252
+              ],
+              "x-quote": "response = requests.put(url, headers="
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "id": "pyddns/keep-names-current",
+      "name": "An operator keeps their domains pointing home",
+      "actor": "an operator",
+      "summary": "From filling in the settings to every configured name resolving to the machine.",
+      "beats": [
+        {
+          "kind": "moment",
+          "at": "pyddns/config.json",
+          "caption": "The operator copies the example settings and adds their token, zone and domains."
+        },
+        {
+          "kind": "repeat",
+          "label": "each time the script is run",
+          "notes": [
+            {
+              "aspect": "when",
+              "text": "The repetition comes from outside: the script itself does one pass and exits.",
+              "evidence": [
+                {
+                  "source": "pyddns",
+                  "path": "ddns_service.py",
+                  "lines": [
+                    360,
+                    360
+                  ],
+                  "x-quote": "sys.exit(service.run())"
+                }
+              ]
+            }
+          ],
+          "beats": [
+            {
+              "kind": "moment",
+              "at": "pyddns/operator",
+              "caption": "The operator, or a scheduler they set up, starts the script."
+            },
+            {
+              "kind": "choice",
+              "notes": [
+                {
+                  "aspect": "how",
+                  "text": "The record lookup decides between creating, updating and leaving alone, once per enabled domain.",
+                  "evidence": [
+                    {
+                      "source": "pyddns",
+                      "path": "ddns_service.py",
+                      "lines": [
+                        299,
+                        308
+                      ],
+                      "x-quote": "if record_id is None:"
+                    }
+                  ]
+                }
+              ],
+              "branches": [
+                {
+                  "when": "the public IP has changed",
+                  "beats": [
+                    {
+                      "kind": "flow",
+                      "flow": "pyddns/update-record"
+                    }
+                  ]
+                },
+                {
+                  "when": "the name has no record yet",
+                  "beats": [
+                    {
+                      "kind": "flow",
+                      "flow": "pyddns/create-record"
+                    }
+                  ]
+                },
+                {
+                  "when": "the record is already right",
+                  "beats": [
+                    {
+                      "kind": "flow",
+                      "flow": "pyddns/ip-unchanged"
+                    }
+                  ]
+                },
+                {
+                  "when": "no lookup service answers",
+                  "beats": [
+                    {
+                      "kind": "flow",
+                      "flow": "pyddns/no-public-ip"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "moment",
+              "at": "pyddns/pyddns.log",
+              "caption": "The operator can read the outcome in the log or from the exit code."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metric_defs": {
+    "loc": {
+      "label": "Lines of code",
+      "unit": "lines"
+    }
+  },
+  "styles": [
+    {
+      "match": {
+        "kind": [
+          "repository",
+          "package",
+          "module"
+        ]
+      },
+      "visual": {
+        "params": {
+          "height": {
+            "bind": "metrics.loc",
+            "scale": "log",
+            "range": [
+              0.4,
+              8
+            ]
+          }
+        }
+      }
+    },
+    {
+      "match": {
+        "kind": [
+          "repository",
+          "package",
+          "module"
+        ]
+      },
+      "visual": {
+        "params": {
+          "color": {
+            "bind": "tech.0",
+            "scale": "categorical"
+          }
+        }
+      }
+    },
+    {
+      "match": {
+        "kind": [
+          "package",
+          "module",
+          "symbol"
+        ],
+        "tags": "hub"
+      },
+      "visual": {
+        "shape": "hub"
+      }
+    },
+    {
+      "match": {
+        "kind": [
+          "package",
+          "module",
+          "symbol"
+        ],
+        "tags": "entry-point"
+      },
+      "visual": {
+        "shape": "beacon",
+        "params": {
+          "emphasis": 0.6,
+          "label": "always"
+        }
+      }
+    },
+    {
+      "match": {
+        "kind": [
+          "package",
+          "module",
+          "symbol"
+        ],
+        "tags": "minor-entry"
+      },
+      "visual": {
+        "shape": "beacon",
+        "params": {
+          "emphasis": 0.2,
+          "opacity": 0.7
+        }
+      }
+    },
+    {
+      "match": {
+        "kind": "interface"
+      },
+      "visual": {
+        "params": {
+          "emphasis": 0.6,
+          "label": "always"
+        }
+      }
+    },
+    {
+      "match": {
+        "tags": "standalone"
+      },
+      "visual": {
+        "params": {
+          "opacity": 0.6
+        }
+      }
+    },
+    {
+      "match": {
+        "origin": "generated"
+      },
+      "visual": {
+        "params": {
+          "surface": "hologram"
+        }
+      }
+    },
+    {
+      "match": {
+        "origin": "vendored"
+      },
+      "visual": {
+        "params": {
+          "opacity": 0.5
+        }
+      }
+    },
+    {
+      "match": {
+        "tags": "tests"
+      },
+      "visual": {
+        "params": {
+          "opacity": 0.45
+        }
+      }
+    },
+    {
+      "match": {
+        "tags": [
+          "tooling",
+          "ci"
+        ]
+      },
+      "visual": {
+        "params": {
+          "surface": "striped"
+        }
+      }
+    },
+    {
+      "match": {
+        "kind": "external_service"
+      },
+      "visual": {
+        "params": {
+          "color": "muted"
+        }
+      }
+    },
+    {
+      "applies_to": "relationships",
+      "match": {
+        "kind": "calls"
+      },
+      "visual": {
+        "params": {
+          "flow": "forward"
+        }
+      }
+    },
+    {
+      "applies_to": "relationships",
+      "match": {
+        "kind": "notifies"
+      },
+      "visual": {
+        "params": {
+          "color": "accent-4",
+          "flow": "forward"
+        }
+      }
+    },
+    {
+      "applies_to": "relationships",
+      "match": {
+        "kind": [
+          "reads",
+          "writes"
+        ]
+      },
+      "visual": {
+        "params": {
+          "color": "accent-3",
+          "flow": "forward"
+        }
+      }
+    },
+    {
+      "applies_to": "relationships",
+      "match": {
+        "kind": [
+          "publishes",
+          "consumes",
+          "generates"
+        ]
+      },
+      "visual": {
+        "params": {
+          "color": "accent-2",
+          "lift": 2
+        }
+      }
+    },
+    {
+      "applies_to": "groups",
+      "match": {
+        "kind": "layer"
+      },
+      "visual": {
+        "params": {
+          "color": "muted"
+        }
+      }
+    }
+  ],
+  "layout": {
+    "strategy": "circuit",
+    "seed": 7
+  },
+  "guides": [
+    {
+      "id": "start-here",
+      "kind": "tour",
+      "name": "Start here",
+      "for": [
+        "newcomer"
+      ],
+      "beats": [
+        {
+          "caption": "Work enters here: one launch, one pass, one exit code.",
+          "notes": [],
+          "kind": "stop",
+          "at": "pyddns/ddns_service/main"
+        },
+        {
+          "caption": "The settings file says which names to keep current and how to reach Cloudflare.",
+          "notes": [],
+          "kind": "stop",
+          "at": "pyddns/config.json"
+        },
+        {
+          "caption": "The machine's public address is found first, by asking outside services.",
+          "notes": [],
+          "kind": "stop",
+          "at": "pyddns/ddns_service/get_public_ip"
+        },
+        {
+          "caption": "The decision for each name: skip, create, update or leave alone.",
+          "notes": [],
+          "kind": "stop",
+          "at": "pyddns/ddns_service/process_domain"
+        },
+        {
+          "caption": "Where the result lands: the DNS records in the configured zone.",
+          "notes": [],
+          "kind": "stop",
+          "at": "pyddns/cloudflare"
+        }
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "add-domain",
+      "kind": "recipe",
+      "name": "Keep another name up to date",
+      "for": [
+        "ops"
+      ],
+      "beats": [
+        {
+          "caption": "Add an entry to domains with its domain, subdomain, record type, TTL, proxy setting and enabled flag.",
+          "notes": [],
+          "kind": "edit",
+          "at": "pyddns/config.json",
+          "show": {
+            "source": "pyddns",
+            "path": "config.json.example",
+            "lines": [
+              6,
+              6
+            ],
+            "x-quote": "\"domains\": ["
+          }
+        }
+      ],
+      "status": "proposed"
+    }
+  ]
+}

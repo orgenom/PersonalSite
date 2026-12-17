@@ -1,15 +1,15 @@
 {
   "site_version": 1,
   "title": "Opinonion",
-  "atlas": "atlas/opinonion-496ce6d894.atlas.json",
-  "vocab": "vocab-496ce6d894.json",
-  "overlay": "atlas/opinonion-496ce6d894.overlay.json",
-  "published_at": "2026-12-14T16:39:45Z",
-  "generated_at": "2026-12-14T04:43:29Z",
+  "atlas": "atlas/opinonion-35f70919d2.atlas.json",
+  "vocab": "vocab-35f70919d2.json",
+  "overlay": "atlas/opinonion-35f70919d2.overlay.json",
+  "published_at": "2026-12-16T20:42:50Z",
+  "generated_at": "2026-12-16T19:39:39Z",
   "sources": [
     {
       "id": "opinonion",
-      "atlas": "1d0c7a2"
+      "atlas": "c7ab9a7"
     }
   ]
 }

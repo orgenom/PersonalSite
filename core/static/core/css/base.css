@@ -116,9 +116,10 @@
     --gutter: clamp(20px, 6vw, 80px);
     --page-max: 1280px;
     --status-height: 36px;
-    /* Earth: a circle far wider than the screen, with only its top edge showing above the status bar. */
-    --earth-size: clamp(1000px, 172vw, 2600px);
-    --earth-peek: clamp(100px, 20vh, 170px);
+    /* Earth: a circle far wider than the screen, with only its top edge showing above the status bar.
+       --bd-es and --bd-pk scale it; they come from content/backdrop.json (core/backdrop.py). */
+    --earth-size: clamp(calc(1000px * var(--bd-es, 1)), calc(172vw * var(--bd-es, 1)), calc(2600px * var(--bd-es, 1)));
+    --earth-peek: clamp(calc(100px * var(--bd-pk, 1)), calc(20vh * var(--bd-pk, 1)), calc(170px * var(--bd-pk, 1)));
 }
 /* #endregion */
 
@@ -286,124 +287,344 @@ a:hover {
 }
 /* #endregion */
 
-/* #region Backdrop: stars, Earth, satellite */
+/* #region Backdrop: sky, stars, Earth, atmosphere, night, sun, aurora, satellite
+   Settings come from content/backdrop.json: core/backdrop.py writes them as custom properties on .backdrop (plus
+   --bd-es and --bd-pk on :root, which size the Earth) and bd-no-* classes that turn parts off. backdrop.js draws the
+   stars and aurora canvases and sets the properties that depend on the window's size (--nx, --sun-a, --sat-*). */
 .backdrop {
     position: fixed;
     inset: 0;
     z-index: 0;
     overflow: hidden;
     pointer-events: none;
+    background: linear-gradient(to bottom, var(--sky-top, var(--bg)) 0%, var(--sky-top, var(--bg)) 35%, var(--sky-hz, var(--bg)) 100%);
 }
 
-.stars {
+.bd-nebula,
+.bd-stars,
+.bd-aurora,
+.bd-scan,
+.bd-vig {
     position: absolute;
     inset: 0;
-    background-image:
-        radial-gradient(1.5px 1.5px at 3% 8%, #fff 50%, transparent 51%),
-        radial-gradient(1px 1px at 17% 62%, rgba(255, 255, 255, 0.7) 50%, transparent 51%),
-        radial-gradient(1px 1px at 29% 8%, #ffd9cf 50%, transparent 51%),
-        radial-gradient(1.5px 1.5px at 44% 26%, rgba(255, 255, 255, 0.8) 50%, transparent 51%),
-        radial-gradient(1px 1px at 57% 12%, #fff 50%, transparent 51%),
-        radial-gradient(1px 1px at 63% 44%, rgba(207, 214, 255, 0.8) 50%, transparent 51%),
-        radial-gradient(2px 2px at 76% 9%, #fff 50%, transparent 51%),
-        radial-gradient(1px 1px at 88% 31%, rgba(255, 255, 255, 0.7) 50%, transparent 51%),
-        radial-gradient(1.5px 1.5px at 95% 17%, #cfd6ff 50%, transparent 51%),
-        radial-gradient(1px 1px at 38% 52%, rgba(255, 255, 255, 0.5) 50%, transparent 51%);
+    width: 100%;
+    height: 100%;
 }
 
-/* A second, fainter tiled layer so large screens are not empty between the bright stars. */
-.stars::after {
-    content: "";
+.bd-nebula {
+    opacity: var(--neb);
+    background: radial-gradient(55% 45% at 20% 26%, var(--neb-c), transparent 70%), radial-gradient(45% 38% at 80% 14%, var(--neb-c2), transparent 70%);
+}
+
+.bd-milky {
     position: absolute;
-    inset: 0;
-    opacity: 0.45;
-    background-size: 520px 380px;
-    background-image:
-        radial-gradient(1px 1px at 12% 22%, #fff 50%, transparent 51%),
-        radial-gradient(1px 1px at 47% 71%, rgba(255, 255, 255, 0.8) 50%, transparent 51%),
-        radial-gradient(1px 1px at 81% 38%, #ffd9cf 50%, transparent 51%),
-        radial-gradient(1px 1px at 66% 91%, rgba(207, 214, 255, 0.9) 50%, transparent 51%);
+    left: -30%;
+    width: 160%;
+    top: 18%;
+    height: 38%;
+    transform: rotate(-18deg);
+    opacity: var(--milky);
+    background: radial-gradient(50% 50% at 50% 50%, rgba(196, 188, 255, 0.16), rgba(196, 188, 255, 0.05) 55%, transparent 78%);
 }
 
-.earth {
+/* Earth: a circle far wider than the screen, with only its top edge showing above the status bar. */
+.bd-earth {
     position: absolute;
     width: var(--earth-size);
     height: var(--earth-size);
-    left: calc(65% - var(--earth-size) / 2);
+    left: calc(var(--ex) * 1vw - var(--earth-size) / 2);
     bottom: calc(var(--earth-peek) - var(--earth-size));
     border-radius: 50%;
-    box-shadow: 0 0 90px 12px rgba(70, 150, 255, 0.28), 0 0 22px 2px rgba(140, 200, 255, 0.55);
+    box-shadow: 0 0 calc(90px * var(--glow)) calc(12px * var(--glow)) var(--glow-c1), 0 0 calc(22px * var(--glow)) calc(2px * var(--glow)) var(--glow-c2);
 }
 
-.earth__globe {
+.bd-haze {
+    position: absolute;
+    inset: -260px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--haze-c) calc(100% - 262px), var(--haze-c2) calc(100% - 190px), transparent 100%);
+}
+
+.bd-globe {
     position: absolute;
     inset: 0;
     border-radius: 50%;
     overflow: hidden;
-    background: radial-gradient(circle at 35% 12%, #2f6fb5 0%, #174a8c 30%, #0b2553 60%, #050d24 100%);
+    background: radial-gradient(circle at 35% 12%, var(--ocean) 0%, var(--ocean-mid) 30%, var(--ocean-deep) 60%, #050d24 100%);
 }
 
-/* Each layer is two copies of the same seamless noise tile side by side, slid left by one tile and looped.
-   The noise covers only the globe's top band (see backdrop.html): no more than --earth-peek (170px at most)
-   ever shows, the band is at least 230px, and the noise filter is the costliest thing a phone draws here. */
-.earth__layer {
+/* Noise layers: two copies of a seamless tile side by side, slid left by one tile and looped. Only the globe's top
+   band is drawn: the noise filter is the costliest thing a phone draws here. */
+.bd-layer {
     position: absolute;
     left: 0;
     top: 0;
     display: flex;
     width: 200%;
-    height: 100%;
+    height: 40%;
     will-change: transform;
+    animation: bd-slide var(--spin) linear infinite;
 }
 
-.earth__layer svg {
+.bd-layer svg {
     flex: none;
+    display: block;
     width: 50%;
     height: 100%;
 }
 
-.earth__layer--land {
-    height: calc(100% * 2 / 7);
-    animation: earth-spin 240s linear infinite;
+.bd-land {
+    opacity: var(--land);
 }
 
-.earth__layer--cloud {
-    height: calc(100% * 3 / 13);
-    opacity: 0.6;
-    animation: earth-spin 170s linear infinite;
+.bd-cloud {
+    opacity: var(--clouds);
+    animation-duration: var(--cspin);
 }
 
-.earth__shade {
+/* Real map: south-pole-centred, so near the horizon north is up and east is right. The whole disc turns. */
+.bd-map {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    will-change: transform;
+    animation: bd-turn var(--mspin) linear infinite;
+}
+
+.bd-dots .bd-land,
+.bd-dots .bd-map {
+    -webkit-mask-image: radial-gradient(circle, #000 40%, transparent 52%);
+    mask-image: radial-gradient(circle, #000 40%, transparent 52%);
+    -webkit-mask-size: var(--dot) var(--dot);
+    mask-size: var(--dot) var(--dot);
+}
+
+.bd-night,
+.bd-nightl {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--nx, 60%);
+    width: calc(var(--earth-size) * 2);
+    animation: bd-sweep var(--cyc-dur) ease-in-out infinite alternate;
+}
+
+.bd-night {
+    background: linear-gradient(90deg, transparent 0, var(--night-c) var(--soft), var(--night-c) 100%);
+}
+
+.bd-nightl {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--soft));
+    mask-image: linear-gradient(90deg, transparent 0, #000 var(--soft));
+}
+
+.bd-win {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(-1 * var(--nx, 60%));
+    width: var(--earth-size);
+    animation: bd-unsweep var(--cyc-dur) ease-in-out infinite alternate;
+}
+
+.bd-lights {
+    opacity: var(--lights);
+}
+
+.bd-grid {
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    background: radial-gradient(circle at 30% 2%, rgba(255, 255, 255, 0.1) 0%, rgba(5, 8, 18, 0) 22%, rgba(5, 8, 18, 0.55) 48%, rgba(4, 6, 13, 0.94) 72%);
-    box-shadow: inset 0 0 70px 14px rgba(120, 190, 255, 0.45), inset 0 0 8px 2px rgba(190, 225, 255, 0.7);
+    opacity: var(--grid);
+    background: repeating-radial-gradient(circle at 50% 50%, transparent 0 calc(var(--gs) - 1.5px), var(--grid-c) calc(var(--gs) - 1.5px) var(--gs));
+    -webkit-mask-image: radial-gradient(closest-side, transparent 72%, #000 96%);
+    mask-image: radial-gradient(closest-side, transparent 72%, #000 96%);
 }
 
-.satellite {
+.bd-grid i {
     position: absolute;
-    left: 0;
-    top: 0;
+    inset: 0;
+    border-radius: 50%;
+    background: repeating-conic-gradient(from 0deg at 50% 50%, var(--grid-c) 0 0.09deg, transparent 0.09deg 3deg);
+    animation: bd-spin var(--gspin) linear infinite;
+}
+
+.bd-shade {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 2%, var(--sheen-c) 0%, rgba(5, 8, 18, 0) 22%, rgba(5, 8, 18, 0.55) 48%, rgba(4, 6, 13, 0.94) 72%);
+    box-shadow: inset 0 0 calc(70px * var(--rim)) calc(14px * var(--rim)) var(--rim-c1), inset 0 0 calc(8px * var(--rim)) calc(2px * var(--rim)) var(--rim-c2);
+}
+
+/* Things on the limb: a zero-size pivot at the Earth's centre, turned to an angle; its child sits one radius up. */
+.bd-pivot {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+}
+
+.bd-sun-p {
+    transform: rotate(var(--sun-a, 0deg));
+}
+
+.bd-sun {
+    position: absolute;
+    width: 1200px;
+    height: 560px;
+    left: -600px;
+    top: calc(var(--earth-size) / -2 - 280px);
+    opacity: var(--sun);
+    background: radial-gradient(closest-side, #fff 0, #fff 2.5%, var(--sun-c1) 8%, var(--sun-c2) 32%, transparent 100%);
+}
+
+.bd-streak {
+    position: absolute;
+    width: 240vw;
+    height: 2px;
+    left: -120vw;
+    top: calc(var(--earth-size) / -2 - 1px);
+    opacity: calc(var(--sun) * 0.7);
+    background: linear-gradient(90deg, transparent, var(--sun-c2) 35%, #fff 50%, var(--sun-c2) 65%, transparent);
+}
+
+.bd-glint {
+    position: absolute;
+    inset: -24px;
+    border-radius: 50%;
+    opacity: var(--sun);
+    background: radial-gradient(closest-side, transparent calc(100% - 46px), var(--sun-c1) calc(100% - 24px), transparent calc(100% - 6px));
+    -webkit-mask-image: conic-gradient(from calc(var(--sun-a, 0deg) - 32deg), transparent, #000 32deg, transparent 64deg);
+    mask-image: conic-gradient(from calc(var(--sun-a, 0deg) - 32deg), transparent, #000 32deg, transparent 64deg);
+}
+
+.bd-sat {
+    position: absolute;
     width: 5px;
     height: 5px;
     border-radius: 50%;
     background: var(--accent);
     box-shadow: 0 0 8px 2px rgba(255, 75, 62, 0.8);
-    animation: satellite-fly 70s linear infinite, satellite-strobe 2.4s steps(1) infinite;
+    animation: bd-strobe 2.4s steps(1) infinite;
 }
 
-@keyframes earth-spin {
-    from {
-        transform: translateX(0);
-    }
+.bd-sat-p {
+    animation: bd-orbit var(--sat-dur) linear infinite;
+}
 
+.bd-sat-p .bd-sat {
+    left: -2.5px;
+    top: calc(-1 * var(--sat-r, 50vw) - 2.5px);
+}
+
+.bd-fly {
+    left: 0;
+    top: 0;
+    animation: bd-fly var(--sat-dur) linear infinite, bd-strobe 2.4s steps(1) infinite;
+}
+
+.bd-scan {
+    opacity: var(--scan);
+    background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.55) 0 1px, transparent 1px 3px);
+}
+
+.bd-vig {
+    opacity: var(--vig);
+    background: radial-gradient(ellipse at 50% 42%, transparent 45%, rgba(0, 0, 0, 0.85) 100%);
+}
+
+/* Parts a setting turns off are not drawn at all. Noise surface vs real map; phones skip the clouds and city lights. */
+.bd-no-land .bd-land,
+.bd-no-land .bd-map:not(.bd-lights),
+.bd-no-cloud .bd-cloud,
+.bd-no-night .bd-night,
+.bd-no-night .bd-nightl,
+.bd-no-lights .bd-nightl,
+.bd-no-grid .bd-grid,
+.bd-no-sun .bd-sun-p,
+.bd-no-sun .bd-glint,
+.bd-no-aur .bd-aurora,
+.bd-no-sat .bd-sat,
+.bd-orbit .bd-fly,
+.bd-flyby .bd-sat-p,
+.bd-no-haze .bd-haze,
+.bd-is-map .bd-layer.bd-land,
+.bd-is-map .bd-layer.bd-lights,
+.bd-is-noise .bd-map,
+.bd-lite .bd-cloud,
+.bd-lite .bd-nightl {
+    display: none;
+}
+
+/* The atlas player covers the sky (atlas.js holdBackdrop): the Earth, the sweep and the satellite hold still. */
+html.bd-hold [data-backdrop],
+html.bd-hold [data-backdrop] * {
+    animation-play-state: paused !important;
+}
+
+.bd-no-cycle .bd-night,
+.bd-no-cycle .bd-nightl,
+.bd-no-cycle .bd-win,
+.bd-no-gspin .bd-grid i {
+    animation: none;
+}
+
+@media (max-width: 720px) {
+    .bd-cloud,
+    .bd-nightl {
+        display: none;
+    }
+}
+
+@keyframes bd-slide {
     to {
         transform: translateX(-50%);
     }
 }
 
-@keyframes satellite-fly {
+@keyframes bd-turn {
+    from {
+        transform: rotate(var(--m0));
+    }
+
+    to {
+        transform: rotate(var(--m1));
+    }
+}
+
+@keyframes bd-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes bd-sweep {
+    to {
+        transform: translateX(var(--cyc, 0px));
+    }
+}
+
+@keyframes bd-unsweep {
+    to {
+        transform: translateX(calc(-1 * var(--cyc, 0px)));
+    }
+}
+
+@keyframes bd-orbit {
+    from {
+        transform: rotate(var(--sat-a0, -30deg));
+    }
+
+    to {
+        transform: rotate(var(--sat-a1, 30deg));
+    }
+}
+
+@keyframes bd-fly {
     from {
         transform: translate(-5vw, calc(100vh - var(--earth-peek) - 30px));
     }
@@ -417,7 +638,7 @@ a:hover {
     }
 }
 
-@keyframes satellite-strobe {
+@keyframes bd-strobe {
     0%,
     6% {
         opacity: 1;
@@ -832,32 +1053,415 @@ a.log-row:focus-visible .log-row__subject {
 .block--tight {
     gap: 6px;
 }
-/* #endregion */
 
-/* #region About */
-.about {
-    display: grid;
-    grid-template-columns: minmax(0, 300px) minmax(0, 620px);
-    gap: 40px clamp(40px, 6vw, 72px);
-    align-items: start;
-    margin-top: 22px;
-}
-
-.about__photo {
-    border: 1px solid var(--rule-strong);
-    padding: 8px;
-    background: rgba(7, 8, 13, 0.72);
-}
-
-.about__body {
+/* The intro keeps the hero's own column spacing, so the hero can lay the photo reel beside it. */
+.hero__intro {
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    font-size: 18px;
-    line-height: 1.7;
-    color: var(--prose);
+    gap: 10px;
+    min-width: 0;
 }
 
+/* With photos, the name keeps its own width and the reel takes the rest of the row, --reel-space away from it
+   (content/photo_reel.json). The reel is exactly as tall as the intro beside it (its frame takes whatever height
+   the dashes and caption leave), so the name doesn't move down. */
+.hero--photos {
+    display: grid;
+    grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+    gap: 24px var(--reel-space, 56px);
+    align-items: stretch;
+}
+/* #endregion */
+
+/* #region Photo reel
+   components/photo_reel.html and reel.js: photos in a row that slides sideways, the current one in the middle and
+   its neighbours at either side ("peek"), turned away in 3D for "coverflow". reel.js gives each photo --reel-pos
+   (its place left or right of the current one) and --reel-dist (how far away it is); the --reel-* values come
+   from content/photo_reel.json (core/gallery.py), which the photo gallery tuner writes. */
+.reel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    margin: 0;
+}
+
+.reel__frame {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+    perspective: var(--reel-persp, 900px);
+    touch-action: pan-y; /* Leaves sideways drags to reel.js's swipe. */
+}
+
+.reel__slide {
+    --pos: var(--reel-pos, var(--reel-index, 0));
+    --dist: var(--reel-dist, var(--reel-index, 0));
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc((100% - var(--reel-photo, 64%)) / 2);
+    right: calc((100% - var(--reel-photo, 64%)) / 2);
+    overflow: hidden;
+    border-radius: var(--reel-radius, 0);
+    opacity: clamp(0, var(--reel-show, 1) + 1 - var(--dist), 1);
+    transform:
+        translateX(calc(var(--pos) * var(--reel-gap, 96%)))
+        translateZ(calc(var(--dist) * var(--reel-depth, 0px) * -1))
+        rotateY(calc(var(--pos) * var(--reel-tilt, 0deg) * -1))
+        scale(calc(1 - var(--dist) * (1 - var(--reel-scale, 0.84))));
+    filter: brightness(calc(1 - var(--dist) * var(--reel-dim, 0.55))) blur(calc(var(--dist) * var(--reel-blur, 0px)));
+    z-index: calc(10 - var(--dist));
+    cursor: pointer;
+    transition:
+        transform var(--reel-speed, 650ms) var(--reel-ease, cubic-bezier(0.2, 0.7, 0.2, 1)),
+        opacity var(--reel-speed, 650ms) ease,
+        filter var(--reel-speed, 650ms) ease,
+        box-shadow var(--reel-speed, 650ms) ease;
+}
+
+/* A photo wrapping from one end of the row to the other jumps there instead of sliding across. */
+.reel__slide.is-jumping {
+    transition: none;
+}
+
+.reel__slide.is-current {
+    cursor: default;
+    box-shadow: 0 0 calc(var(--reel-glow, 0) * 60px) calc(var(--reel-glow, 0) * 6px) rgba(255, 90, 79, calc(var(--reel-glow, 0) * 0.45));
+}
+
+.reel__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+}
+
+/* Side photos' edge: a faint hairline, none, or (sides "same") the middle photo's border. */
+.reel[data-sides="hairline"] .reel__slide:not(.is-current) {
+    outline: 1px solid var(--rule-strong);
+    outline-offset: -1px;
+}
+
+/*
+ * The middle photo's border (data-border), drawn from --reel-bw (line width), --reel-bc (colour),
+ * --reel-bo (offset, inset or mount) and --reel-bs (bracket or corner size). Echo and shadow reach past the
+ * photo's bottom edge, so --reel-room lifts the photo's bottom by that much to keep them in the frame.
+ */
+.reel__slide {
+    bottom: var(--reel-room, 0px);
+}
+
+.reel__slide::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.reel[data-border="line"] .reel__slide:is(.is-current, [data-sides="same"] *),
+.reel[data-border="double"] .reel__slide:is(.is-current, [data-sides="same"] *) {
+    outline: var(--reel-bw) solid var(--reel-bc);
+    outline-offset: calc(var(--reel-bw) * -1);
+}
+
+.reel[data-border="dashed"] .reel__slide:is(.is-current, [data-sides="same"] *) {
+    outline: var(--reel-bw) dashed var(--reel-bc);
+    outline-offset: calc(var(--reel-bw) * -1);
+}
+
+/* Banner echo: an outline with a second one offset down and right, like the name's banner. */
+.reel[data-border="echo"] .reel__slide:is(.is-current, [data-sides="same"] *) {
+    outline: var(--reel-bw) solid var(--reel-bc);
+    outline-offset: calc(var(--reel-bw) * -1);
+    box-shadow:
+        var(--reel-bo) var(--reel-bo) 0 calc(var(--reel-bw) * -1) var(--bg),
+        var(--reel-bo) var(--reel-bo) 0 0 var(--reel-bc);
+}
+
+.reel[data-border="shadow"] .reel__slide:is(.is-current, [data-sides="same"] *) {
+    box-shadow: var(--reel-bo) var(--reel-bo) 0 0 var(--reel-bc);
+}
+
+/* Matte: the photo set in a dark mount. */
+.reel[data-border="matte"] .reel__slide:is(.is-current, [data-sides="same"] *) {
+    padding: var(--reel-bo);
+    background: #14151c;
+    outline: var(--reel-bw) solid var(--reel-bc);
+    outline-offset: calc(var(--reel-bw) * -1);
+}
+
+/* Cut corners, like the site's buttons: top left and bottom right clipped, with the diagonal drawn in. */
+.reel[data-border="cut"] .reel__slide:is(.is-current, [data-sides="same"] *) {
+    clip-path: polygon(var(--reel-bs) 0, 100% 0, 100% calc(100% - var(--reel-bs)), calc(100% - var(--reel-bs)) 100%, 0 100%, 0 var(--reel-bs));
+}
+
+.reel[data-border="cut"] .reel__slide:is(.is-current, [data-sides="same"] *)::after {
+    opacity: 1;
+    box-shadow: inset 0 0 0 var(--reel-bw) var(--reel-bc);
+    background:
+        linear-gradient(135deg, transparent calc(50% - var(--reel-bw) * 0.75), var(--reel-bc) calc(50% - var(--reel-bw) * 0.75) calc(50% + var(--reel-bw) * 0.75), transparent calc(50% + var(--reel-bw) * 0.75)) top left / var(--reel-bs) var(--reel-bs) no-repeat,
+        linear-gradient(135deg, transparent calc(50% - var(--reel-bw) * 0.75), var(--reel-bc) calc(50% - var(--reel-bw) * 0.75) calc(50% + var(--reel-bw) * 0.75), transparent calc(50% + var(--reel-bw) * 0.75)) bottom right / var(--reel-bs) var(--reel-bs) no-repeat;
+}
+
+/* Viewfinder: corner brackets set in from the edges. */
+.reel[data-border="viewfinder"] .reel__slide:is(.is-current, [data-sides="same"] *)::after {
+    opacity: 1;
+    inset: var(--reel-bo);
+    background:
+        linear-gradient(var(--reel-bc), var(--reel-bc)) top left / var(--reel-bs) var(--reel-bw) no-repeat,
+        linear-gradient(var(--reel-bc), var(--reel-bc)) top left / var(--reel-bw) var(--reel-bs) no-repeat,
+        linear-gradient(var(--reel-bc), var(--reel-bc)) top right / var(--reel-bs) var(--reel-bw) no-repeat,
+        linear-gradient(var(--reel-bc), var(--reel-bc)) top right / var(--reel-bw) var(--reel-bs) no-repeat,
+        linear-gradient(var(--reel-bc), var(--reel-bc)) bottom left / var(--reel-bs) var(--reel-bw) no-repeat,
+        linear-gradient(var(--reel-bc), var(--reel-bc)) bottom left / var(--reel-bw) var(--reel-bs) no-repeat,
+        linear-gradient(var(--reel-bc), var(--reel-bc)) bottom right / var(--reel-bs) var(--reel-bw) no-repeat,
+        linear-gradient(var(--reel-bc), var(--reel-bc)) bottom right / var(--reel-bw) var(--reel-bs) no-repeat;
+}
+
+.reel[data-border="double"] .reel__slide:is(.is-current, [data-sides="same"] *)::after {
+    opacity: 1;
+    inset: var(--reel-bo);
+    border: var(--reel-bw) solid var(--reel-bc);
+}
+
+/* File name tab (data-tab="on") on the middle photo's top left corner. */
+.reel__slide::before {
+    content: attr(data-file);
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    left: 0;
+    padding: 3px 8px;
+    background: var(--reel-bc);
+    color: #14090a;
+    font: 600 11px/1.3 var(--font-mono);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.reel[data-tab="on"] .reel__slide.is-current::before {
+    opacity: 1;
+}
+
+.reel[data-border="matte"] .reel__slide::before,
+.reel[data-border="viewfinder"] .reel__slide::before {
+    top: var(--reel-bo);
+    left: var(--reel-bo);
+}
+
+/* Arrows: on the frame's sides, on the middle photo's edges, in the caption bar, or none. */
+.reel__arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    margin-top: -17px;
+    border: 1px solid var(--rule-strong);
+    padding: 0;
+    background: rgba(7, 8, 13, 0.72);
+    color: var(--fg);
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.reel__arrow svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+}
+
+.reel__arrow:hover,
+.reel__arrow:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.reel__arrow--prev {
+    left: 8px;
+}
+
+.reel__arrow--next {
+    right: 8px;
+}
+
+.reel[data-arrows="edges"] .reel__arrow--prev {
+    left: calc((100% - var(--reel-photo, 64%)) / 2 - 17px);
+}
+
+.reel[data-arrows="edges"] .reel__arrow--next {
+    right: calc((100% - var(--reel-photo, 64%)) / 2 - 17px);
+}
+
+.reel:not([data-arrows="photo"]):not([data-arrows="edges"]) .reel__arrow,
+.reel:not([data-arrows="bar"]) .reel__button[data-reel-prev],
+.reel:not([data-arrows="bar"]) .reel__button[data-reel-next] {
+    display: none;
+}
+
+/* Where you are: dashes (the current one fills while its photo is up), dots, a counter, or nothing. */
+.reel__dots {
+    display: flex;
+    justify-content: center;
+    gap: 2px;
+    flex: none;
+    padding-top: 8px;
+}
+
+.reel[data-indicator="count"] .reel__dots,
+.reel[data-indicator="none"] .reel__dots,
+.reel[data-indicator="dashes"] .reel__count,
+.reel[data-indicator="dots"] .reel__count {
+    display: none;
+}
+
+.reel__dot {
+    position: relative;
+    width: 20px;
+    height: 16px;
+    border: 0;
+    padding: 0;
+    background: none;
+    cursor: pointer;
+    transition: width 0.3s ease;
+}
+
+.reel__dot::before,
+.reel__dot::after {
+    content: "";
+    position: absolute;
+    left: 7px;
+    right: 7px;
+    top: 6px;
+    height: 4px;
+    background: var(--rule-strong);
+}
+
+.reel__dot::after {
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+}
+
+.reel__dot:hover::before {
+    background: var(--muted);
+}
+
+.reel__dot.is-current {
+    width: 40px;
+}
+
+.reel__dot.is-current::after {
+    transform: scaleX(1);
+}
+
+.reel.is-playing .reel__dot.is-current::after {
+    transform: scaleX(0);
+    animation: reel-fill var(--reel-seconds, 6s) linear forwards;
+}
+
+.reel[data-indicator="dots"] .reel__dot,
+.reel[data-indicator="dots"] .reel__dot.is-current {
+    width: 16px;
+}
+
+.reel[data-indicator="dots"] .reel__dot::before,
+.reel[data-indicator="dots"] .reel__dot::after {
+    left: 5px;
+    right: 5px;
+    top: 5px;
+    height: 6px;
+    border-radius: 50%;
+}
+
+.reel[data-indicator="dots"] .reel__dot.is-current::after,
+.reel.is-playing[data-indicator="dots"] .reel__dot.is-current::after {
+    transform: none;
+    animation: none;
+}
+
+@keyframes reel-fill {
+    to {
+        transform: scaleX(1);
+    }
+}
+
+.reel__bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex: none;
+    min-height: 34px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--muted);
+}
+
+.reel[data-caption="off"] .reel__caption {
+    visibility: hidden;
+}
+
+.reel__caption {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.reel__controls {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex: none;
+}
+
+.reel__count {
+    margin-right: 6px;
+    font-variant-numeric: tabular-nums;
+}
+
+.reel__button {
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 0;
+    padding: 0;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.reel__button[data-reel-toggle] {
+    font-size: 10px;
+    letter-spacing: -1px;
+}
+
+.reel__button:hover,
+.reel__button:focus-visible {
+    color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reel__slide {
+        transition: none;
+    }
+}
+/* #endregion */
+
+/* #region Page title */
 .page-title {
     font-family: var(--font-display);
     font-size: clamp(40px, 5vw, 60px);
@@ -1927,201 +2531,883 @@ a.log-row:focus-visible .log-row__subject {
     margin-top: 6px;
 }
 
-/* The map, with the story log beside it once it is open. */
+/* The player, once the map is open (atlas.js): a bar on top (the command, the graphics-card warning, the layout
+   pill, full screen and the size switch), the map with the depth plates and the chapter's caption over it, and a
+   dock along the foot (a story's timeline, or the stories to pick from). It opens at the still's size;
+   "expand" grows it in place to the window, and "shrink" or Esc puts it back. */
 .atlas__stage {
+    position: relative;
     display: flex;
+    flex-direction: column;
 }
 
-.atlas__stage > .atlas__frame {
+/* Only inside the player does the frame stretch; before it opens it keeps the still's own height. */
+.atlas__screen > .atlas__frame {
     flex: 1;
+    min-height: 0;
+}
+
+.atlas__screen {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+.atlas__screen > .atlas__frame {
+    height: auto;
+}
+
+.atlas__stage.is-player {
+    border: 1px solid var(--rule-strong);
+    background: #0a0d14;
+}
+
+.atlas__stage.is-player .atlas__frame {
+    border: 0;
+}
+
+.atlas__stage.is-player > .atlas__screen {
+    height: 480px;
+}
+
+/* The banner's player opens at the still's size, so the map takes the place the picture had. */
+.atlas--banner .atlas__stage.is-player > .atlas__screen {
+    height: clamp(300px, 34vw, 420px);
+}
+
+.atlas__hud,
+.atlas__dock {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 10px 0 14px;
+    background: rgba(7, 8, 13, 0.95);
+    font-family: var(--font-mono);
+    font-size: 12px;
+}
+
+/* The HUD: one row above the map for how far it is opened, the chapter being read and the player's tools, each
+   group set off by a thin line. */
+.atlas__hud {
+    gap: 14px;
+    min-height: 58px;
+    padding: 8px 10px 8px 12px;
+    border-bottom: 1px solid var(--rule);
+}
+
+.atlas__hud > * {
     min-width: 0;
 }
 
-.atlas__log {
-    position: relative;
-    flex: 0 0 320px;
-    border: 1px solid var(--rule-strong);
-    border-right: 0;
-    background: var(--panel);
-    font-family: var(--font-mono);
-    font-size: 13px;
+.atlas__hud > * + * {
+    padding-left: 14px;
+    border-left: 1px solid var(--rule);
 }
 
-.atlas__log[hidden],
-.atlas__log-list[hidden],
-.atlas__log-story[hidden],
-.atlas__log-summary[hidden] {
+.atlas__hud-depth,
+.atlas__hud-tools {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.atlas__hud-story {
+    flex: 1;
+}
+
+.atlas__hud-depth:has(> .atlas__depth[hidden]) {
     display: none;
 }
 
-/* The log's content is placed over it, so a long list scrolls inside it instead of stretching the frame. */
-.atlas__log-list,
-.atlas__log-story {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
+.atlas__hud-depth:has(> .atlas__depth[hidden]) + .atlas__hud-story {
+    padding-left: 0;
+    border-left: 0;
 }
 
-.atlas__log-top {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 14px 14px 10px;
-    border-bottom: 1px solid var(--rule);
+.atlas__hud-tools .atlas__btn {
+    min-width: 34px;
+    height: 34px;
 }
 
-.atlas__log-head {
-    margin: 0;
-    font-size: 12px;
+.atlas__hud-full {
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.atlas__hud-full:hover {
+    color: var(--accent);
+}
+
+/* At its first size the heading above already links full screen; grown, the page has scrolled the heading away. */
+.atlas:not(.is-big) .atlas__hud-full {
+    display: none;
+}
+
+/* On a narrow player (a phone) the chapter takes a row of its own, above the plates and the tools. */
+.atlas__stage.is-player {
+    container-type: inline-size;
+}
+
+@container (max-width: 640px) {
+    .atlas__hud {
+        flex-wrap: wrap;
+        gap: 8px 10px;
+    }
+
+    .atlas__hud-story {
+        order: -1;
+        flex: 1 1 100%;
+        padding-left: 0;
+        border-left: 0;
+    }
+
+    .atlas__hud-depth {
+        padding-left: 0;
+        border-left: 0;
+    }
+
+    .atlas__hud-tools {
+        margin-left: auto;
+        padding-left: 0;
+        border-left: 0;
+    }
+
+    /* The plates, the level's name and the steps on one row with the tools: the level's number and parts come up
+       in the note under the plates on a change. */
+    .atlas__depth-of,
+    .atlas__depth-parts {
+        display: none;
+    }
+
+    .atlas__depth-name {
+        max-width: 11ch;
+    }
+
+    .atlas__depth-steps .atlas__btn {
+        min-width: 34px;
+        height: 26px;
+    }
+}
+
+.atlas__dock-spacer {
+    display: none;
+}
+
+/* Buttons of the HUD, the dock and the overlays: square, outlined, 36px or more to hit. */
+.atlas__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--rule-strong);
+    background: transparent;
+    color: var(--fg);
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.atlas__btn:hover:not(:disabled) {
+    background: var(--wash);
+}
+
+.atlas__btn:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+.atlas__btn:focus-visible,
+.atlas__seg:focus-visible,
+.atlas__menu-item:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+}
+
+.atlas__btn--accent {
+    min-width: 44px;
+    height: 44px;
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-ink);
+}
+
+.atlas__btn--accent:hover:not(:disabled) {
+    background: #ff7a70;
+}
+
+.atlas__btn--quiet {
     color: var(--muted);
 }
 
-.atlas__log-list > .atlas__log-head {
-    padding: 14px 14px 10px;
-    border-bottom: 1px solid var(--rule);
-}
-
-.atlas__log-title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 17px;
-    line-height: 1.25;
+.atlas__btn[aria-expanded="true"] {
+    border-color: var(--accent);
     color: var(--fg);
 }
 
-.atlas__log-summary {
-    margin: 0;
-    font-family: var(--font-sans);
+/* The graphics-card warning in the HUD, and the steps it opens. */
+.atlas__gpu {
+    border-color: rgba(255, 180, 84, 0.55);
+    background: rgba(255, 180, 84, 0.08);
+    color: #ffb454;
+}
+
+.atlas__gpu[hidden] {
+    display: none;
+}
+
+.atlas__gpu:hover:not(:disabled) {
+    background: rgba(255, 180, 84, 0.16);
+}
+
+.atlas__gpu-help {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 4;
+    width: min(340px, calc(100% - 20px));
+    max-height: calc(100% - 20px);
+    overflow-y: auto;
+    padding: 14px 16px;
+    box-sizing: border-box;
+    border: 1px solid rgba(255, 180, 84, 0.5);
+    background: #0d0e14;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
     font-size: 13px;
-    line-height: 1.45;
+    line-height: 1.5;
     color: var(--prose);
 }
 
-.atlas__stories,
-.atlas__chapters {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
+.atlas__gpu-help[hidden] {
+    display: none;
+}
+
+.atlas__gpu-help h3 {
+    margin: 0 0 6px;
+    font-family: var(--font-display);
+    font-size: 16px;
+    color: var(--fg);
+}
+
+.atlas__gpu-help p {
+    margin: 0 0 8px;
+}
+
+.atlas__gpu-help ol {
+    margin: 4px 0 10px;
+    padding-left: 20px;
+}
+
+.atlas__gpu-help li {
+    margin: 3px 0;
+}
+
+.atlas__gpu-help code {
+    padding: 1px 5px;
+    background: rgba(244, 236, 232, 0.08);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--fg);
+    user-select: all;
+}
+
+.atlas__gpu-others {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--muted);
+}
+
+.atlas__gpu-others .atlas__btn {
+    height: 30px;
+    min-width: 0;
+    padding: 0 8px;
+}
+
+/* Before the map loads, when the card is off: what to expect, the fix, and a way on. */
+.atlas__preflight {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    padding: 28px clamp(20px, 6%, 64px);
+    background: rgba(7, 8, 13, 0.94);
+}
+
+.atlas__preflight > * {
+    max-width: 520px;
+    margin: 0;
+}
+
+.atlas__preflight-kicker {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: #ffb454;
+}
+
+.atlas__preflight-title {
+    font-family: var(--font-display);
+    font-size: clamp(19px, 2.2vw, 26px);
+    line-height: 1.2;
+    color: var(--fg);
+}
+
+.atlas__preflight-text {
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--prose);
+}
+
+.atlas__preflight-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+}
+
+/* Things over the map. The layer lets clicks through to the map wherever it has nothing. */
+.atlas__over {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.atlas__over > * {
+    pointer-events: auto;
+}
+
+/* How far the map is opened: a stack of plates, one per level (the one drawn lit), the level's number, name and parts,
+   and small fold / open steps stacked beside them. */
+.atlas__depth {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.atlas__depth[hidden] {
+    display: none;
+}
+
+.atlas__depth-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.atlas__plates {
+    flex: none;
+    width: 34px;
+    height: auto;
+    overflow: visible;
+}
+
+.atlas__plates path {
+    stroke: rgba(244, 236, 232, 0.35);
+    stroke-width: 1.2;
+    fill: #0d0e14;
+    transition: fill 0.25s, stroke 0.25s;
+}
+
+.atlas__plates path.is-above {
+    fill: rgba(244, 236, 232, 0.1);
+}
+
+.atlas__plates path.is-on {
+    fill: rgba(255, 90, 79, 0.55);
+    stroke: var(--accent);
+}
+
+.atlas__depth-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.atlas__depth-of,
+.atlas__depth-parts {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.atlas__depth-name {
+    max-width: 16ch;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 13px;
+    color: var(--fg);
+}
+
+.atlas__depth-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.atlas__depth-steps .atlas__btn {
+    min-width: 28px;
+    height: 22px;
+    padding: 0 6px;
+    font-size: 10px;
+}
+
+/* A note under the plates after each change: where the map went and how much it added or folded away. */
+.atlas__depth-note {
+    position: absolute;
+    z-index: 3;
+    top: calc(100% + 10px);
+    left: 0;
+    margin: 0;
+    padding: 5px 9px;
+    border: 1px solid var(--accent);
+    background: #0d0e14;
+    white-space: nowrap;
+    color: var(--fg);
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+}
+
+.atlas__depth-note.is-on {
+    opacity: 1;
+    transform: none;
+}
+
+/* The chapter being read: where it is, its name, and what the map is asking when it is. */
+.atlas__caption {
     display: flex;
     flex-direction: column;
     gap: 2px;
+}
+
+.atlas__caption[hidden] {
+    display: none;
+}
+
+.atlas__caption > * {
+    margin: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.atlas__caption-kicker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+}
+
+.atlas__caption-title {
+    font-family: var(--font-display);
+    font-size: 16px;
+    line-height: 1.2;
+    color: var(--fg);
+}
+
+.atlas__caption-ask {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.45;
+    color: #ffb454;
+}
+
+.atlas__caption-ask:empty {
+    display: none;
+}
+
+/* The dock: a story's timeline, a segment per chapter as long as its stops, or the stories to pick from. */
+.atlas__dock {
+    min-height: 64px;
+    border-top: 1px solid var(--rule);
+}
+
+.atlas__dock[hidden] {
+    display: none;
+}
+
+.atlas__dock-note {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--muted);
+}
+
+.atlas__track {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    gap: 4px;
+    align-self: stretch;
+}
+
+.atlas__seg {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    min-width: 10px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 11px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.atlas__seg-mark {
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.atlas__seg-bar {
+    position: relative;
+    height: 6px;
+    background: rgba(244, 236, 232, 0.16);
+}
+
+.atlas__seg-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(var(--fill, 0) * 100%);
+    background: var(--accent);
+    transition: width 0.3s ease;
+}
+
+.atlas__seg:hover .atlas__seg-bar {
+    background: rgba(244, 236, 232, 0.3);
+}
+
+.atlas__seg.is-done {
+    color: var(--prose);
+}
+
+.atlas__seg.is-now {
+    color: var(--accent);
+}
+
+/* The chapter under the pointer, named above the timeline. */
+.atlas__tip {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    width: max-content;
+    max-width: 300px;
+    padding: 8px 10px;
+    border: 1px solid var(--rule-strong);
+    background: #0d0e14;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--fg);
+    pointer-events: none;
+    z-index: 3;
+}
+
+.atlas__tip[hidden] {
+    display: none;
+}
+
+.atlas__tip b {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 400;
+    color: var(--accent);
+}
+
+.atlas__count {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+/* A list opened over the map from the dock: the chapters, or the stories. */
+.atlas__menu {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    width: min(380px, calc(100% - 20px));
+    max-height: calc(100% - 20px);
+    box-sizing: border-box;
+    border: 1px solid var(--rule-strong);
+    background: #0d0e14;
+    box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.5);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+}
+
+.atlas__menu[hidden] {
+    display: none;
+}
+
+.atlas__menu-head {
+    margin: 0;
+    padding: 12px 14px 8px;
+    border-bottom: 1px solid var(--rule);
+    color: var(--muted);
+}
+
+.atlas__menu-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
     margin: 0;
     padding: 6px;
     list-style: none;
 }
 
-.atlas__story,
-.atlas__chapter-button {
+.atlas__menu-item {
     display: flex;
-    width: 100%;
     gap: 10px;
+    width: 100%;
     padding: 8px;
     border: 0;
     background: transparent;
-    color: var(--muted);
+    color: var(--fg);
     font: inherit;
     text-align: left;
     cursor: pointer;
 }
 
-.atlas__story {
-    flex-direction: column;
-    gap: 3px;
-    color: var(--fg);
-}
-
-.atlas__story:hover,
-.atlas__chapter-button:hover {
+.atlas__menu-item:hover {
     background: var(--wash);
 }
 
-.atlas__story:focus-visible,
-.atlas__chapter-button:focus-visible,
-.atlas__log-control:focus-visible {
-    outline: 1px solid var(--accent);
-    outline-offset: -1px;
+.atlas__menu-item[aria-current] {
+    background: rgba(255, 90, 79, 0.12);
 }
 
-.atlas__story-summary,
-.atlas__chapter-caption {
+.atlas__menu-mark {
+    flex: 0 0 24px;
+    color: var(--muted);
+}
+
+.atlas__menu-item[aria-current] .atlas__menu-mark {
+    color: var(--accent);
+}
+
+.atlas__menu-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.atlas__menu-sub {
     font-family: var(--font-sans);
     font-size: 12.5px;
     line-height: 1.45;
     color: var(--muted);
 }
 
-.atlas__chapter.is-done .atlas__chapter-button {
-    color: var(--prose);
+/* Grown in place ("expand"), like a video site's theater mode: the window's full width, edge to edge, and as tall as
+   16:9 allows short of the status bar (a phone: as tall as it can), still in the page. atlas.js measures the sizes
+   (--grow-w, --grow-x, --grow-h) and glides the page to the player over the same --grow-ms (its GROW_MS); these
+   rules animate to them and back. */
+.atlas__stage.is-player {
+    --grow-ms: 650ms;
+    --grow-ease: cubic-bezier(0.25, 1, 0.5, 1);
+    box-sizing: border-box;
+    width: 100%;
+    margin-left: 0;
+    transition:
+        width var(--grow-ms) var(--grow-ease),
+        margin-left var(--grow-ms) var(--grow-ease),
+        border-color var(--grow-ms) var(--grow-ease);
 }
 
-.atlas__chapter.is-now .atlas__chapter-button {
-    background: rgba(255, 90, 79, 0.1);
-    color: var(--fg);
+.atlas__stage.is-player > .atlas__screen {
+    transition: height var(--grow-ms) var(--grow-ease);
 }
 
-.atlas__chapter-mark {
-    flex: 0 0 10px;
-    color: var(--accent);
+.atlas.is-big .atlas__stage {
+    width: var(--grow-w, 100%);
+    margin-left: var(--grow-x, 0px);
 }
 
-.atlas__chapter.is-done .atlas__chapter-mark {
-    color: var(--muted);
+/* Edge to edge, the side borders would only frame the window's own edges. */
+.atlas.is-big .atlas__stage.is-player {
+    border-left-color: transparent;
+    border-right-color: transparent;
 }
 
-.atlas__chapter-text {
-    display: flex;
-    flex: 1;
-    min-width: 0;
-    flex-direction: column;
-    gap: 3px;
+.atlas.is-big .atlas__stage.is-player > .atlas__screen {
+    height: var(--grow-h, 480px);
 }
 
-.atlas__chapter-pass {
-    font-size: 11.5px;
-    color: var(--muted);
+/* The comment pill (comments/dock.html) would sit on the grown player's dock, so it steps aside until it shrinks. */
+html.atlas-grown .dock:not([open]) {
+    opacity: 0;
+    pointer-events: none;
 }
 
-.atlas__piece {
-    white-space: nowrap;
+@media (prefers-reduced-motion: reduce) {
+    .atlas__stage.is-player,
+    .atlas__stage.is-player > .atlas__screen {
+        transition: none;
+    }
+
+    :is(.atlas__plates path, .atlas__seg-fill, .atlas__depth-note) {
+        transition: none;
+    }
 }
 
-.atlas__chapter-caption {
-    color: var(--prose);
+/* The layout pill: a red thumb springs under the layout drawn, and the new icon draws itself. */
+.atlas__layout:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
 }
 
-.atlas__chapter-caption:empty {
+.atlas__layouts[hidden] {
     display: none;
 }
 
-.atlas__log-controls {
+.atlas__layouts {
+    position: relative;
     display: flex;
-    gap: 4px;
-    padding: 8px;
-    border-top: 1px solid var(--rule);
-}
-
-.atlas__log-control {
-    min-height: 36px;
-    padding: 0 10px;
+    flex: none;
+    height: 36px;
+    padding: 2px;
     border: 1px solid var(--rule);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.atlas__layouts-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 42px;
+    height: 30px;
+    border-radius: 15px;
+    background: var(--accent);
+    transform: translateX(calc(var(--at, 0) * 100%));
+    transition: transform 0.46s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.atlas__layout {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 15px;
     background: transparent;
-    color: var(--fg);
-    font: inherit;
-    cursor: pointer;
-}
-
-.atlas__log-control:first-child {
-    color: var(--accent);
-}
-
-.atlas__log-control:last-child {
-    margin-left: auto;
     color: var(--muted);
+    font: inherit;
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: color 0.3s;
 }
 
-.atlas__log-control:hover {
-    background: var(--wash);
+.atlas__layout:hover:not(.is-on) {
+    color: var(--fg);
+}
+
+.atlas__layout.is-on {
+    color: var(--accent-ink);
+}
+
+/* A layout this site has no icon for is a word, and the pill marks the one on without the sliding thumb. */
+.atlas__layout--word {
+    width: auto;
+    padding: 0 10px;
+}
+
+.atlas__layouts:has(.atlas__layout--word) .atlas__layouts-thumb {
+    display: none;
+}
+
+.atlas__layouts:has(.atlas__layout--word) .atlas__layout.is-on {
+    background: var(--accent);
+}
+
+.atlas__icon {
+    width: 21px;
+    height: 21px;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.atlas__icon-life {
+    fill: currentColor;
+    stroke: none;
+    opacity: 0;
+}
+
+.atlas__icon-smoke {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.atlas__layouts.is-drawing .is-on .atlas__icon :not(.atlas__icon-life) {
+    stroke-dasharray: 1;
+    animation: atlas-draw 0.7s ease 0.08s both;
+}
+
+/* Hovered, an icon comes alive: the chip's die lights up, the chimney puffs. */
+.atlas__layout:hover .atlas__icon-life {
+    animation: atlas-glow 1.1s ease infinite;
+}
+
+.atlas__layout:hover .atlas__icon-smoke {
+    animation-name: atlas-smoke;
+}
+
+.atlas__layout:hover .atlas__icon-smoke + .atlas__icon-smoke {
+    animation-delay: 0.35s;
+}
+
+@keyframes atlas-draw {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes atlas-glow {
+    0%, 100% { opacity: 0; }
+    35% { opacity: 0.95; }
+}
+
+@keyframes atlas-smoke {
+    0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+    30% { opacity: 0.85; }
+    100% { opacity: 0; transform: translate(2px, -6px) scale(1.4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .atlas__layouts *,
+    .atlas__layouts *::before {
+        animation: none !important;
+        transition: none !important;
+    }
 }
 /* #endregion */
 
@@ -2330,12 +3616,18 @@ kbd {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .about {
+    /* The photo reel drops under the name, in its own shape (settings.HOME_PHOTOS_ASPECT). */
+    .hero--photos {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .about__photo {
-        max-width: 300px;
+    .reel {
+        max-width: 560px;
+    }
+
+    .reel__frame {
+        flex: none;
+        aspect-ratio: var(--reel-aspect, 16 / 10);
     }
 
     .split--project {
@@ -2349,17 +3641,6 @@ kbd {
 
     .atlas__frame {
         height: min(430px, 70vh);
-    }
-
-    /* The log goes above the map. */
-    .atlas__stage {
-        flex-direction: column;
-    }
-
-    .atlas__log {
-        flex-basis: 250px;
-        border-right: 1px solid var(--rule-strong);
-        border-bottom: 0;
     }
 
     .atlas__lead {
@@ -2515,187 +3796,61 @@ kbd {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .earth__layer,
-    .satellite,
+    .backdrop *,
     .cursor {
         animation: none;
     }
 
-    .satellite {
+    .bd-sat {
         display: none;
     }
 }
 /* #endregion */
 
-/* #region Code Atlas panel on phones and tablets
-   Stacked under 980px the map frame shrank to an iframe's default 150px (flex: 1 in a column wins over
-   its height). Now: the map fills the screen above a compact story bar; a phone on its side and a tablet
-   put the log beside the map; before it opens, the poster carries its name along its foot. */
+/* #region Code Atlas player on phones and tablets
+   The player opens at the still's size and grows to the whole screen; at its first size a phone shows the
+   chapter's name without its sentence.
+   The dock puts the timeline on its own row above the buttons; before it opens, the poster carries the
+   story's name along its foot. */
 .prompt a {
     white-space: nowrap;
 }
-/* What the compact story bar shows instead of the whole list: hidden while the log is the full list. */
-.atlas__now,
-.atlas__log-pick,
-.atlas__log-control--list {
-    display: none;
-}
-.atlas__now {
-    flex-direction: column;
-    gap: 3px;
-    padding: 10px 12px 6px;
-}
-.atlas__now-number {
-    font-size: 11.5px;
-    color: var(--accent);
-}
-.atlas__now-label {
-    color: var(--fg);
-}
-.atlas__now-caption {
-    font-family: var(--font-sans);
-    font-size: 12.5px;
-    line-height: 1.45;
-    color: var(--prose);
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-.atlas__now-caption:empty {
-    display: none;
-}
-.atlas__now-why {
-    font-size: 12px;
-    line-height: 1.4;
-    color: var(--accent);
-}
-.atlas__now-why:empty {
-    display: none;
-}
-/* What the map is asking: a way to pick at a decision, or whether to go to a step that does not always happen. */
-.atlas__now-ask,
-.atlas__chapter-caption.is-asked {
-    font-size: 12px;
-    line-height: 1.4;
-    color: #ffb454;
-}
-.atlas__now-ask:empty {
-    display: none;
-}
-.atlas__log-pick {
-    width: 100%;
-    padding: 12px;
-    border: 0;
-    background: transparent;
-    color: var(--fg);
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-}
 
-/* The map is as tall as the screen less what must show with it: the prompt line above, the story bar
-   under it, and the status bar and comment pill fixed along the foot (about 80px on a phone). */
 @media (max-width: 980px) {
-    .atlas:not(.atlas--stories) .atlas__stage > .atlas__frame {
-        flex: none;
-        height: clamp(320px, calc(100svh - 140px), 820px);
+    .atlas__stage.is-player > .atlas__screen {
+        height: min(430px, 70vh);
     }
-    .atlas--stories .atlas__stage > .atlas__frame {
-        flex: none;
-        height: clamp(320px, calc(100svh - 290px), 820px);
+
+    .atlas--banner .atlas__stage.is-player > .atlas__screen {
+        height: clamp(300px, 34vw, 420px);
     }
 }
 
-/* The story on a phone: one compact bar under the map; its whole list opens over the map. */
 @media (max-width: 699px), (max-height: 500px) and (orientation: landscape) {
-    .atlas__log {
-        order: 2;
-        flex: none;
-        border: 1px solid var(--rule-strong);
-        border-top: 0;
-    }
-    .atlas__stage {
-        position: relative;
-    }
-    .atlas__log-list,
-    .atlas__log-story {
-        position: static;
-    }
-    :is(.atlas__log-top, .atlas__log-list > .atlas__log-head, .atlas__chapters, .atlas__stories) {
+    .atlas__label {
         display: none;
     }
-    .atlas__now {
-        display: flex;
+
+    .atlas__dock {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 8px 12px;
     }
-    /* The bar keeps one height through the whole story: the label on one line, the caption always two lines
-       tall, so the page under the map does not move from chapter to chapter. */
-    .atlas__now-label {
-        overflow: hidden;
-        white-space: nowrap;
-        text-overflow: ellipsis;
+
+    .atlas__track {
+        order: -1;
+        flex: 1 0 100%;
+        height: 12px;
     }
-    .atlas__now-caption,
-    .atlas__now-caption:empty {
-        display: -webkit-box;
-        min-height: calc(2 * 1.45em);
+
+    .atlas__seg-mark,
+    .atlas__tip {
+        display: none;
     }
-    :is(.atlas__log-pick, .atlas__log-control--list) {
+
+    .atlas__dock-spacer {
         display: block;
-    }
-    .atlas__log-controls {
-        padding: 6px 8px 8px;
-    }
-    .atlas__log.is-list :is(.atlas__chapters, .atlas__stories) {
-        display: flex;
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 100%;
-        max-height: min(62svh, 460px);
-        background: var(--panel);
-        border: 1px solid var(--rule-strong);
-        box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.5);
-        z-index: 3;
-    }
-}
-
-/* A phone on its side: the log beside the map, as on a desktop. */
-@media (max-height: 500px) and (orientation: landscape) {
-    .atlas__stage {
-        flex-direction: row;
-    }
-    .atlas__log {
-        order: 0;
-        flex: 0 0 38%;
-        height: auto;
-        background: var(--panel);
-        border: 1px solid var(--rule-strong);
-        border-right: 0;
-    }
-    :is(.atlas__log-list, .atlas__log-story) {
-        position: absolute;
-        inset: 0;
-    }
-    .atlas .atlas__stage > .atlas__frame {
         flex: 1;
-        height: calc(100svh - 64px);
-    }
-}
-
-/* A tablet held upright: the log beside the map. */
-@media (min-width: 700px) and (max-width: 980px) and (min-height: 501px) {
-    .atlas__stage {
-        flex-direction: row;
-    }
-    .atlas__log {
-        flex: 0 0 280px;
-        border-right: 0;
-        border-bottom: 1px solid var(--rule-strong);
-    }
-    .atlas .atlas__stage > .atlas__frame {
-        flex: 1;
-        height: min(600px, 62svh);
     }
 }
 

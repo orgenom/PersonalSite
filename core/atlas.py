@@ -58,7 +58,8 @@ class PublishedAtlas:
 
     Attributes:
         slug: Folder name under ``static/atlases/``.
-        url: The shared viewer opened on this atlas, full screen.
+        url: The shared viewer opened on this atlas, full screen, dressed in the site's look (``ui=``, the
+            ``ATLAS_UI_CSS`` stylesheet) when the setting names one.
         embed_url: The same in embed mode (``?embed=1``): the map alone, for the panel's frame, without the
             viewer's own full-screen link (``full=0``), since the panel has one, and with ``stories=page``
             when there are stories, since the panel shows them.
@@ -258,6 +259,10 @@ def find_atlas(slug: str) -> PublishedAtlas | None:
     # read from a cache. The atlas files site.json names carry their own hashes (scripts/atlas.py).
     viewer = static(f"{prefix}/{viewer_dir}/index.html")
     site_query = f"site={quote(static(f'{prefix}/{slug}/site.json'), safe='/')}"
+    # The site's own look for the viewer's panels and buttons; the viewer keeps its own look without it.
+    ui_css = getattr(settings, "ATLAS_UI_CSS", "")
+    if ui_css:
+        site_query += f"&ui={quote(static(ui_css), safe='/')}"
     stories = _stories(str(site_path), site)
     preload = _viewer_preload(str(index_path), Path(index_path).stat().st_mtime_ns, viewer)
     return PublishedAtlas(

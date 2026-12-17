@@ -39,7 +39,6 @@
                     <a class="site-nav__link" href="{% url 'core:home' %}" data-hotkey="h"{% if url_name == "home" %} aria-current="page"{% endif %}>home</a>
                     <a class="site-nav__link" href="{% url 'core:project-list' %}"{% if url_name == "project-list" or url_name == "project-detail" or url_name == "project-shots" %} aria-current="page"{% endif %}>projects</a>
                     <a class="site-nav__link" href="{% url 'core:post-list' %}"{% if url_name == "post-list" or url_name == "post-detail" %} aria-current="page"{% endif %}>posts</a>
-                    <a class="site-nav__link" href="{% url 'core:about' %}"{% if url_name == "about" %} aria-current="page"{% endif %}>about</a>
                 </div>
                 {# Opens the resume dialog (resume.js); without JavaScript it is a plain link to the resume page. #}
                 <a class="button cut" href="{% url 'core:resume' %}" data-hotkey="r" data-resume-open{% if url_name == "resume" %} aria-current="page"{% endif %}><span>resume<span class="hide-narrow">.pdf</span></span></a>

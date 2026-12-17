@@ -1,15 +1,15 @@
 {
   "site_version": 1,
   "title": "Observability",
-  "atlas": "atlas/observability-ce27718ca4.atlas.json",
-  "vocab": "vocab-ce27718ca4.json",
-  "overlay": "atlas/observability-ce27718ca4.overlay.json",
-  "published_at": "2026-12-14T16:39:51Z",
-  "generated_at": "2026-12-14T04:29:30Z",
+  "atlas": "atlas/observability-f44f1aa988.atlas.json",
+  "vocab": "vocab-f44f1aa988.json",
+  "overlay": "atlas/observability-f44f1aa988.overlay.json",
+  "published_at": "2026-12-16T20:42:29Z",
+  "generated_at": "2026-12-16T19:43:01Z",
   "sources": [
     {
       "id": "obs",
-      "atlas": "2081f88"
+      "atlas": "6e7e014"
     }
   ]
 }

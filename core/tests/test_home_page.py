@@ -14,7 +14,8 @@ class HomePageTests(SimpleTestCase):
         self.assertContains(response, '<span class="visually-hidden">Christian Monegro</span>')
         self.assertContains(response, '<svg class="banner"')
         self.assertContains(response, 'href="https://github.com/orgenom"')
-        self.assertContains(response, 'class="earth"')
+        self.assertContains(response, 'class="bd-earth"')
+        self.assertContains(response, "core/js/backdrop.js")
         self.assertContains(response, "core/js/orbit.js")
         self.assertNotContains(response, "night-sky.js")
 
@@ -31,27 +32,18 @@ class HomePageTests(SimpleTestCase):
     def test_shell_has_nav_and_status_bar(self) -> None:
         response = self.client.get(reverse("core:home"))
         self.assertNotContains(response, '>CM</a>')
-        self.assertContains(response, f'href="{reverse("core:about")}"')
         self.assertContains(response, f'href="{reverse("core:resume")}"')
         self.assertContains(response, '<span class="status-bar__label">home</span>', html=True)
         self.assertContains(response, 'data-hotkey="h" aria-current="page">home</a>')
-        about = self.client.get(reverse("core:about"))
-        self.assertContains(about, 'href="/" data-hotkey="h">home</a>')
+        projects = self.client.get(reverse("core:project-list"))
+        self.assertContains(projects, 'href="/" data-hotkey="h">home</a>')
 
-    def test_about_page_shows_existing_introduction(self) -> None:
-        """About keeps the introduction and photo, and marks itself current in the nav."""
-        response = self.client.get(reverse("core:about"))
-        self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, "core/about.html")
-        self.assertContains(response, "<h1", count=1)
-        self.assertContains(
-            response,
-            "Hey, Welcome to my personal website, where I share my projects and ideas. "
-            "I have a passion for knowledge and challenges",
-        )
-        self.assertContains(response, "core/images/meanddad_crop.jpg")
-        self.assertContains(response, 'aria-current="page">about</a>')
-        self.assertContains(response, '<span class="status-bar__label">about</span>', html=True)
+    def test_about_page_is_gone(self) -> None:
+        """The nav has no About link, and the old /about/ address sends visitors home."""
+        response = self.client.get(reverse("core:home"))
+        self.assertNotContains(response, ">about</a>")
+        old = self.client.get("/about/")
+        self.assertRedirects(old, reverse("core:home"), status_code=302)
     # endregion
 
     # region Lists

@@ -1,15 +1,15 @@
 {
   "site_version": 1,
   "title": "npc-voice-harness",
-  "atlas": "atlas/npc-voice-harness-9c0d07623a.atlas.json",
-  "vocab": "vocab-9c0d07623a.json",
-  "overlay": "atlas/npc-voice-harness-9c0d07623a.overlay.json",
-  "published_at": "2026-12-14T19:24:13Z",
-  "generated_at": "2026-12-14T19:23:37Z",
+  "atlas": "atlas/npc-voice-harness-4eabccae00.atlas.json",
+  "vocab": "vocab-4eabccae00.json",
+  "overlay": "atlas/npc-voice-harness-4eabccae00.overlay.json",
+  "published_at": "2026-12-16T20:42:39Z",
+  "generated_at": "2026-12-16T19:32:17Z",
   "sources": [
     {
       "id": "npcvoice",
-      "atlas": "149fe78"
+      "atlas": "9081ef8"
     }
   ]
 }

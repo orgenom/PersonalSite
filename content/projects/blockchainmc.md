@@ -13,7 +13,7 @@ repo_url = "https://github.com/orgenom/BlockchainMC"
 
 ## problem
 
-A team final project for a blockchain class, three of us: build a working chain and a consensus scheme from scratch, and show it running.
+My final project for a blockchain class, built on my own: a working chain and a consensus scheme from scratch, shown running.
 
 ## build
 

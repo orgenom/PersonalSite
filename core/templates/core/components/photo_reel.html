@@ -1,0 +1,31 @@
+{% load pictures %}
+{# The home page's photo reel (reel.js): photos in a row, the current one in the middle, changing every few seconds. Expects `photos` (core.gallery.Shot list, at least one), `reel` (core.gallery.ReelSettings: the look and its --reel-* values, from content/photo_reel.json) and `aspect` (the frame's CSS aspect-ratio under the name). Without JavaScript the first photo shows in the middle. #}
+<figure class="reel reel--{{ reel.look }}" data-reel data-reel-seconds="{{ reel.seconds }}" data-sides="{{ reel.values.sides }}" data-border="{{ reel.values.border }}" data-tab="{{ reel.values.tab }}" data-arrows="{{ reel.values.arrows }}" data-indicator="{{ reel.values.indicator }}" data-caption="{{ reel.values.caption }}"{% if photos|length > 1 %} aria-roledescription="carousel"{% endif %} aria-label="Photos" style="{{ reel.css }}{% if aspect %}; --reel-aspect: {{ aspect }}{% endif %}">
+    <div class="reel__frame">
+        {% for photo in photos %}
+        <div class="reel__slide{% if forloop.first %} is-current{% endif %}" data-reel-slide data-caption="{{ photo.caption }}" data-file="{{ photo.file_name }}" style="--reel-index: {{ forloop.counter0 }}"{% if not forloop.first %} aria-hidden="true"{% endif %}>
+            {% if forloop.first %}{% picture photo.path alt=photo.caption sizes="(max-width: 980px) 80vw, 360px" class="reel__image" %}{% else %}{% picture photo.path alt=photo.caption sizes="(max-width: 980px) 80vw, 360px" class="reel__image" loading="lazy" %}{% endif %}
+        </div>
+        {% endfor %}
+        {% if photos|length > 1 %}
+        <button class="reel__arrow reel__arrow--prev" type="button" data-reel-prev aria-label="Previous photo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+        <button class="reel__arrow reel__arrow--next" type="button" data-reel-next aria-label="Next photo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+        {% endif %}
+    </div>
+    {% if photos|length > 1 %}
+    <div class="reel__dots">
+        {% for photo in photos %}<button class="reel__dot{% if forloop.first %} is-current{% endif %}" type="button" data-reel-goto="{{ forloop.counter0 }}" aria-label="Show {{ photo.caption }}"></button>{% endfor %}
+    </div>
+    {% endif %}
+    <figcaption class="reel__bar">
+        <span class="reel__caption"><span class="prompt__sigil">~/photos/</span><span data-reel-caption>{{ photos.0.caption }}</span></span>
+        {% if photos|length > 1 %}
+        <span class="reel__controls">
+            <span class="reel__count" data-reel-count>1/{{ photos|length }}</span>
+            <button class="reel__button" type="button" data-reel-prev aria-label="Previous photo">‹</button>
+            <button class="reel__button" type="button" data-reel-toggle aria-label="Pause photos" aria-pressed="false">❚❚</button>
+            <button class="reel__button" type="button" data-reel-next aria-label="Next photo">›</button>
+        </span>
+        {% endif %}
+    </figcaption>
+</figure>

@@ -7,7 +7,7 @@
     <style>
         *, *::before, *::after { animation: none !important; transition: none !important; }
         html, body { width: {{ width }}px; height: {{ height }}px; overflow: hidden; }
-        .satellite { display: none; }
+        .bd-sat { display: none; }
         .card {
             position: relative;
             z-index: 1;
@@ -52,6 +52,8 @@
             -webkit-box-orient: vertical;
             overflow: hidden;
         }
+        /* A drawn project title is one short line, so its summary gets a third. */
+        .card__summary--roomy { -webkit-line-clamp: 3; }
         .card__meta {
             margin: 26px 0 0;
             font-family: var(--font-mono);
@@ -77,7 +79,7 @@
             {% else %}
                 <h1 class="card__heading">{{ heading }}</h1>
             {% endif %}
-            {% if summary %}<p class="card__summary">{{ summary }}</p>{% endif %}
+            {% if summary %}<p class="card__summary{% if banner %} card__summary--roomy{% endif %}">{{ summary }}</p>{% endif %}
             {% if meta or status %}
                 <p class="card__meta">{% if status %}<span class="status status--{{ status|slugify }}">{{ status }}</span>{% if meta %}&nbsp;&nbsp;·&nbsp;&nbsp;{% endif %}{% endif %}{{ meta }}</p>
             {% endif %}
