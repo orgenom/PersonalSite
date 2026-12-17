@@ -11,6 +11,7 @@
  *
  * Phones and low-power devices ("lite": narrow screens, Save-Data, four or fewer cores) skip the costly SVG noise
  * (terrain texture, city lights, clouds) and draw fewer stars. Reduced motion draws a still frame and no aurora.
+ * While the atlas player covers the sky (`html.bd-hold`, set by atlas.js) nothing is drawn and the CSS motion pauses.
  */
 (() => {
     "use strict";
@@ -29,6 +30,8 @@
         || Boolean(navigator.connection && navigator.connection.saveData)
         || (navigator.hardwareConcurrency || 8) <= 4;
     root.classList.toggle("bd-lite", lite);
+    /** The atlas player covers the sky (atlas.js holdBackdrop): draw nothing until it lets go. */
+    const held = () => document.documentElement.classList.contains("bd-hold");
 
     const earth = root.querySelector("[data-bd-earth]");
     const $ = (selector) => root.querySelector(selector);
@@ -308,6 +311,12 @@
         let lastDraw = 0;
         function frame(t) {
             requestAnimationFrame(frame);
+            if (held()) {
+                // Redraw once the hold lifts, in case the window changed under it.
+                dirty = true;
+                last = t;
+                return;
+            }
             const dt = Math.min(0.1, (t - last) / 1000 || 0);
             last = t;
             if (reduce) {
@@ -488,6 +497,9 @@
 
         function frame(t) {
             requestAnimationFrame(frame);
+            if (held()) {
+                return;
+            }
             if (S.auroraMode === "events" && !event) {
                 if (!nextAt) {
                     schedule(t, true);

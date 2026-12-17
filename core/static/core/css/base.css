@@ -560,6 +560,12 @@ a:hover {
     display: none;
 }
 
+/* The atlas player covers the sky (atlas.js holdBackdrop): the Earth, the sweep and the satellite hold still. */
+html.bd-hold [data-backdrop],
+html.bd-hold [data-backdrop] * {
+    animation-play-state: paused !important;
+}
+
 .bd-no-cycle .bd-night,
 .bd-no-cycle .bd-nightl,
 .bd-no-cycle .bd-win,
