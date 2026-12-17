@@ -13,10 +13,21 @@ url = "https://thepraxisapp.com"
 link_label = "thepraxisapp.com"
 bullets = [
     "Python backend on FastAPI, PostgreSQL, async SQLAlchemy and Alembic.",
+    "611 pytest integration tests against a real PostgreSQL and 2,574 xUnit tests on the Windows app; CI runs ruff, pyright, a migration drift check and an OpenAPI snapshot check on every pull request.",
     "PostgreSQL-backed job queues with priorities, persisted retries and restart recovery pull match data from the rate-limited Riot Games API.",
     "Passwordless email sign-in and OAuth 2.0 with PKCE (Discord, Google), short-lived JWTs and rotating hashed refresh tokens.",
     "Windows app in C#/.NET 10: a tray daemon (Windows Graphics Capture, GPU H.264 encoding) and a WPF app over named pipes.",
     "Discord.py bot that extends the network from the desktop app to a local community server.",
+]
+
+[[sections.entries]]
+title = "Opinonion"
+url = "https://christianmonegro.com/projects/opinonion/"
+link_label = "christianmonegro.com/projects/opinonion"
+note = "Chrome extension that marks each sentence of an article as fact or opinion, entirely on your machine."
+bullets = [
+    "Distilled two LLM decision models (Gemini Decisions and Jev) into a DeBERTa-v3 student trained on my own GPU from about 260,000 sentences they labelled; it scores 0.78 on a five-way eval set, within 0.03 of Gemini.",
+    "Quantised to 4-bit weights with int8 embeddings (212 MB) after plain int8 broke it; runs in the browser with Transformers.js, with no server or API key.",
 ]
 
 [[sections.entries]]
@@ -29,9 +40,12 @@ bullets = [
 ]
 
 [[sections.entries]]
-title = "Also"
+title = "Code Atlas"
+url = "https://github.com/orgenom/codeatlas"
+link_label = "github.com/orgenom/codeatlas"
 bullets = [
-    "**Code Atlas:** Open-source AI Agent Skill for mapping repos, user flows, roles, and creating an interactive 3D map. Deterministic mapping with AI-assisted enrichment of the schema.",
+    "Open-source AI Agent Skill for mapping repos, user flows, roles, and creating an interactive 3D map. Deterministic mapping with AI-assisted enrichment of the schema.",
+    "Atlases are versioned JSON checked against schemas generated from Pydantic models; a Three.js viewer draws them in 3D with live OpenTelemetry, Prometheus and Loki data.",
 ]
 #endregion
 
