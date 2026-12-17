@@ -1,6 +1,7 @@
 # The developer version (Python backend and .NET roles). Format: core/resume.py. After editing: python scripts/make_resume_pdf.py
 
 label = "Developer"
+shown = true
 summary = """
 Software engineer moving from production support into development. For over two and a half years I have written \
 T-SQL against production SQL Server and fixed stored procedures and C# API code for a financial-services platform. \

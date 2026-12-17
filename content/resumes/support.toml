@@ -1,7 +1,6 @@
 # The production support / IT version. Format: core/resume.py. After editing: python scripts/make_resume_pdf.py
 
 label = "Production support"
-shown = true
 summary = """
 Production support engineer for a financial-services platform: I write SQL against production databases, trace \
 defects into stored procedures and C# API code, and automate the checks my team used to do by hand. Outside work \
