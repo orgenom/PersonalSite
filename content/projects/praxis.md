@@ -45,3 +45,11 @@ Popular match recorders like Medal and Outplayed serve ads too aggressively and 
 - Stats cards for League of Legends players
 - League server status alerts
 - NASA Astronomy Picture of the Day posts
+
+## api
+
+- One FastAPI and PostgreSQL backend that owns all the data; the app and bot are clients generated from the same pinned contract
+- Releases only ship when the live API serves that contract, so app and server never drift
+- Pulls match history and stats for League (Riot API) and Deadlock (deadlock-api), within their rate limits
+- Clip uploads, share links and an activity feed between friends
+- Email-code and Discord sign-in
