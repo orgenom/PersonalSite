@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Print content/resume.toml to content/resume.pdf, the file the site's download button serves.
+"""Print each resume version in content/resumes/ to its own PDF beside it (developer.toml -> developer.pdf).
 
-The PDF is the same sheet the site shows (components/resume_sheet.html styled by core/css/resume.css),
-printed by headless Chromium on US Letter. Run it after editing the resume, its template or its CSS:
+The PDFs are the same sheet the site shows (components/resume_sheet.html styled by core/css/resume.css),
+printed by headless Chromium on US Letter. The site's download button serves the version marked shown; the
+others are for applications. Run it after editing a resume, its template or its CSS:
 
     pip install playwright        # only this script needs it, not the site
     python -m playwright install chromium
-    python scripts/make_resume_pdf.py
-    python scripts/make_resume_pdf.py --check       just say whether the PDF is up to date
+    python scripts/make_resume_pdf.py                  every version whose PDF is out of date
+    python scripts/make_resume_pdf.py ai developer     just these, whether or not they are out of date
+    python scripts/make_resume_pdf.py --check          just say which PDFs are out of date
 
-Beside the PDF it writes resume.pdf.source, a fingerprint of everything the PDF was made from; the test
+Beside each PDF it writes <slug>.pdf.source, a fingerprint of everything that PDF was made from; the test
 suite compares it with the sources, so a resume edit without a new PDF fails the tests instead of shipping
 a stale download.
 """
@@ -34,22 +36,22 @@ django.setup()
 
 from django.template.loader import render_to_string  # noqa: E402
 
-from core.resume import PDF_SOURCE_FILE, content_dir, load_resume, pdf_path, source_fingerprint  # noqa: E402
+from core.resume import content_dir, load_resume, pdf_path, resume_slugs, source_fingerprint, source_path  # noqa: E402
 # endregion
 
 CSS_PATH = ROOT / "core" / "static" / "core" / "css" / "resume.css"
 
 
 # region Printing
-def render_html() -> str:
-    """The print page as HTML, pointing at resume.css on disk.
+def render_html(slug: str) -> str:
+    """One version's print page as HTML, pointing at resume.css on disk.
 
     Raises:
-        SystemExit: If content/resume.toml does not exist.
+        SystemExit: If there is no such version.
     """
-    resume = load_resume()
+    resume = load_resume(slug)
     if resume is None:
-        raise SystemExit(f"No resume at {content_dir() / 'resume.toml'}")
+        raise SystemExit(f"No resume version {slug!r} in {content_dir()}")
     return render_to_string("core/resume_print.html", {"resume": resume, "css_href": CSS_PATH.as_uri()})
 
 
@@ -87,25 +89,42 @@ def print_pdf(html: str, out: Path, chromium: str | None) -> int:
 
 
 # region Command line
+def is_current(slug: str) -> bool:
+    """Whether a version's PDF exists and was made from its current sources."""
+    stored = source_path(slug)
+    return pdf_path(slug).is_file() and stored.is_file() and stored.read_text().strip() == source_fingerprint(slug)
+
+
 def main() -> int:
-    """Print the PDF, or with --check report whether it is current. Returns the exit code."""
+    """Print the PDFs, or with --check report which are stale. Returns the exit code."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--check", action="store_true", help="only check that the PDF matches its sources")
+    parser.add_argument("slugs", nargs="*", help="versions to print (default: every out-of-date one)")
+    parser.add_argument("--check", action="store_true", help="only check that every PDF matches its sources")
     parser.add_argument("--chromium", help="path to a Chromium binary to print with")
     args = parser.parse_args()
 
-    source_file = content_dir() / PDF_SOURCE_FILE
-    fingerprint = source_fingerprint()
+    known = resume_slugs()
+    unknown = [slug for slug in args.slugs if slug not in known]
+    if unknown:
+        raise SystemExit(f"Unknown version(s) {unknown}; there are {known}")
     if args.check:
-        current = source_file.is_file() and source_file.read_text().strip() == fingerprint and pdf_path().is_file()
-        print("resume.pdf is up to date" if current else "resume.pdf is stale: run python scripts/make_resume_pdf.py")
-        return 0 if current else 1
+        stale = [slug for slug in known if not is_current(slug)]
+        for slug in known:
+            print(f"{slug}.pdf {'is stale' if slug in stale else 'is up to date'}")
+        return 1 if stale else 0
 
-    pages = print_pdf(render_html(), pdf_path(), args.chromium)
-    source_file.write_text(fingerprint + "\n", encoding="utf-8")
-    print(f"Wrote {pdf_path().relative_to(ROOT)} ({pages} page{'s' if pages != 1 else ''})")
-    if pages > 1:
-        print("Note: the resume runs past one page.", file=sys.stderr)
+    todo = args.slugs or [slug for slug in known if not is_current(slug)]
+    if not todo:
+        print("Every resume PDF is up to date.")
+    long_ones = []
+    for slug in todo:
+        pages = print_pdf(render_html(slug), pdf_path(slug), args.chromium)
+        source_path(slug).write_text(source_fingerprint(slug) + "\n", encoding="utf-8")
+        print(f"Wrote {pdf_path(slug).relative_to(ROOT)} ({pages} page{'s' if pages != 1 else ''})")
+        if pages > 1:
+            long_ones.append(slug)
+    if long_ones:
+        print(f"Note: these run past one page: {', '.join(long_ones)}", file=sys.stderr)
     return 0
 
 

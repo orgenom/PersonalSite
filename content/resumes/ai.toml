@@ -1,0 +1,86 @@
+# The AI version (AI engineering roles). Format: core/resume.py. After editing: python scripts/make_resume_pdf.py
+
+label = "AI"
+summary = """
+I build with AI at two levels: I distilled two LLM decision models into a 212 MB classifier that runs in the \
+browser, and I build larger software by designing and directing coding agents under rules, evals and tests I set. \
+Day job: production support for a financial-services platform, writing T-SQL and fixing stored procedures and C# \
+API code.
+"""
+
+#region Projects
+[[sections]]
+title = "Projects"
+
+[[sections.entries]]
+title = "Opinonion"
+url = "https://christianmonegro.com/projects/opinonion/"
+link_label = "christianmonegro.com/projects/opinonion"
+note = "Chrome extension that marks each sentence of an article as fact or opinion, entirely on your machine."
+bullets = [
+    "Built the eval first: 300 news sentences labelled five ways, plus 2,076 CheckThat! 2025 sentences for the yes/no task.",
+    "Compared decision models as teachers; averaging Gemini Decisions and Jev beat both (0.82 five-way, 0.83 yes/no), and the pair labelled about 260,000 sentences from 4,600 openly licensed articles.",
+    "Distilled them into a multi-output DeBERTa-v3 student trained on my own GPU: 0.78 five-way, within 0.03 of Gemini.",
+    "Plain int8 quantisation broke it (0.76 to 0.02); 4-bit weights with int8 embeddings kept the score at 212 MB, run in the browser with Transformers.js, with no server or API key.",
+]
+
+[[sections.entries]]
+title = "Code Atlas"
+bullets = [
+    "An agent explores a repository and writes a versioned JSON atlas, checked against schemas generated from Pydantic models; a Three.js viewer draws it in 3D with live OpenTelemetry, Prometheus and Loki data.",
+]
+
+[[sections.entries]]
+title = "Praxis"
+url = "https://thepraxisapp.com"
+link_label = "thepraxisapp.com"
+note = "*Designed and directed with AI coding agents (Claude Code, Copilot): I set the architecture and rules, review the changes and test them.*"
+bullets = [
+    "Windows game recorder in C#/.NET 10 with 2,574 xUnit tests and 11 releases, and its FastAPI and PostgreSQL backend: 153 API operations, 78 tables, 611 integration tests against a real Postgres.",
+    "Agent rules held to review and test gates; CI flags breaking OpenAPI changes and has client repositories regenerate their models.",
+]
+
+[[sections.entries]]
+title = "Also"
+bullets = [
+    "**This site:** Django and Markdown; visitor comments are screened by Gemini's decision model behind a pluggable check, then my approval.",
+]
+#endregion
+
+#region Experience
+[[sections]]
+title = "Experience"
+
+[[sections.entries]]
+title = "Senior Associate"
+org = "Infosys"
+where = "Hartford, CT"
+dates = "Mar 2024 – Present"
+note = "Production support for client Inspira Financial's health-benefit and investment-account platform."
+bullets = [
+    "Write T-SQL against production SQL Server to look up and correct account data, and recurring claim-transfer reports for the accounting team.",
+    "Built a multi-step SQL check that scans for broken accounts and proposes each fix for a person to review and run.",
+    "Debug stored procedures and the C#/.NET API with Datadog and FullStory session replay, and wrote code fixes for both.",
+]
+#endregion
+
+#region Education
+[[sections]]
+title = "Education"
+
+[[sections.entries]]
+title = "B.S. Computer Science"
+org = "Manhattan College"
+where = "Bronx, NY"
+dates = "May 2023"
+#endregion
+
+#region Skills
+[[sections]]
+title = "Skills"
+rows = [
+    { label = "ML", text = "PyTorch, Hugging Face Transformers, distillation, quantisation, ONNX, Transformers.js, eval design" },
+    { label = "AI tools", text = "Claude Code, GitHub Copilot, Gemini API, Anthropic API" },
+    { label = "Software", text = "Python, FastAPI, SQL, C#/.NET, TypeScript, Docker, GitHub Actions" },
+]
+#endregion

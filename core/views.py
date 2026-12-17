@@ -16,7 +16,7 @@ from .atlas import find_atlas
 from .changelog import recent_log
 from .content import Entry, Project, get_store
 from .gallery import find_gallery, find_photos, load_reel_settings
-from .resume import DOWNLOAD_NAME, load_resume, pdf_path
+from .resume import DOWNLOAD_NAME, load_resume, pdf_path, shown_slug
 from .seo import absolute_url, sitemap_entries
 
 TITLE_TEMPLATE = "core/components/titles/{slug}.svg"
@@ -244,7 +244,7 @@ class ResumeView(TemplateView):
     template_name = "core/resume.html"
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
-        """Add ``resume`` (core.resume.Resume) from content/resume.toml.
+        """Add ``resume`` (core.resume.Resume): the version in content/resumes/ marked ``shown``.
 
         Raises:
             Http404: If there is no resume file.
@@ -258,15 +258,16 @@ class ResumeView(TemplateView):
 
 
 def resume_pdf(request: HttpRequest) -> FileResponse:
-    """Serve content/resume.pdf (made by scripts/make_resume_pdf.py).
+    """Serve the shown resume's PDF from content/resumes/ (made by scripts/make_resume_pdf.py).
 
     It opens in the browser by default; with ``?download`` in the URL it is sent as an attachment.
 
     Raises:
         Http404: If the PDF has not been generated.
     """
-    path = pdf_path()
-    if not path.is_file():
+    slug = shown_slug()
+    path = pdf_path(slug) if slug else None
+    if path is None or not path.is_file():
         raise Http404("No resume PDF")
     return FileResponse(
         path.open("rb"),

@@ -1,4 +1,4 @@
-"""The resume: its data file, the /resume/ page, the site-wide dialog and the generated PDF."""
+"""The resume versions: their data files, the /resume/ page, the site-wide dialog and the generated PDFs."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from django.test import SimpleTestCase
 from django.urls import reverse
 
 from core.content import ContentError
-from core.resume import PDF_SOURCE_FILE, content_dir, load_resume, parse_resume, pdf_path, source_fingerprint
+from core.resume import load_resume, parse_resume, pdf_path, resume_slugs, shown_slug, source_fingerprint, source_path
 
 from .content_helpers import TemporaryContent
 
@@ -35,19 +35,64 @@ class ResumeDataTests(SimpleTestCase):
         with self.assertRaisesMessage(ContentError, "'bullets' must be a list of strings"):
             parse_resume({"name": "Ada", "sections": [{"title": "Work", "entries": [{"title": "A", "bullets": "x"}]}]})
 
-    def test_the_real_resume_loads(self) -> None:
-        resume = load_resume()
-        assert resume is not None
-        self.assertEqual(resume.name, "Christian Monegro")
-        self.assertTrue(resume.sections)
+    def test_every_real_version_loads_and_one_is_shown(self) -> None:
+        slugs = resume_slugs()
+        self.assertIn(shown_slug(), slugs)
+        for slug in slugs:
+            resume = load_resume(slug)
+            assert resume is not None
+            self.assertEqual(resume.name, "Christian Monegro", slug)  # from _common.toml
+            self.assertTrue(resume.links, slug)
+            self.assertTrue(resume.sections, slug)
+    # endregion
+
+    # region Versions
+    def _write(self, content: TemporaryContent, name: str, text: str) -> None:
+        folder = content.root / "resumes"
+        folder.mkdir(exist_ok=True)
+        (folder / name).write_text(text, encoding="utf-8")
+
+    def test_a_version_overrides_common_keys_and_the_shown_one_is_default(self) -> None:
+        with TemporaryContent() as content:
+            self._write(content, "_common.toml", 'name = "Ada"\nlocation = "London"')
+            self._write(content, "dev.toml", 'label = "Developer"\nlocation = "Paris"')
+            self._write(content, "ops.toml", "shown = true")
+            self.assertEqual(resume_slugs(), ["dev", "ops"])
+            self.assertEqual(load_resume().slug, "ops")
+            self.assertEqual((load_resume("dev").location, load_resume("ops").location), ("Paris", "London"))
+            self.assertEqual((load_resume("dev").label, load_resume("ops").label), ("Developer", "Ops"))
+            self.assertIsNone(load_resume("_common"))
+            self.assertIsNone(load_resume("missing"))
+
+    def test_exactly_one_version_is_shown(self) -> None:
+        with TemporaryContent() as content:
+            self._write(content, "_common.toml", 'name = "Ada"')
+            self._write(content, "a.toml", "")
+            with self.assertRaisesMessage(ContentError, "exactly one version needs shown = true (found 0"):
+                load_resume()
+            self._write(content, "b.toml", "shown = true")
+            self._write(content, "c.toml", "shown = true")
+            with self.assertRaisesMessage(ContentError, "(found 2"):
+                load_resume()
+
+    def test_picking_another_shown_version_keeps_pdfs_current(self) -> None:
+        with TemporaryContent() as content:
+            self._write(content, "a.toml", 'name = "Ada"\nshown = true')
+            before = source_fingerprint("a")
+            self._write(content, "a.toml", 'name = "Ada"\nshown = false')
+            self.assertEqual(source_fingerprint("a"), before)
+            self._write(content, "a.toml", 'name = "Ada Lovelace"\nshown = false')
+            self.assertNotEqual(source_fingerprint("a"), before)
     # endregion
 
     # region PDF
-    def test_pdf_matches_its_sources(self) -> None:
-        """content/resume.pdf was made from the current resume, template and stylesheet."""
-        self.assertTrue(pdf_path().is_file(), "content/resume.pdf is missing: run python scripts/make_resume_pdf.py")
-        stored = (content_dir() / PDF_SOURCE_FILE).read_text().strip()
-        self.assertEqual(stored, source_fingerprint(), "resume.pdf is stale: run python scripts/make_resume_pdf.py")
+    def test_every_pdf_matches_its_sources(self) -> None:
+        """Each version's PDF was made from its current TOML, _common.toml, template and stylesheet."""
+        for slug in resume_slugs():
+            hint = f"{slug}.pdf is stale or missing: run python scripts/make_resume_pdf.py"
+            self.assertTrue(pdf_path(slug).is_file(), hint)
+            self.assertTrue(source_path(slug).is_file(), hint)
+            self.assertEqual(source_path(slug).read_text().strip(), source_fingerprint(slug), hint)
     # endregion
 
 

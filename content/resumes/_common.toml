@@ -1,0 +1,10 @@
+# What every version of the resume shares. A version's own keys win over these (core/resume.py explains the format).
+
+name = "Christian Monegro"
+location = "New Rochelle, NY"
+links = [
+    { label = "christianmonegro1129@gmail.com", url = "mailto:christianmonegro1129@gmail.com" },
+    { label = "christianmonegro.com", url = "https://christianmonegro.com" },
+    { label = "github.com/orgenom", url = "https://github.com/orgenom" },
+    { label = "linkedin.com/in/christianmonegro", url = "https://www.linkedin.com/in/christianmonegro/" },
+]

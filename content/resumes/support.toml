@@ -1,20 +1,13 @@
-# The resume shown at /resume/, in the resume dialog, and in resume.pdf (core/resume.py explains the format).
-# After editing, regenerate the PDF:  python scripts/make_resume_pdf.py
+# The production support / IT version. Format: core/resume.py. After editing: python scripts/make_resume_pdf.py
 
-name = "Christian Monegro"
-location = "New Rochelle, NY"
+label = "Production support"
+shown = true
 summary = """
 Production support engineer for a financial-services platform: I write SQL against production databases, trace \
 defects into stored procedures and C# API code, and automate the checks my team used to do by hand. Outside work \
 I design and direct AI coding agents to build larger systems, from a Windows game recorder and its Python backend \
 to an in-browser fact-or-opinion model.
 """
-links = [
-    { label = "christianmonegro1129@gmail.com", url = "mailto:christianmonegro1129@gmail.com" },
-    { label = "christianmonegro.com", url = "https://christianmonegro.com" },
-    { label = "github.com/orgenom", url = "https://github.com/orgenom" },
-    { label = "linkedin.com/in/christianmonegro", url = "https://www.linkedin.com/in/christianmonegro/" },
-]
 
 #region Experience
 [[sections]]

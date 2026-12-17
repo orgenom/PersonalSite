@@ -1,15 +1,17 @@
-"""The resume, kept as one TOML file (content/resume.toml) and drawn three ways from the same data.
+"""Resumes, kept as TOML files in content/resumes/ and each drawn three ways from the same data.
 
-The same sheet template renders it on the /resume/ page, in the site-wide resume dialog (resume.js fetches the
-page and lifts the sheet out of it) and in the print template that scripts/make_resume_pdf.py turns into the
-downloadable PDF. So an edit to the TOML changes all three; only the PDF needs regenerating by hand.
+There is one file per version of the resume (``support.toml``, ``developer.toml``, ...), aimed at different kinds of
+job. Exactly one says ``shown = true``: that is the version the site shows. The same sheet template renders it on
+the /resume/ page, in the site-wide resume dialog (resume.js fetches the page and lifts the sheet out of it) and in
+the print template that scripts/make_resume_pdf.py turns into each version's PDF. Every version gets a PDF, so the
+others are ready to send with applications; only the shown one is served.
 
-The file looks like::
+``_common.toml`` holds what every version shares (name, location, links); a version's own keys win over it. A
+version looks like::
 
-    name = "Ada Lovelace"
-    location = "London"
+    label = "Developer"          # how scripts and messages name it
+    shown = true                 # on exactly one version
     summary = "One paragraph, Markdown allowed."
-    links = [{ label = "ada@example.com", url = "mailto:ada@example.com" }]
 
     [[sections]]
     title = "Experience"
@@ -45,10 +47,11 @@ from django.utils.safestring import SafeString, mark_safe
 from .content.errors import ContentError
 
 #region Configuration
-RESUME_FILE: Final[str] = "resume.toml"
-PDF_FILE: Final[str] = "resume.pdf"
-# Holds the fingerprint of the sources the PDF was made from, so a test can tell when it is stale.
-PDF_SOURCE_FILE: Final[str] = "resume.pdf.source"
+RESUME_DIR: Final[str] = "resumes"
+COMMON_FILE: Final[str] = "_common.toml"
+# Beside each <slug>.pdf, <slug>.pdf.source holds the fingerprint of what it was made from, so a test can tell
+# when it is stale.
+SOURCE_SUFFIX: Final[str] = ".pdf.source"
 DOWNLOAD_NAME: Final[str] = "Christian-Monegro-Resume.pdf"
 APP_DIR: Final[Path] = Path(__file__).resolve().parent
 # Everything that changes how the PDF looks. Editing one means running scripts/make_resume_pdf.py again.
@@ -131,9 +134,12 @@ class ResumeSection:
 
 @dataclass(frozen=True, slots=True)
 class Resume:
-    """The whole resume.
+    """One version of the resume.
 
     Attributes:
+        slug: File name without ``.toml``, e.g. ``"developer"``.
+        label: Human name of the version, e.g. ``"Developer"``.
+        shown: Whether this is the version the site shows.
         name: Person's name, the sheet's title.
         location: City line in the header.
         summary: Rendered summary paragraph.
@@ -141,6 +147,9 @@ class Resume:
         sections: Body sections in order.
     """
 
+    slug: str
+    label: str
+    shown: bool
     name: str
     location: str
     summary: SafeString
@@ -215,12 +224,13 @@ def _section(data: Mapping[str, Any], source: str) -> ResumeSection:
     )
 
 
-def parse_resume(data: Mapping[str, Any], source: str = RESUME_FILE) -> Resume:
+def parse_resume(data: Mapping[str, Any], slug: str = "resume", source: str = "") -> Resume:
     """Turn the parsed TOML into a ``Resume``.
 
     Args:
-        data: The TOML document as a mapping.
-        source: File name for error messages.
+        data: The TOML document as a mapping (``_common.toml`` already merged in).
+        slug: The version's slug.
+        source: File name for error messages; defaults to ``<slug>.toml``.
 
     Returns:
         The resume, with every text field rendered.
@@ -228,7 +238,14 @@ def parse_resume(data: Mapping[str, Any], source: str = RESUME_FILE) -> Resume:
     Raises:
         ContentError: If a field is missing or has the wrong type.
     """
+    source = source or f"{slug}.toml"
+    shown = data.get("shown", False)
+    if not isinstance(shown, bool):
+        raise ContentError(f"{source}: 'shown' must be true or false")
     return Resume(
+        slug=slug,
+        label=_text(data, "label", source) or slug.replace("-", " ").title(),
+        shown=shown,
         name=_text(data, "name", source, required=True),
         location=_text(data, "location", source),
         summary=inline_markdown(_text(data, "summary", source)),
@@ -243,44 +260,95 @@ def parse_resume(data: Mapping[str, Any], source: str = RESUME_FILE) -> Resume:
 
 #region Loading
 def content_dir() -> Path:
-    """The folder that holds resume.toml and the generated PDF (settings.CONTENT_DIR)."""
-    return Path(settings.CONTENT_DIR)
+    """The folder that holds the resume versions and their PDFs (content/resumes/ under settings.CONTENT_DIR)."""
+    return Path(settings.CONTENT_DIR) / RESUME_DIR
 
 
-def load_resume() -> Resume | None:
-    """Read content/resume.toml.
-
-    Returns:
-        The resume, or None when the file does not exist (the site then hides its resume links' targets with a 404).
+def _read_toml(path: Path) -> dict[str, Any]:
+    """Parse one TOML file, or an empty table when it does not exist.
 
     Raises:
-        ContentError: If the file is not valid TOML or a field is wrong.
+        ContentError: If the file is not valid TOML.
     """
-    path = content_dir() / RESUME_FILE
     if not path.is_file():
-        return None
+        return {}
     try:
-        data = tomllib.loads(path.read_text(encoding="utf-8"))
+        return tomllib.loads(path.read_text(encoding="utf-8"))
     except tomllib.TOMLDecodeError as error:
         raise ContentError(f"{path.name}: {error}") from error
-    return parse_resume(data, path.name)
 
 
-def pdf_path() -> Path:
-    """Where the generated PDF lives."""
-    return content_dir() / PDF_FILE
+def resume_slugs() -> list[str]:
+    """Slugs of every version in content/resumes/, alphabetically (files starting with ``_`` are not versions)."""
+    folder = content_dir()
+    if not folder.is_dir():
+        return []
+    return sorted(path.stem for path in folder.glob("*.toml") if not path.name.startswith("_"))
 
 
-def source_fingerprint() -> str:
-    """SHA-256 over resume.toml and every template and stylesheet the PDF is drawn with.
+def load_resume(slug: str | None = None) -> Resume | None:
+    """Read one version of the resume, with ``_common.toml`` merged under it.
+
+    Args:
+        slug: The version to read; None means the one marked ``shown``.
+
+    Returns:
+        The resume, or None when there is no such version (the resume page and PDF then answer 404).
+
+    Raises:
+        ContentError: If a file is not valid TOML, a field is wrong, or not exactly one version is shown.
+    """
+    if slug is None:
+        slug = shown_slug()
+        if slug is None:
+            return None
+    path = content_dir() / f"{slug}.toml"
+    if slug.startswith("_") or not path.is_file():
+        return None
+    data = {**_read_toml(content_dir() / COMMON_FILE), **_read_toml(path)}
+    return parse_resume(data, slug, path.name)
+
+
+def shown_slug() -> str | None:
+    """The version marked ``shown = true``, or None when there are no versions.
+
+    Raises:
+        ContentError: If there are versions but not exactly one is shown.
+    """
+    slugs = resume_slugs()
+    if not slugs:
+        return None
+    shown = [slug for slug in slugs if _read_toml(content_dir() / f"{slug}.toml").get("shown") is True]
+    if len(shown) != 1:
+        raise ContentError(f"content/{RESUME_DIR}: exactly one version needs shown = true (found {len(shown)}: {shown})")
+    return shown[0]
+
+
+def pdf_path(slug: str) -> Path:
+    """Where a version's generated PDF lives."""
+    return content_dir() / f"{slug}.pdf"
+
+
+def source_path(slug: str) -> Path:
+    """Where the fingerprint of a version's PDF sources is kept."""
+    return content_dir() / f"{slug}{SOURCE_SUFFIX}"
+
+
+def source_fingerprint(slug: str) -> str:
+    """SHA-256 over a version's TOML, ``_common.toml`` and every template and stylesheet the PDF is drawn with.
+
+    ``shown`` is left out, so picking another version for the site doesn't make every PDF stale.
 
     Returns:
         A hex digest; scripts/make_resume_pdf.py stores it beside the PDF.
     """
     digest = hashlib.sha256()
-    for path in (content_dir() / RESUME_FILE, *PDF_INPUTS):
+    for path in (content_dir() / COMMON_FILE, content_dir() / f"{slug}.toml", *PDF_INPUTS):
         digest.update(path.name.encode())
+        if not path.is_file():
+            continue
         # Line endings are normalised so a Windows checkout (CRLF) gives the same fingerprint.
-        digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
+        lines = path.read_bytes().replace(b"\r\n", b"\n").split(b"\n")
+        digest.update(b"\n".join(line for line in lines if not line.strip().startswith(b"shown")))
     return digest.hexdigest()
 #endregion
