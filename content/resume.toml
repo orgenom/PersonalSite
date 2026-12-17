@@ -2,7 +2,7 @@
 # After editing, regenerate the PDF:  python scripts/make_resume_pdf.py
 
 name = "Christian Monegro"
-location = "Hartford, CT"
+location = "New Rochelle, NY"
 summary = """
 Production support engineer for a financial-services platform: I write SQL against production databases, trace \
 defects into stored procedures and C# API code, and automate the checks my team used to do by hand. Outside work \
