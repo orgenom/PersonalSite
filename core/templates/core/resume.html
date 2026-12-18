@@ -12,7 +12,10 @@
         <a class="button cut" href="{% url 'core:resume-pdf' %}?download" download>download pdf ↓</a>
     </div>
     <div class="resume-page__paper">
+        {# email_off keeps Cloudflare's email obfuscation off the sheet: the resume dialog fetches this page and its decoder never runs there, so the address showed as "[email protected]". #}
+        <!--email_off-->
         {% include "core/components/resume_sheet.html" %}
+        <!--/email_off-->
     </div>
 </section>
 <!-- #endregion -->
