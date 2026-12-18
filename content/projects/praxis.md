@@ -47,10 +47,10 @@ Where a Praxis squad lives in Discord.
 - In-house matches: lobby cards with join, draft and result buttons, Elo ratings, leaderboard and history
 - League stats cards with graphs, death maps and match-by-match breakdowns
 - League server status alerts
-- Squads linked to a server channel, where clips sent from the app land as cards; reactions there count in the app too (planned)
-- Install it to yourself to post your clips or last match in any server or DM (planned)
-- Opt-in DM notifications for friend requests, squad invites and comments (planned)
-- Stats for every game Praxis records, starting with Deadlock, plus session recaps in the squad channel (planned)
+- Squads linked to a server channel, where clips sent from the app land as cards; reactions there count in the app too
+- Install it to yourself to post your clips or last match in any server or DM
+- Opt-in DM notifications for friend requests, squad invites and comments
+- Stats for every game Praxis records, starting with Deadlock, plus session recaps in the squad channel
 
 ## api
 
