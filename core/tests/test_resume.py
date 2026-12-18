@@ -108,6 +108,13 @@ class ResumeViewTests(SimpleTestCase):
         self.assertContains(response, "core/css/resume.css")
         self.assertContains(response, 'data-resume-open aria-current="page"')
 
+    def test_resume_page_keeps_cloudflare_email_obfuscation_off_the_sheet(self) -> None:
+        # The dialog lifts the sheet out of this page, where Cloudflare's decoder never runs, so the address must stay plain.
+        html = self.client.get(reverse("core:resume")).content.decode()
+        start, end = html.index("<!--email_off-->"), html.index("<!--/email_off-->")
+        self.assertLess(start, html.index("data-resume-sheet"))
+        self.assertLess(html.index('href="mailto:'), end)
+
     def test_every_page_has_the_dialog_and_the_button_opens_it(self) -> None:
         response = self.client.get(reverse("core:home"))
         self.assertContains(response, "data-resume-dialog")
