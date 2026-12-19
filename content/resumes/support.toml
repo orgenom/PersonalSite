@@ -2,8 +2,8 @@
 
 label = "Production support"
 summary = """
-Production support engineer for a financial-services platform: I write SQL against production databases, trace \
-defects into stored procedures and C# API code, and automate the checks my team used to do by hand. Outside work \
+Production support engineer for a financial-services platform: I wrote SQL against production databases, traced \
+defects into stored procedures and C# API code, and automated the checks my team used to do by hand. Outside work \
 I design and direct AI coding agents to build larger systems, from a Windows game recorder and its Python backend \
 to an in-browser fact-or-opinion model.
 """
@@ -16,12 +16,12 @@ title = "Experience"
 title = "Senior Associate"
 org = "Infosys"
 where = "Hartford, CT"
-dates = "Mar 2024 – Present"
+dates = "Mar 2024 – Dec 2026"
 note = "Production support for client Inspira Financial's health-benefit and investment-account platform."
 bullets = [
-    "Work the production ticket queue daily, writing T-SQL against SQL Server to look up and correct account data, and the recurring reports of health-plan claim transfers the accounting team uses.",
+    "Worked the production ticket queue daily, writing T-SQL against SQL Server to look up and correct account data, and the recurring reports of health-plan claim transfers the accounting team uses.",
     "Built a multi-step SQL check that scans the database for broken accounts and proposes the fix for each; a person reviews and runs it, as the client required.",
-    "Debug stored procedures and the C#/.NET API with Datadog and FullStory session replay, and wrote code fixes for both.",
+    "Debugged stored procedures and the C#/.NET API with Datadog and FullStory session replay, and wrote code fixes for both.",
 ]
 
 [[sections.entries]]

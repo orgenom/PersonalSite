@@ -4,8 +4,8 @@ label = "AI"
 summary = """
 I build with AI at two levels: I distilled two LLM decision models into a 212 MB classifier that runs in the \
 browser, and I build larger software by designing and directing coding agents under rules, evals and tests I set. \
-Day job: production support for a financial-services platform, writing T-SQL and fixing stored procedures and C# \
-API code.
+Most recently: production support for a financial-services platform, writing T-SQL and fixing stored procedures \
+and C# API code.
 """
 
 #region Projects
@@ -55,12 +55,12 @@ title = "Experience"
 title = "Senior Associate"
 org = "Infosys"
 where = "Hartford, CT"
-dates = "Mar 2024 – Present"
+dates = "Mar 2024 – Dec 2026"
 note = "Production support for client Inspira Financial's health-benefit and investment-account platform."
 bullets = [
-    "Write T-SQL against production SQL Server to look up and correct account data, and recurring claim-transfer reports for the accounting team.",
+    "Wrote T-SQL against production SQL Server to look up and correct account data, and recurring claim-transfer reports for the accounting team.",
     "Built a multi-step SQL check that scans for broken accounts and proposes each fix for a person to review and run.",
-    "Debug stored procedures and the C#/.NET API with Datadog and FullStory session replay, and wrote code fixes for both.",
+    "Debugged stored procedures and the C#/.NET API with Datadog and FullStory session replay, and wrote code fixes for both.",
 ]
 #endregion
 
