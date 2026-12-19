@@ -55,7 +55,7 @@ title = "Experience"
 title = "Senior Associate"
 org = "Infosys"
 where = "Hartford, CT"
-dates = "Mar 2024 – Present"
+dates = "Mar 2024 – Dec 2026"
 note = "Production support for client Inspira Financial's health-benefit and investment-account platform."
 bullets = [
     "Write T-SQL against production SQL Server to look up and correct account data, and recurring claim-transfer reports for the accounting team.",
